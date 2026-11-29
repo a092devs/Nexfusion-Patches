@@ -7,6 +7,11 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.14
+
+- **Reddit:**
+  * Fixed a crash on startup caused by the navigation button filter and frosted-glass navigation bar drawing recursively.
+
 ## 5.1.13
 
 - **Reddit:**

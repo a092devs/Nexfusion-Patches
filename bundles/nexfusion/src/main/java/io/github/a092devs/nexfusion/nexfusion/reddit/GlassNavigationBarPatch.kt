@@ -51,27 +51,28 @@ private class ComposeCanvasAdapter : ComposeUtils.ComposeCanvas {
 }
 
 private class ContentDrawScopeAdapter : ComposeUtils.ContentDrawScope {
-    lateinit var raw: Any
+    var raw: Any? = null
     private val canvasAdapter = ComposeCanvasAdapter()
 
     override fun patch_getCanvas(): ComposeUtils.ComposeCanvas {
+        val r = raw!!
         val b = ModifierAdapter.bridge
-        val drawContext = b.drawContextMethod.invoke(raw)!!
+        val drawContext = b.drawContextMethod.invoke(r)!!
         canvasAdapter.raw = b.drawContextCanvasMethod.invoke(drawContext)!!
         return canvasAdapter
     }
 
     override fun patch_getSize(): Long =
-        ModifierAdapter.bridge.drawScopeSizeMethod.invoke(raw) as Long
+        ModifierAdapter.bridge.drawScopeSizeMethod.invoke(raw!!) as Long
 
     override fun patch_drawContent() {
-        ModifierAdapter.bridge.drawContentMethod.invoke(raw)
+        ModifierAdapter.bridge.drawContentMethod.invoke(raw!!)
     }
 
     override fun patch_drawRoundRect(color: Long, topLeft: Long, size: Long, cornerRadius: Long) {
         ModifierAdapter.bridge.drawRoundRectMethod.invoke(
             null,
-            raw,
+            raw!!,
             color,
             topLeft,
             size,
@@ -99,6 +100,7 @@ private class FastComposeBridge(
     private val appFunction1Class: Class<*> = drawWithContentMethod.parameterTypes[1]
     private val drawProxyCache = IdentityHashMap<Function1<*, *>, Any>()
     private val scopeThreadLocal = ThreadLocal.withInitial { ContentDrawScopeAdapter() }
+    private val inContentDraw = ThreadLocal.withInitial { false }
 
     init {
         drawWithContentMethod.isAccessible = true
@@ -121,6 +123,7 @@ private class FastComposeBridge(
         synchronized(drawProxyCache) {
             drawProxyCache[fn]?.let { return it }
         }
+        val isPageContentDraw = fn.javaClass.name.endsWith("\$ContentDraw")
         @Suppress("UNCHECKED_CAST")
         val typedFn = fn as Function1<Any?, Any?>
         val proxy = Proxy.newProxyInstance(
@@ -130,13 +133,39 @@ private class FastComposeBridge(
             when (method.name) {
                 "invoke" -> {
                     val rawScope = args?.getOrNull(0) ?: return@newProxyInstance null
-                    if (rawScope is ComposeUtils.ContentDrawScope) {
+                    if (isPageContentDraw) {
+                        if (inContentDraw.get() == true) {
+                            drawContentMethod.invoke(rawScope)
+                            return@newProxyInstance null
+                        }
+                        inContentDraw.set(true)
+                        try {
+                            if (rawScope is ComposeUtils.ContentDrawScope) {
+                                typedFn.invoke(rawScope)
+                            } else {
+                                val adapter = scopeThreadLocal.get()!!
+                                val prevRaw = adapter.raw
+                                adapter.raw = rawScope
+                                try {
+                                    typedFn.invoke(adapter)
+                                } finally {
+                                    adapter.raw = prevRaw
+                                }
+                            }
+                        } finally {
+                            inContentDraw.set(false)
+                        }
+                    } else if (rawScope is ComposeUtils.ContentDrawScope) {
                         typedFn.invoke(rawScope)
                     } else {
                         val adapter = scopeThreadLocal.get()!!
-                        val prev = if (adapter::class.java != Any::class.java) null else null
+                        val prevRaw = adapter.raw
                         adapter.raw = rawScope
-                        typedFn.invoke(adapter)
+                        try {
+                            typedFn.invoke(adapter)
+                        } finally {
+                            adapter.raw = prevRaw
+                        }
                     }
                 }
                 "hashCode" -> System.identityHashCode(p)

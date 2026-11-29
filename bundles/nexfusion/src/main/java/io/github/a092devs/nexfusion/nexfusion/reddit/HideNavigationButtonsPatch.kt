@@ -39,25 +39,50 @@ val HideNavigationButtons = patch(
         classLoader.loadClass("com.reddit.launch.bottomnav.BottomNavTab")
     }.getOrNull()
     val arrayListAdd = ArrayList::class.java.getDeclaredMethod("add", Any::class.java)
+    val inHook = ThreadLocal.withInitial { false }
 
     XposedBridge.hookMethod(
         listBuilder,
         scopedHook(arrayListAdd) {
             before { param ->
-                val item = param.args.getOrNull(0) ?: return@before
-                val tabEnum: Enum<*>? = when {
-                    item is Enum<*> -> item
-                    else -> {
-                        val fields = generateSequence<Class<*>>(item.javaClass) { it.superclass }
-                            .flatMap { it.declaredFields.asSequence() }
-                            .toList()
-                        val field = (if (tabClass != null) fields.firstOrNull { it.type == tabClass } else null)
-                            ?: fields.firstOrNull { Enum::class.java.isAssignableFrom(it.type) }
-                        field?.apply { isAccessible = true }?.get(item) as? Enum<*>
+                if (inHook.get() == true) return@before
+                inHook.set(true)
+                try {
+                    val item = param.args.getOrNull(0) ?: return@before
+                    val tabEnum: Enum<*>? = if (item is Enum<*>) {
+                        item
+                    } else {
+                        var found: Enum<*>? = null
+                        var cls: Class<*>? = item.javaClass
+                        while (cls != null && cls != Any::class.java && found == null) {
+                            val fields = cls.declaredFields
+                            if (tabClass != null) {
+                                for (f in fields) {
+                                    if (f.type == tabClass) {
+                                        f.isAccessible = true
+                                        found = f.get(item) as? Enum<*>
+                                        break
+                                    }
+                                }
+                            }
+                            if (found == null) {
+                                for (f in fields) {
+                                    if (Enum::class.java.isAssignableFrom(f.type)) {
+                                        f.isAccessible = true
+                                        found = f.get(item) as? Enum<*>
+                                        if (found != null) break
+                                    }
+                                }
+                            }
+                            cls = cls.superclass
+                        }
+                        found
                     }
-                }
-                if (ExtHideNav.hideNavigationTab(tabEnum)) {
-                    param.result = false
+                    if (ExtHideNav.hideNavigationTab(tabEnum)) {
+                        param.result = false
+                    }
+                } finally {
+                    inHook.set(false)
                 }
             }
         },
