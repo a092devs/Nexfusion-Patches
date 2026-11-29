@@ -104,21 +104,15 @@ jobs:
                   def visible_len(s: str) -> int:
                       return len(html.unescape(re.sub(r"<[^>]+>", "", s)))
 
-                  overflow_text = None
                   if full_inner:
-                      full_caption = f"{header}\n\n{quote_open}{full_inner}{quote_close}\n\n{footer}"
-                      if visible_len(full_caption) <= 1000:
-                          caption = full_caption
-                      else:
-                          caption = f"{header}\n\n{footer}"
-                          overflow_text = f"{header}\n\n{quote_open}{full_inner}{quote_close}\n\n{footer}"
-                          if visible_len(overflow_text) > 4000:
-                              kept_lines = list(formatted_lines)
-                              suffix = "\n• ..."
-                              while kept_lines and visible_len(f"{header}\n\n{quote_open}" + "\n".join(kept_lines).strip() + f"{suffix}{quote_close}\n\n{footer}") > 4000:
-                                  kept_lines.pop()
-                              trimmed = "\n".join(kept_lines).strip()
-                              overflow_text = f"{header}\n\n{quote_open}{trimmed}{suffix}{quote_close}\n\n{footer}" if trimmed else f"{header}\n\n{footer}"
+                      caption = f"{header}\n\n{quote_open}{full_inner}{quote_close}\n\n{footer}"
+                      if visible_len(caption) > 1000:
+                          kept_lines = list(formatted_lines)
+                          suffix = "\n• ..."
+                          while kept_lines and visible_len(f"{header}\n\n{quote_open}" + "\n".join(kept_lines).strip() + f"{suffix}{quote_close}\n\n{footer}") > 1000:
+                              kept_lines.pop()
+                          trimmed = "\n".join(kept_lines).strip()
+                          caption = f"{header}\n\n{quote_open}{trimmed}{suffix}{quote_close}\n\n{footer}" if trimmed else f"{header}\n\n{footer}"
                   else:
                       caption = f"{header}\n\n{footer}"
 
@@ -178,19 +172,4 @@ jobs:
                           if attempt == 3:
                               raise
                           time.sleep(5)
-
-                  if overflow_text:
-                      msg_payload = json.dumps({
-                          "chat_id": chat_id,
-                          "text": overflow_text,
-                          "parse_mode": "HTML",
-                          "disable_web_page_preview": True,
-                      }).encode("utf-8")
-                      msg_req = urllib.request.Request(
-                          f"https://api.telegram.org/bot{token}/sendMessage",
-                          data=msg_payload,
-                          headers={"Content-Type": "application/json"},
-                      )
-                      with urllib.request.urlopen(msg_req, timeout=60) as resp:
-                          print("sendMessage ok:", resp.status)
                   PY
