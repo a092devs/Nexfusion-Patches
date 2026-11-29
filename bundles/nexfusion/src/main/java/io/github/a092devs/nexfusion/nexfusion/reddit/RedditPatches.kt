@@ -338,15 +338,22 @@ val RememberCollapsedComments = patch(
     runCatching {
         val commentClass = runCatching { classLoader.loadClass("com.reddit.domain.model.Comment") }.getOrNull()
         if (commentClass != null) {
+            val getKindWithId = runCatching {
+                commentClass.getDeclaredMethod("getKindWithId").apply { isAccessible = true }
+            }.getOrNull() ?: return@patch
+            var cachedPrefs: android.content.SharedPreferences? = null
+
             XposedBridge.hookAllMethods(commentClass, "getCollapsed", object : XC_MethodHook() {
                 override fun afterHookedMethod(param: MethodHookParam) {
                     val original = param.result as? Boolean ?: return
                     if (original) return
                     val comment = param.thisObject ?: return
-                    val id = runCatching { XposedHelpers.callMethod(comment, "getKindWithId") as? String }.getOrNull() ?: return
-                    val prefs = io.github.a092devs.nexfusion.compat.AndroidAppHelper.currentApplication()
+                    val prefs = cachedPrefs ?: io.github.a092devs.nexfusion.compat.AndroidAppHelper.currentApplication()
                         ?.getSharedPreferences("morphe_collapsed_comments", android.content.Context.MODE_PRIVATE)
-                    if (prefs != null && prefs.contains(id)) {
+                        ?.also { cachedPrefs = it } ?: return
+                    if (prefs.all.isEmpty()) return
+                    val id = runCatching { getKindWithId.invoke(comment) as? String }.getOrNull() ?: return
+                    if (prefs.contains(id)) {
                         param.result = true
                     }
                 }
