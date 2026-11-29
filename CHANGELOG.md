@@ -7,6 +7,13 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.12
+
+- **Reddit:**
+  * Significantly reduced scrolling and comment-section lag by removing heavy global list/text hooks and filtering AutoModerator comments at comment load time instead.
+  * Dropped legacy non-Morphe Reddit patches so only official Morphe-based Reddit patches are included.
+  * Synced the latest upstream `morphe-patches` (`v2.5.0-dev.3`) and `morphe-patches-library` (`v2.3.1`) updates.
+
 ## 5.1.11
 
 - **YouTube:**
