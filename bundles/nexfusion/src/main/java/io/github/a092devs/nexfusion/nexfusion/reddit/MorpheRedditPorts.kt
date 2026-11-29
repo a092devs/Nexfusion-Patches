@@ -210,6 +210,8 @@ private object RedditFeatureFlagBridge {
     @Volatile
     private var hooked = false
     @Volatile
+    private var attempted = false
+    @Volatile
     var enableFullScreenReply = false
     @Volatile
     var enableHideAskButton = false
@@ -218,10 +220,12 @@ private object RedditFeatureFlagBridge {
     @Volatile
     var enableDebugging = false
 
-    fun ensureHooked(target: Member?) {
-        if (hooked || target == null) return
+    fun ensureHooked(resolveTarget: () -> Member?) {
+        if (hooked || attempted) return
         synchronized(this) {
-            if (hooked) return
+            if (hooked || attempted) return
+            attempted = true
+            val target = resolveTarget() ?: return
             XposedBridge.hookMethod(
                 target,
                 object : XC_MethodHook() {
@@ -437,7 +441,7 @@ val PortedFullScreenReply = patch(
     use = false,
 ) {
     RedditFeatureFlagBridge.enableFullScreenReply = true
-    RedditFeatureFlagBridge.ensureHooked(FeatureFlagFingerprint.memberOrNull ?: FeatureFlagLegacyFingerprint.memberOrNull)
+    RedditFeatureFlagBridge.ensureHooked { FeatureFlagLegacyFingerprint.memberOrNull ?: FeatureFlagFingerprint.memberOrNull }
 }
 
 val PortedHideAskButton = patch(
@@ -446,7 +450,7 @@ val PortedHideAskButton = patch(
     use = false,
 ) {
     RedditFeatureFlagBridge.enableHideAskButton = true
-    RedditFeatureFlagBridge.ensureHooked(FeatureFlagFingerprint.memberOrNull ?: FeatureFlagLegacyFingerprint.memberOrNull)
+    RedditFeatureFlagBridge.ensureHooked { FeatureFlagLegacyFingerprint.memberOrNull ?: FeatureFlagFingerprint.memberOrNull }
 }
 
 val PortedShowViewCount = patch(
@@ -455,7 +459,7 @@ val PortedShowViewCount = patch(
     use = false,
 ) {
     RedditFeatureFlagBridge.enableShowViewCount = true
-    RedditFeatureFlagBridge.ensureHooked(FeatureFlagFingerprint.memberOrNull ?: FeatureFlagLegacyFingerprint.memberOrNull)
+    RedditFeatureFlagBridge.ensureHooked { FeatureFlagLegacyFingerprint.memberOrNull ?: FeatureFlagFingerprint.memberOrNull }
 }
 
 val PortedEnableDebugging = patch(
@@ -464,7 +468,7 @@ val PortedEnableDebugging = patch(
     use = false,
 ) {
     RedditFeatureFlagBridge.enableDebugging = true
-    RedditFeatureFlagBridge.ensureHooked(FeatureFlagFingerprint.memberOrNull ?: FeatureFlagLegacyFingerprint.memberOrNull)
+    RedditFeatureFlagBridge.ensureHooked { FeatureFlagLegacyFingerprint.memberOrNull ?: FeatureFlagFingerprint.memberOrNull }
 }
 
 // endregion

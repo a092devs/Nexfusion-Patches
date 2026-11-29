@@ -17,12 +17,7 @@ import io.github.a092devs.nexfusion.patch
 import java.lang.reflect.Method
 import java.util.concurrent.Executor
 
-// Ported from jkennethcarino/adobo (GPL-3.0),
-// patches/src/main/kotlin/dev/jkcarino/adobo/patches/reddit/ (Reddit 2026.43.1 - 2026.14.0).
-//
-// Adobo rewrites Reddit's bytecode at build time (returnEarly stubs and one-instruction edits);
-// this file installs runtime hooks that reach the same results. Each patch keeps its upstream
-// default for its `use` flag so the manager's toggles match Adobo's picker.
+// Runtime hooks for Reddit (Morphe patches).
 
 /**
  * Upstream rewrites the [android.app.Activity.ScreenCaptureCallback] implementation and both
@@ -92,139 +87,6 @@ val DisableAutoRefresh = patch(
     }
 }
 
-/** Upstream returns early from the `AppResumeAction` dispatcher when redirecting to home. */
-val DisableHomeRedirect = patch(
-    name = "Disable Reddit home screen redirect",
-    description = "Stops Reddit from redirecting to the home screen when the app resumes from the background.",
-    use = false,
-) {
-    AppResumeRedirectFingerprint.memberOrNull?.let { member ->
-        XposedBridge.hookMethod(member, object : XC_MethodHook() {
-            override fun beforeHookedMethod(param: MethodHookParam) {
-                val arg = param.args.firstOrNull()?.toString().orEmpty()
-                if (arg.contains("REDIRECT_TO_HOME")) {
-                    param.result = null
-                }
-            }
-        })
-    }
-}
-
-/**
- * Makes the system navigation bar fully transparent across all Reddit screens by hooking Reddit's
- * edge-to-edge setup, activity window focus changes, and platform Window color APIs.
- */
-val TransparentSystemNavBar = patch(
-    name = "Transparent Reddit navigation bar",
-    description = "Makes the system navigation bar fully transparent.",
-    use = false,
-) {
-    // 1. Hook PhoneWindow (the concrete implementation of Window)
-    runCatching {
-        val phoneWindowClass = Class.forName("com.android.internal.policy.PhoneWindow")
-        XposedHelpers.findAndHookMethod(
-            phoneWindowClass,
-            "setNavigationBarColor",
-            Int::class.javaPrimitiveType,
-            object : XC_MethodHook() {
-                override fun beforeHookedMethod(param: MethodHookParam) {
-                    param.args[0] = Color.TRANSPARENT
-                }
-            }
-        )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            XposedHelpers.findAndHookMethod(
-                phoneWindowClass,
-                "setNavigationBarContrastEnforced",
-                Boolean::class.javaPrimitiveType,
-                object : XC_MethodHook() {
-                    override fun beforeHookedMethod(param: MethodHookParam) {
-                        param.args[0] = false
-                    }
-                }
-            )
-        }
-    }
-
-    // 2. Hook Reddit's internal EdgeToEdge setup method
-    runCatching {
-        ::EdgeToEdgeSetUpMethod.memberOrNull?.let { member ->
-            XposedBridge.hookMethod(member, object : XC_MethodHook() {
-                override fun beforeHookedMethod(param: MethodHookParam) {
-                    val kdk = param.args.getOrNull(1)
-                    if (kdk != null) {
-                        runCatching {
-                            for (field in kdk.javaClass.declaredFields) {
-                                if (field.type == Int::class.javaPrimitiveType) {
-                                    field.isAccessible = true
-                                    field.setInt(kdk, 0)
-                                }
-                            }
-                        }
-                    }
-                }
-
-                override fun afterHookedMethod(param: MethodHookParam) {
-                    val window = param.args.firstOrNull { it is Window } as? Window
-                    if (window != null) {
-                        window.navigationBarColor = Color.TRANSPARENT
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                            window.isNavigationBarContrastEnforced = false
-                        }
-                    }
-                }
-            })
-        }
-    }
-
-    // 3. Hook Activity lifecycle (onPostCreate, onResume, onWindowFocusChanged)
-    runCatching {
-        val applyTransparency = { activity: Activity ->
-            activity.window?.let { window ->
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    window.setDecorFitsSystemWindows(false)
-                }
-                window.navigationBarColor = Color.TRANSPARENT
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    window.isNavigationBarContrastEnforced = false
-                }
-                @Suppress("DEPRECATION")
-                window.decorView.systemUiVisibility = window.decorView.systemUiVisibility or
-                    View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
-                    View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-            }
-        }
-
-        XposedBridge.hookAllMethods(
-            Activity::class.java,
-            "onPostCreate",
-            object : XC_MethodHook() {
-                override fun afterHookedMethod(param: MethodHookParam) {
-                    (param.thisObject as? Activity)?.let(applyTransparency)
-                }
-            }
-        )
-        XposedBridge.hookAllMethods(
-            Activity::class.java,
-            "onResume",
-            object : XC_MethodHook() {
-                override fun afterHookedMethod(param: MethodHookParam) {
-                    (param.thisObject as? Activity)?.let(applyTransparency)
-                }
-            }
-        )
-        XposedBridge.hookAllMethods(
-            Activity::class.java,
-            "onWindowFocusChanged",
-            object : XC_MethodHook() {
-                override fun afterHookedMethod(param: MethodHookParam) {
-                    (param.thisObject as? Activity)?.let(applyTransparency)
-                }
-            }
-        )
-    }
-}
-
 /**
  * Replaces default gray comment indent guidelines with distinct color-coded lines per nesting depth.
  * Colors cycle through 8 distinct theme hues with full opacity in Jetpack Compose drawScope.
@@ -284,34 +146,6 @@ val ColorizeCommentIndentLines = patch(
     }
 }
 
-/**
- * Partial port: upstream additionally rewrites fields inside several `toString()` methods, which
- * cannot be expressed as runtime hooks; the score getters below are the portable part. Opt-in.
- */
-val HideUpvoteScores = patch(
-    name = "Hide Reddit upvote scores",
-    description = "Stubs the score getters so upvote counts report zero or hidden.",
-    use = false,
-) {
-    GetScoreFingerprint.memberOrNull
-        ?.let { XposedBridge.hookMethod(it, XC_MethodReplacement.returnConstant(0)) }
-    GetHideScoreFingerprint.memberOrNull
-        ?.let { XposedBridge.hookMethod(it, XC_MethodReplacement.returnConstant(true)) }
-}
-
-/**
- * Partial port: upstream also rewrites the `toString()` view-count fields, which cannot be
- * expressed as runtime hooks; the view-count getter below is the portable part. Opt-in.
- */
-val HideViewCounts = patch(
-    name = "Hide Reddit post view counts",
-    description = "Makes the post view-count getter report nothing so the views indicator is empty.",
-    use = false,
-) {
-    GetViewCountFingerprint.memberOrNull
-        ?.let { XposedBridge.hookMethod(it, XC_MethodReplacement.returnConstant(null)) }
-}
-
 val OpenLinksExternally = patch(
     name = "Open Reddit links externally",
     description = "Always opens links in your default external web browser instead of Reddit's in-app Custom Tabs browser.",
@@ -338,172 +172,40 @@ val OpenLinksExternally = patch(
     }
 }
 
-val RedditUnlockPremium = patch(
-    name = "Unlock Premium",
-    description = "Enables local Reddit Premium UI perks (custom app icons, premium styling, avatar styling). Server-side perks cannot be unlocked.",
-    use = false,
-) {
-    // 1. Hook Account and MyAccount models (current logged in user and other accounts)
-    listOf("com.reddit.domain.model.Account", "com.reddit.domain.model.MyAccount").forEach { className ->
-        runCatching {
-            val accountClass = classLoader.loadClass(className)
-            for (m in accountClass.declaredMethods) {
-                val name = m.name.lowercase()
-                if (m.returnType == java.lang.Boolean.TYPE || m.returnType == java.lang.Boolean::class.java) {
-                    if (name == "isgold" || name.contains("premium") || name.contains("gold") ||
-                        name == "gethaspremium" || name == "ispremiumsubscriber" || name == "gethideads" ||
-                        name == "gethaspremiumavatartreatment"
-                    ) {
-                        XposedBridge.hookMethod(m, XC_MethodReplacement.returnConstant(true))
-                    }
-                } else if (m.returnType == java.lang.Long::class.java || m.returnType == java.lang.Long.TYPE) {
-                    if (name.contains("premiumexpiration")) {
-                        XposedBridge.hookMethod(m, XC_MethodReplacement.returnConstant(4102444800000L))
-                    } else if (name.contains("premiumsince")) {
-                        XposedBridge.hookMethod(m, XC_MethodReplacement.returnConstant(1577836800000L))
-                    }
-                }
-            }
-        }
-    }
-
-    // 2. Hook AccountPreferences.PremiumPreferences
-    runCatching {
-        val premiumPrefsClass = classLoader.loadClass("com.reddit.domain.model.AccountPreferences\$PremiumPreferences")
-        for (m in premiumPrefsClass.declaredMethods) {
-            if (m.returnType == java.lang.Boolean.TYPE || m.returnType == java.lang.Boolean::class.java) {
-                XposedBridge.hookMethod(m, XC_MethodReplacement.returnConstant(true))
-            }
-        }
-    }
-
-    // 3. Hook client-side User protobuf model (GraphQL user)
-    runCatching {
-        val clientUserClass = classLoader.loadClass("com.reddit.data.common.client.user.User")
-        for (m in clientUserClass.declaredMethods) {
-            val name = m.name.lowercase()
-            if (m.returnType == java.lang.Boolean.TYPE || m.returnType == java.lang.Boolean::class.java) {
-                if (name == "gethaspremium" || name == "hasaccount" || name == "getispremiumsubscriber" ||
-                    name == "hashaspremium" || name == "hasispremiumsubscriber"
-                ) {
-                    XposedBridge.hookMethod(m, XC_MethodReplacement.returnConstant(true))
-                }
-            }
-        }
-    }
-
-    // 4. Hook Snoovatar SubscriptionState
-    runCatching {
-        val subStateClass = classLoader.loadClass("com.reddit.snoovatar.domain.common.model.SubscriptionState")
-        for (m in subStateClass.declaredMethods) {
-            if (m.name == "isPremium" && (m.returnType == java.lang.Boolean.TYPE || m.returnType == java.lang.Boolean::class.java)) {
-                XposedBridge.hookMethod(m, XC_MethodReplacement.returnConstant(true))
-            }
-        }
-    }
-
-    // 5. Hook AppIcon model to ungate all marketplace and custom launcher icons
-    runCatching {
-        val appIconClass = classLoader.loadClass("com.reddit.marketplacedata.common.AppIcon")
-        for (m in appIconClass.declaredMethods) {
-            if ((m.name == "getIsPremium" || m.name == "hasIsPremium") &&
-                (m.returnType == java.lang.Boolean.TYPE || m.returnType == java.lang.Boolean::class.java)
-            ) {
-                XposedBridge.hookMethod(m, XC_MethodReplacement.returnConstant(false))
-            }
-        }
-    }
-
-    // 6. Hook Snoovatar model to enable premium avatar gear
-    runCatching {
-        val snoovatarClass = classLoader.loadClass("com.reddit.marketplacedata.common.Snoovatar")
-        for (m in snoovatarClass.declaredMethods) {
-            if ((m.name == "getHasPremiumGear" || m.name == "hasHasPremiumGear") &&
-                (m.returnType == java.lang.Boolean.TYPE || m.returnType == java.lang.Boolean::class.java)
-            ) {
-                XposedBridge.hookMethod(m, XC_MethodReplacement.returnConstant(true))
-            }
-        }
-    }
-
-    // 7. Hook Comment and Link avatar treatment
-    listOf("com.reddit.domain.model.Comment", "com.reddit.domain.model.Link").forEach { className ->
-        runCatching {
-            val clazz = classLoader.loadClass(className)
-            for (m in clazz.declaredMethods) {
-                if (m.name == "getHasPremiumAvatarTreatment" &&
-                    (m.returnType == java.lang.Boolean.TYPE || m.returnType == java.lang.Boolean::class.java)
-                ) {
-                    XposedBridge.hookMethod(m, XC_MethodReplacement.returnConstant(true))
-                }
-            }
-        }
-    }
-
-    // 8. Hook User / UserData model premium getters
-    listOf("com.reddit.domain.model.User", "com.reddit.domain.model.UserData").forEach { className ->
-        runCatching {
-            val clazz = classLoader.loadClass(className)
-            for (m in clazz.declaredMethods) {
-                val name = m.name.lowercase()
-                if ((name.contains("premium") || name.contains("gold")) &&
-                    (m.returnType == java.lang.Boolean.TYPE || m.returnType == java.lang.Boolean::class.java)
-                ) {
-                    XposedBridge.hookMethod(m, XC_MethodReplacement.returnConstant(true))
-                }
-            }
-        }
-    }
-}
-
+/**
+ * Filters AutoModerator comments at comment-load time instead of hooking RecyclerView.onBindViewHolder,
+ * avoiding scroll and comment-section UI lag.
+ */
 val RedditBlockAutoModComments = patch(
-    name = "Block AutoMod comments",
-    description = "Hides stickied and automated comments from u/AutoModerator at the top of comment threads.",
+    name = "AutoModerator comments",
+    description = "Hides stickied and automated comments from u/AutoModerator when comments load.",
     use = false,
 ) {
     runCatching {
-        val adapterClass = runCatching { classLoader.loadClass("androidx.recyclerview.widget.RecyclerView\$Adapter") }.getOrNull()
-        if (adapterClass != null) {
-            XposedBridge.hookAllMethods(
-                adapterClass,
-                "onBindViewHolder",
-                object : XC_MethodHook() {
-                    override fun afterHookedMethod(param: MethodHookParam) {
-                        val holder = param.args.firstOrNull() ?: return
-                        val itemView = runCatching {
-                            XposedHelpers.getObjectField(holder, "itemView") as? View
-                        }.getOrNull() ?: return
+        val cls = classLoader.loadClass("com.reddit.domain.model.CommentsResultWithSource")
+        XposedBridge.hookAllConstructors(
+            cls,
+            object : XC_MethodHook() {
+                override fun afterHookedMethod(param: MethodHookParam) {
+                    val instance = param.thisObject ?: return
+                    val comments = runCatching {
+                        XposedHelpers.getObjectField(instance, "comments") as? List<*>
+                    }.getOrNull() ?: return
+                    if (comments.isEmpty()) return
 
-                        val holderStr = holder.toString().lowercase()
-                        val text = itemView.findCommentText()
-                        if (text.contains("AutoModerator", ignoreCase = true) && (holderStr.contains("comment") || text.contains("I am a bot", ignoreCase = true))) {
-                            itemView.visibility = View.GONE
-                            itemView.layoutParams?.let { lp ->
-                                lp.height = 0
-                                lp.width = 0
-                                itemView.layoutParams = lp
-                            }
-                        }
+                    val filtered = comments.filterNot { item ->
+                        val author = runCatching {
+                            XposedHelpers.callMethod(item, "getAuthor") as? String
+                        }.getOrNull()
+                        author.equals("AutoModerator", ignoreCase = true)
+                    }
+                    if (filtered.size != comments.size) {
+                        XposedHelpers.setObjectField(instance, "comments", filtered)
                     }
                 }
-            )
-        }
-    }
-}
-
-private fun View.findCommentText(): String {
-    val sb = StringBuilder()
-    fun walk(v: View) {
-        if (v is TextView) {
-            sb.append(v.text).append(" ")
-        } else if (v is ViewGroup) {
-            for (i in 0 until v.childCount) {
-                walk(v.getChildAt(i))
-            }
-        }
-    }
-    walk(this)
-    return sb.toString()
+            },
+        )
+    }.onFailure { PatcherLog.info(it) { "NexFusion Reddit: AutoModerator comments hook skipped" } }
 }
 
 val HighQualityAvatars = patch(
@@ -585,27 +287,6 @@ val ForceSystemFont = patch(
     }
 }
 
-val CopyText = patch(
-    name = "Copy text",
-    description = "Enables text selection and copying in posts and comments.",
-    use = false,
-) {
-    runCatching {
-        XposedBridge.hookAllMethods(
-            TextView::class.java,
-            "setText",
-            object : XC_MethodHook() {
-                override fun afterHookedMethod(param: MethodHookParam) {
-                    val tv = param.thisObject as? TextView ?: return
-                    if (!tv.isTextSelectable && tv.text.isNotEmpty()) {
-                        tv.setTextIsSelectable(true)
-                    }
-                }
-            }
-        )
-    }
-}
-
 val MediaViewerBlackBackground = patch(
     name = "Media viewer black background",
     description = "Uses pure AMOLED black for the media viewer background instead of dark gray.",
@@ -620,56 +301,6 @@ val MediaViewerBlackBackground = patch(
                     activity.window?.decorView?.setBackgroundColor(Color.BLACK)
                     activity.window?.navigationBarColor = Color.BLACK
                     activity.window?.statusBarColor = Color.BLACK
-                }
-            })
-        }
-    }
-}
-
-val HideCommunitiesShelf = patch(
-    name = "Hide communities shelf",
-    description = "Hides related or suggested communities shelves in subreddits.",
-    use = false,
-) {
-    runCatching {
-        val adapterClass = runCatching { classLoader.loadClass("androidx.recyclerview.widget.RecyclerView\$Adapter") }.getOrNull()
-        if (adapterClass != null) {
-            XposedBridge.hookAllMethods(adapterClass, "onBindViewHolder", object : XC_MethodHook() {
-                override fun afterHookedMethod(param: MethodHookParam) {
-                    val holder = param.args.firstOrNull() ?: return
-                    val itemView = runCatching {
-                        XposedHelpers.getObjectField(holder, "itemView") as? View
-                    }.getOrNull() ?: return
-                    val holderStr = holder.javaClass.simpleName.lowercase()
-                    if (holderStr.contains("communityrecommendation") || holderStr.contains("suggestedcommunity")) {
-                        itemView.visibility = View.GONE
-                        itemView.layoutParams?.height = 0
-                    }
-                }
-            })
-        }
-    }
-}
-
-val HideTrendingShelves = patch(
-    name = "Hide Trending shelves",
-    description = "Hides trending shelves from feed and search suggestions.",
-    use = false,
-) {
-    runCatching {
-        val adapterClass = runCatching { classLoader.loadClass("androidx.recyclerview.widget.RecyclerView\$Adapter") }.getOrNull()
-        if (adapterClass != null) {
-            XposedBridge.hookAllMethods(adapterClass, "onBindViewHolder", object : XC_MethodHook() {
-                override fun afterHookedMethod(param: MethodHookParam) {
-                    val holder = param.args.firstOrNull() ?: return
-                    val itemView = runCatching {
-                        XposedHelpers.getObjectField(holder, "itemView") as? View
-                    }.getOrNull() ?: return
-                    val holderStr = holder.javaClass.simpleName.lowercase()
-                    if (holderStr.contains("trending") || holderStr.contains("popularcarousel")) {
-                        itemView.visibility = View.GONE
-                        itemView.layoutParams?.height = 0
-                    }
                 }
             })
         }
@@ -794,76 +425,6 @@ val OpenSystemShareSheet = patch(
     }.onFailure { PatcherLog.info(it) { "NexFusion Reddit: Open system share sheet hook skipped" } }
 }
 
-val HideInteractivePosts = patch(
-    name = "Hide interactive posts",
-    description = "Hides game and other interactive app posts from the home feed and other recommended feeds.",
-    use = false,
-) {
-    runCatching {
-        val linkClass = runCatching { classLoader.loadClass("com.reddit.domain.model.Link") }.getOrNull()
-        if (linkClass != null) {
-            val isCustomMethod = linkClass.declaredMethods.firstOrNull {
-                it.name == "isDevPlatformCustomPost" || it.name == "patch_isDevPlatformCustomPost"
-            }
-            if (isCustomMethod != null) {
-                val adapterClass = runCatching { classLoader.loadClass("androidx.recyclerview.widget.RecyclerView\$Adapter") }.getOrNull()
-                if (adapterClass != null) {
-                    XposedBridge.hookAllMethods(adapterClass, "onBindViewHolder", object : XC_MethodHook() {
-                        override fun afterHookedMethod(param: MethodHookParam) {
-                            val holder = param.args.firstOrNull() ?: return
-                            val itemView = runCatching {
-                                XposedHelpers.getObjectField(holder, "itemView") as? View
-                            }.getOrNull() ?: return
-                            val item = runCatching {
-                                holder.javaClass.getMethod("getItem").invoke(holder)
-                            }.getOrNull() ?: runCatching {
-                                val field = holder.javaClass.declaredFields.firstOrNull { it.type == linkClass }
-                                field?.isAccessible = true
-                                field?.get(holder)
-                            }.getOrNull()
-                            if (item != null && linkClass.isInstance(item)) {
-                                val isDev = runCatching { isCustomMethod.invoke(item) as? Boolean }.getOrNull() ?: false
-                                if (isDev) {
-                                    itemView.visibility = View.GONE
-                                    itemView.layoutParams?.height = 0
-                                }
-                            }
-                        }
-                    })
-                }
-            }
-        }
-    }.onFailure { PatcherLog.info(it) { "NexFusion Reddit: Hide interactive posts hook skipped" } }
-}
-
-val HideAutoEnforceBanner = patch(
-    name = "Hide mod queue auto-enforce banner",
-    description = "Hides the auto-enforce promotion banner in the moderator queue.",
-    use = false,
-) {
-    runCatching {
-        val adapterClass = runCatching { classLoader.loadClass("androidx.recyclerview.widget.RecyclerView\$Adapter") }.getOrNull()
-        if (adapterClass != null) {
-            XposedBridge.hookAllMethods(adapterClass, "onBindViewHolder", object : XC_MethodHook() {
-                override fun afterHookedMethod(param: MethodHookParam) {
-                    val holder = param.args.firstOrNull() ?: return
-                    val itemView = runCatching {
-                        XposedHelpers.getObjectField(holder, "itemView") as? View
-                    }.getOrNull() ?: return
-                    val holderName = holder.javaClass.name
-                    if (holderName.contains("AutoEnforce", ignoreCase = true) ||
-                        holderName.contains("ModQueueBanner", ignoreCase = true) ||
-                        itemView.contentDescription?.toString()?.contains("auto-enforce", ignoreCase = true) == true
-                    ) {
-                        itemView.visibility = View.GONE
-                        itemView.layoutParams?.height = 0
-                    }
-                }
-            })
-        }
-    }.onFailure { PatcherLog.info(it) { "NexFusion Reddit: Hide auto-enforce banner hook skipped" } }
-}
-
 val HidePostButtons = patch(
     name = "Hide post buttons",
     description = "Adds options to hide post action bar buttons (upvote, downvote, comment, share, award).",
@@ -947,25 +508,16 @@ val RedditPatches = arrayOf(
     HighQualityAvatars,
     OpenLinksDirectly,
     OpenLinksExternally,
-    RedditUnlockPremium,
     RedditBlockAutoModComments,
     RedgifsAudio,
-    RedgifsHd,
     DisableAutoRefresh,
-    DisableHomeRedirect,
-    TransparentSystemNavBar,
     ColorizeCommentIndentLines,
-    HideUpvoteScores,
-    HideViewCounts,
     HideAds,
     SanitizeSharingLinks,
     StartAsGuest,
     RemoveSubRedditDialog,
     ForceSystemFont,
-    CopyText,
     MediaViewerBlackBackground,
-    HideCommunitiesShelf,
-    HideTrendingShelves,
     DisableModernHome,
     RememberCollapsedComments,
     CollapseAllComments,
@@ -973,8 +525,6 @@ val RedditPatches = arrayOf(
     PortedHidePeopleAlsoSearchFor,
     HideVideosForYou,
     OpenSystemShareSheet,
-    HideInteractivePosts,
-    HideAutoEnforceBanner,
     HidePostButtons,
     HideRelatedPostsSection,
     SearchHiddenProfiles,
