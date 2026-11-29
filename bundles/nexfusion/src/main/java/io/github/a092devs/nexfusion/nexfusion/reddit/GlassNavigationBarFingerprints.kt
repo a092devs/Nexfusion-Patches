@@ -9,6 +9,7 @@ import io.github.a092devs.nexfusion.morphe.StringComparisonType
 import io.github.a092devs.nexfusion.morphe.fieldAccess
 import io.github.a092devs.nexfusion.morphe.findFieldDirect
 import io.github.a092devs.nexfusion.morphe.findMethodDirect
+import io.github.a092devs.nexfusion.morphe.findMethodListDirect
 import io.github.a092devs.nexfusion.morphe.literal
 import io.github.a092devs.nexfusion.morphe.methodCall
 import io.github.a092devs.nexfusion.morphe.newInstance
@@ -457,6 +458,52 @@ internal val homeSearchFieldMethodRef = findMethodDirect {
 
 internal val homeAvatarMethodRef = findMethodDirect {
     HomeTopBarFingerprint.instructionMatches[4].instruction.methodRef!!
+}
+
+internal object BottomNavRowHeightFingerprint : Fingerprint(
+    returnType = "Ljava/lang/Object;",
+    parameters = listOf("Ljava/lang/Object;", "Ljava/lang/Object;"),
+    filters = listOf(
+        literal(28f),
+        literal(50f),
+        methodCall(
+            opcode = Opcode.INVOKE_STATIC,
+            parameters = listOf("L", "F"),
+            returnType = "L",
+            location = MatchAfterWithin(5),
+        ),
+    ),
+)
+
+internal val bottomNavRowHeightMethodRef = findMethodDirect {
+    BottomNavRowHeightFingerprint.instructionMatches[2].instruction.methodRef!!
+}
+
+internal object BottomNavButtonFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC, AccessFlags.FINAL),
+    returnType = "V",
+    filters = listOf(
+        string("bottom_nav_button"),
+        literal(8f),
+        methodCall(
+            opcode = Opcode.INVOKE_STATIC,
+            parameters = listOf("L", "F"),
+            returnType = "L",
+            location = MatchAfterWithin(5),
+        ),
+    ),
+)
+
+internal val bottomNavButtonMethods = findMethodListDirect {
+    BottomNavButtonFingerprint.matchAll().map { it.method }
+}
+
+internal val bottomNavButtonHeightMethodRef = findMethodDirect {
+    BottomNavButtonFingerprint.instructionMatches[2].instruction.methodRef!!
+}
+
+internal val bottomNavStackHostMethods = findMethodListDirect {
+    BottomNavStackHostFingerprint.matchAll().map { it.method }
 }
 
 // endregion

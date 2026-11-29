@@ -314,27 +314,78 @@ val GlassNavigationBar = patch(
         },
     )
 
-    // BottomNavStackHost content modifier (frosted blur)
-    val modifierCompanion = runCatching {
-        ::modifierCompanionFieldRef.field.apply { isAccessible = true }.get(null)
-    }.getOrNull()
-    BottomNavStackHostFingerprint.memberOrNull?.let { hostCaller ->
-        val navStackHostMember = ::navStackHostMethodRef.member
+    // BottomNavRowHeight (capsule height)
+    BottomNavRowHeightFingerprint.memberOrNull?.let { rowHeightMember ->
+        val heightMethod = ::bottomNavRowHeightMethodRef.member
         XposedBridge.hookMethod(
-            hostCaller,
-            scopedHook(navStackHostMember) {
+            rowHeightMember,
+            scopedHook(heightMethod) {
                 before { param ->
-                    var flags = param.args[6] as Int
-                    if ((flags and 0x1) != 0 && modifierCompanion != null) {
-                        param.args[1] = modifierCompanion
-                        flags = flags and -0x2
-                        param.args[6] = flags
+                    val h = param.args[1] as? Float ?: return@before
+                    if (h == 50f) {
+                        param.args[1] = ExtGlassNav.getBarRowHeight(h)
                     }
-                    val rawMod = param.args[1] ?: return@before
-                    param.args[1] = unwrapModifier(ExtGlassNav.getContentModifier(bridge.wrapModifier(rawMod)))
                 }
             },
         )
+    }
+
+    // BottomNavButton (selected pill highlight + top spacing)
+    runCatching {
+        val btnHeightMethod = ::bottomNavButtonHeightMethodRef.member
+        ::bottomNavButtonMethods.dexMethodList.forEach { dexMethod ->
+            val btnMethod = dexMethod.toMethod()
+            XposedBridge.hookMethod(
+                btnMethod,
+                object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam) {
+                        val selected = param.args.getOrNull(3) as? Boolean ?: return
+                        val rawMod = param.args.getOrNull(4)
+                        val wrapped = rawMod?.let { bridge.wrapModifier(it) }
+                        val updated = ExtGlassNav.getBarButtonModifier(selected, wrapped)
+                        if (updated != null) {
+                            param.args[4] = unwrapModifier(updated)
+                        }
+                    }
+                },
+            )
+            XposedBridge.hookMethod(
+                btnMethod,
+                scopedHook(btnHeightMethod) {
+                    before { param ->
+                        val space = param.args[1] as? Float ?: return@before
+                        if (space == 8f) {
+                            param.args[1] = ExtGlassNav.getBarButtonTopSpace(space)
+                        }
+                    }
+                },
+            )
+        }
+    }
+
+    // BottomNavStackHost content modifier (frosted blur) — hook ALL matches (phone + tablet layouts)
+    val modifierCompanion = runCatching {
+        ::modifierCompanionFieldRef.field.apply { isAccessible = true }.get(null)
+    }.getOrNull()
+    runCatching {
+        val navStackHostMember = ::navStackHostMethodRef.member
+        ::bottomNavStackHostMethods.dexMethodList.forEach { dexMethod ->
+            XposedBridge.hookMethod(
+                dexMethod.toMethod(),
+                scopedHook(navStackHostMember) {
+                    before { param ->
+                        var flags = param.args[6] as Int
+                        if ((flags and 0x1) != 0 && modifierCompanion != null) {
+                            param.args[1] = modifierCompanion
+                            flags = flags and -0x2
+                            param.args[6] = flags
+                        }
+                        val rawMod = param.args[1] ?: return@before
+                        param.args[1] = unwrapModifier(ExtGlassNav.getContentModifier(bridge.wrapModifier(rawMod)))
+                    }
+                },
+            )
+        }
     }
 
     // Bar placement (slide + lift) - only hook if lift/blur/search button needs offset tracking

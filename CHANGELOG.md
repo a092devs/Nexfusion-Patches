@@ -7,6 +7,12 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.13
+
+- **Reddit:**
+  * Fixed the Glass navigation bar capsule height, button spacing, selected tab pill highlight, and frosted-glass backdrop hooks across all layout variants.
+  * Improved navigation button filtering to intercept items before the immutable tab list is built.
+
 ## 5.1.12
 
 - **Reddit:**
