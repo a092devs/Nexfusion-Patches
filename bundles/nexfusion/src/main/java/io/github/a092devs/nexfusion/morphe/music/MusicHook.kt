@@ -64,6 +64,9 @@ val PauseWhenMuted = patch(
     description = "Adds an option to pause playback automatically when volume is lowered to zero.",
     use = false,
 ) {
+    io.github.a092devs.nexfusion.morphe.music.misc.settings.PreferenceScreen.PLAYER.addPreferences(
+        io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference("morphe_music_pause_when_muted", summary = true)
+    )
     runCatching {
         val mediaSessionClass = android.media.session.MediaSession::class.java
         io.github.a092devs.nexfusion.compat.XposedHelpers.findAndHookMethod(
@@ -231,6 +234,81 @@ val DisableAudioDucking = patch(
     }
 }
 
+val MediaNotificationControls = patch(
+    name = "Media notification controls",
+    description = "Adds an option to replace the Shuffle button with the Loop button in the media notification.",
+    use = false,
+) {
+    io.github.a092devs.nexfusion.morphe.music.misc.settings.PreferenceScreen.PLAYER.addPreferences(
+        io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference(
+            "morphe_music_replace_shuffle_with_loop_button",
+            summary = true
+        )
+    )
+    runCatching {
+        val shuffleNameFp = io.github.a092devs.nexfusion.morphe.Fingerprint(
+            returnType = "Ljava/lang/String;",
+            parameters = listOf(),
+            filters = listOf(io.github.a092devs.nexfusion.morphe.string("shuffle_action")),
+        )
+        val shuffleShownFp = io.github.a092devs.nexfusion.morphe.Fingerprint(
+            classFingerprint = shuffleNameFp,
+            returnType = "Z",
+            parameters = listOf(),
+            filters = listOf(
+                io.github.a092devs.nexfusion.morphe.fieldAccess(
+                    opcode = io.github.a092devs.nexfusion.morphe.Opcode.IGET_BOOLEAN,
+                    definingClass = "this",
+                    type = "Z"
+                )
+            ),
+        )
+        shuffleShownFp.hookMethod {
+            before { param ->
+                if (app.morphe.extension.music.patches.MusicMediaNotificationControlsPatch.hideShuffleAction()) {
+                    param.result = false
+                }
+            }
+        }
+    }
+}
+
+val DisableSwipeToChangeTrack = patch(
+    name = "Disable swipe to change track",
+    description = "Adds options to disable changing the track by swiping left or right on the player or the miniplayer.",
+    use = false,
+) {
+    io.github.a092devs.nexfusion.morphe.music.misc.settings.PreferenceScreen.PLAYER.addPreferences(
+        io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference(
+            "morphe_music_disable_player_swipe_to_change_track",
+            summary = true
+        )
+    )
+    io.github.a092devs.nexfusion.morphe.music.misc.settings.PreferenceScreen.PLAYER.addPreferences(
+        io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference(
+            "morphe_music_disable_miniplayer_swipe_to_change_track",
+            titleKey = "morphe_music_disable_player_swipe_to_change_track_title",
+            summary = true
+        )
+    )
+    runCatching {
+        val vp2Class = classLoader.loadClass("androidx.viewpager2.widget.ViewPager2")
+        io.github.a092devs.nexfusion.compat.XposedHelpers.findAndHookMethod(
+            vp2Class,
+            "setUserInputEnabled",
+            Boolean::class.javaPrimitiveType,
+            object : io.github.a092devs.nexfusion.compat.XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    val view = param.thisObject as? android.view.View ?: return
+                    val original = param.args[0] as? Boolean ?: return
+                    param.args[0] = app.morphe.extension.music.patches.DisableSwipeToChangeTrackPatch
+                        .isUserInputEnabled(view, original)
+                }
+            }
+        )
+    }
+}
+
 val YTMusicPatches = arrayOf(
     ExtensionHook,
     MediaSessionHook,
@@ -270,6 +348,8 @@ val YTMusicPatches = arrayOf(
     SonosCast,
     ReturnYouTubeDislike,
     DisableAudioDucking,
+    MediaNotificationControls,
+    DisableSwipeToChangeTrack,
     Downloads,
     AndroidAuto,
     SettingsHook

@@ -65,6 +65,7 @@ val RedditSettings = patch(
         "app.morphe.extension.reddit.patches.DisableBottomBarAutoHidePatch",
         "app.morphe.extension.reddit.patches.DisableHomeFeedAutoRefreshPatch",
         "app.morphe.extension.reddit.patches.DisableModernHomePatch",
+        "app.morphe.extension.reddit.patches.DisablePostDetailSwipePatch",
         "app.morphe.extension.reddit.patches.DisableRefreshOnBackPatch",
         "app.morphe.extension.reddit.patches.DisableScreenshotPopupPatch",
         "app.morphe.extension.reddit.patches.DownloadAllFromGalleryPatch",
@@ -78,8 +79,12 @@ val RedditSettings = patch(
         "app.morphe.extension.reddit.patches.FullWidthFeedMediaPatch",
         "app.morphe.extension.reddit.patches.GlassNavigationBarPatch",
         "app.morphe.extension.reddit.patches.HideAdsPatch",
+        "app.morphe.extension.reddit.patches.HideAnswersPreviewPatch",
         "app.morphe.extension.reddit.patches.HideAskButtonPatch",
+        "app.morphe.extension.reddit.patches.HideCommentFlairsAndBadgesPatch",
         "app.morphe.extension.reddit.patches.HideCommunitiesShelfPatch",
+        "app.morphe.extension.reddit.patches.HideCommunityHighlightsPatch",
+        "app.morphe.extension.reddit.patches.HideCommunityMenuBadgePatch",
         "app.morphe.extension.reddit.patches.HideHomeTabsPatch",
         "app.morphe.extension.reddit.patches.HideInteractivePostsPatch",
         "app.morphe.extension.reddit.patches.HideMediaViewerComponentsPatch",
@@ -91,6 +96,7 @@ val RedditSettings = patch(
         "app.morphe.extension.reddit.patches.HideVideosForYouShelfPatch",
         "app.morphe.extension.reddit.patches.HighQualityAvatarsPatch",
         "app.morphe.extension.reddit.patches.HomeFeedTabsPatch",
+        "app.morphe.extension.reddit.patches.ImmersiveModePatch",
         "app.morphe.extension.reddit.patches.KeepFeedPositionPatch",
         "app.morphe.extension.reddit.patches.KeepMediaViewerInSubredditPatch",
         "app.morphe.extension.reddit.patches.KeywordFiltersPatch",
@@ -112,6 +118,7 @@ val RedditSettings = patch(
         "app.morphe.extension.reddit.patches.SwipeUpForCommentsPatch",
         "app.morphe.extension.reddit.patches.TabletGridFeedPatch",
         "app.morphe.extension.reddit.patches.VersionCheckPatch",
+        "app.morphe.extension.reddit.patches.VideoPlaybackSpeedPatch",
     )
     val bundleLoader = RedditActivityHook::class.java.classLoader
     for (className in redditExtensionPatches) {

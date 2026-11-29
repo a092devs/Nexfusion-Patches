@@ -7,6 +7,23 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.15
+
+- **YouTube:**
+  * Added **Continue watching on startup** under Player > Miniplayer so your last playback and queue reopen paused when launching the app.
+  * Added **Smooth seekbar** for continuous seekbar movement during playback.
+  * Added **Restore old Cast behavior** to keep Cast sessions connected when switching videos or minimizing the player.
+  * Added **Disable haptic feedback** toggles (chapters, precise seeking, seek undo, tap-and-hold, and zoom), **Disable player popup panels**, **Bypass link redirects**, and **Open links externally**.
+  * Added missing Account menu and Topics filter options, and fixed video quality getting stuck at 480p after returning from the background with Force original audio.
+- **YouTube Music:**
+  * Added **Media notification controls** (replace Shuffle with Loop) and **Disable swipe to change track** on the player and miniplayer.
+  * Added missing settings toggles for Pause when muted, Disable auto captions, and Hide layout components (custom filter, comments, and player/feed buttons), plus synced in-app downloads support.
+- **Reddit:**
+  * Added **Immersive mode**, **Hide comment flairs and badges**, **Hide Answers preview**, **Video playback speed**, **Disable post detail swipe**, and **Hide community highlights**.
+  * Implemented **Home feed tabs** and **Always show Hide**, and fixed media viewer status bar toggling on HyperOS / Android 14+.
+- **Translations:**
+  * Added Simplified Chinese (`zh-rCN`) translations for all newly ported patches.
+
 ## 5.1.14
 
 - **Reddit:**

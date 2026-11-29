@@ -485,6 +485,54 @@ val HomeFeedTabs = patch(
     description = "Enables options to customize or hide home feed tabs like Latest, Popular, and Watch.",
     use = false,
 ) {
+    runCatching {
+        val variantClassName = "com.reddit.feeds.domain.features.ForYouFollowingVariant"
+        val variantClass = classLoader.loadClass(variantClassName)
+        val forYouName = java.lang.Enum.valueOf(variantClass.asSubclass(Enum::class.java), "FOR_YOU_NAME")
+        val variantDesc = "Lcom/reddit/feeds/domain/features/ForYouFollowingVariant;"
+
+        val variantFp = io.github.a092devs.nexfusion.morphe.Fingerprint(
+            returnType = variantDesc,
+            parameters = listOf(),
+            filters = listOf(io.github.a092devs.nexfusion.morphe.checkCast(variantDesc)),
+        )
+        variantFp.hookMethod {
+            after { param ->
+                if (app.morphe.extension.reddit.patches.HomeFeedTabsPatch.showHomeFeedTabs()) {
+                    param.result = forYouName
+                }
+            }
+        }
+
+        val popularFp = io.github.a092devs.nexfusion.morphe.Fingerprint(
+            accessFlags = listOf(io.github.a092devs.nexfusion.morphe.AccessFlags.PUBLIC, io.github.a092devs.nexfusion.morphe.AccessFlags.FINAL),
+            returnType = "Z",
+            parameters = listOf(),
+            filters = listOf(
+                io.github.a092devs.nexfusion.morphe.fieldAccess(definingClass = variantDesc, name = "FOR_YOU_NAME"),
+                io.github.a092devs.nexfusion.morphe.methodCall(definingClass = "Lcom/reddit/session/Session;", name = "isLoggedOut"),
+                io.github.a092devs.nexfusion.morphe.methodCall(definingClass = "Lcom/reddit/session/Session;", name = "isIncognito"),
+            ),
+        )
+        popularFp.hookMethod {
+            before { param ->
+                if (app.morphe.extension.reddit.patches.HomeFeedTabsPatch.showHomeFeedTabs()) {
+                    param.result = true
+                }
+            }
+        }
+
+        XposedBridge.hookAllMethods(
+            variantClass,
+            "isPagerSwipeEnabled",
+            object : XC_MethodHook() {
+                override fun afterHookedMethod(param: MethodHookParam) {
+                    val original = param.result as? Boolean ?: return
+                    param.result = app.morphe.extension.reddit.patches.HomeFeedTabsPatch.enableTabSwipe(original)
+                }
+            },
+        )
+    }.onFailure { PatcherLog.info(it) { "NexFusion Reddit: HomeFeedTabs hook skipped" } }
 }
 
 val CollapseAllComments = patch(
@@ -506,7 +554,100 @@ val AlwaysShowHide = patch(
             val method = cls.getDeclaredMethod("isPatchIncluded")
             XposedBridge.hookMethod(method, XC_MethodReplacement.returnConstant(true))
         }
-    }
+        val xOnPostsClass = runCatching { classLoader.loadClass("com.reddit.feeds.domain.features.XOnPostsVariant") }.getOrNull()
+        if (xOnPostsClass != null) {
+            listOf("getEnablesShowFewerForNonRecommendedPosts", "getShowsXOnNonRecommendedPosts").forEach { mName ->
+                XposedBridge.hookAllMethods(
+                    xOnPostsClass,
+                    mName,
+                    object : XC_MethodHook() {
+                        override fun afterHookedMethod(param: MethodHookParam) {
+                            val original = param.result as? Boolean ?: return
+                            param.result = app.morphe.extension.reddit.patches.AlwaysShowHidePatch.isHideReplaced(original)
+                        }
+                    },
+                )
+            }
+        }
+        val modernFp = io.github.a092devs.nexfusion.morphe.Fingerprint(
+            accessFlags = listOf(io.github.a092devs.nexfusion.morphe.AccessFlags.PUBLIC, io.github.a092devs.nexfusion.morphe.AccessFlags.STATIC, io.github.a092devs.nexfusion.morphe.AccessFlags.FINAL),
+            returnType = "Ljava/lang/Object;",
+            filters = listOf(
+                io.github.a092devs.nexfusion.morphe.newInstance("Lcom/reddit/feeds/impl/ui/RedditOverflowMenuProvider\$buildLoggedInMenu\$1;"),
+                io.github.a092devs.nexfusion.morphe.methodCall(parameters = listOf("Lcom/reddit/feeds/data/FeedType;"), returnType = "Z"),
+            ),
+        )
+        val modernBuilder = modernFp.memberOrNull
+        if (modernBuilder != null) {
+            val feedTypeClass = runCatching { classLoader.loadClass("com.reddit.feeds.data.FeedType") }.getOrNull()
+            if (feedTypeClass != null) {
+                // Hook the FeedType->Z check inside buildLoggedInMenu$1 if resolved
+                val checkFp = io.github.a092devs.nexfusion.morphe.Fingerprint(
+                    parameters = listOf("Lcom/reddit/feeds/data/FeedType;"),
+                    returnType = "Z",
+                )
+                checkFp.memberOrNull?.let { checkMethod ->
+                    XposedBridge.hookMethod(
+                        modernBuilder,
+                        io.github.a092devs.nexfusion.scopedHook(checkMethod) {
+                            after { param ->
+                                val original = param.result as? Boolean ?: return@after
+                                param.result = app.morphe.extension.reddit.patches.AlwaysShowHidePatch.isHideReplaced(original)
+                            }
+                        },
+                    )
+                }
+            }
+        }
+    }.onFailure { PatcherLog.info(it) { "NexFusion Reddit: AlwaysShowHide hook skipped" } }
+}
+
+val ImmersiveMode = patch(
+    name = "Immersive mode",
+    description = "Adds an option to hide the system status bar throughout Reddit.",
+    use = false,
+) {
+    runCatching {
+        val cls = app.morphe.extension.reddit.patches.ImmersiveModePatch::class.java
+        XposedBridge.hookMethod(cls.getDeclaredMethod("isPatchIncluded"), XC_MethodReplacement.returnConstant(true))
+        val application = io.github.a092devs.nexfusion.compat.AndroidAppHelper.currentApplication()
+        if (application != null) {
+            app.morphe.extension.reddit.patches.ImmersiveModePatch.initialize(application)
+        } else {
+            XposedBridge.hookAllMethods(
+                android.app.Application::class.java,
+                "onCreate",
+                object : XC_MethodHook() {
+                    override fun afterHookedMethod(param: MethodHookParam) {
+                        val created = param.thisObject as? android.app.Application ?: return
+                        app.morphe.extension.reddit.patches.ImmersiveModePatch.initialize(created)
+                    }
+                },
+            )
+        }
+    }.onFailure { PatcherLog.info(it) { "NexFusion Reddit: ImmersiveMode hook skipped" } }
+}
+
+val MediaViewerStatusBarFix = patch(
+    name = "Hide media viewer status bar",
+    description = "Restores status bar toggling in the media viewer on HyperOS and Android 14+.",
+    use = false,
+) {
+    runCatching {
+        val fbpActivity = classLoader.loadClass("com.reddit.fullbleedplayer.common.FbpActivity")
+        XposedBridge.hookAllMethods(
+            fbpActivity,
+            "onResume",
+            object : XC_MethodHook() {
+                override fun afterHookedMethod(param: MethodHookParam) {
+                    val activity = param.thisObject as? Activity ?: return
+                    app.morphe.extension.reddit.patches.HideMediaViewerComponentsPatch.onMediaViewerResumed(activity)
+                }
+            },
+        )
+        val cls = app.morphe.extension.reddit.patches.HideMediaViewerComponentsPatch::class.java
+        XposedBridge.hookMethod(cls.getDeclaredMethod("isHideStatusBarIncluded"), XC_MethodReplacement.returnConstant(true))
+    }.onFailure { PatcherLog.info(it) { "NexFusion Reddit: MediaViewerStatusBarFix hook skipped" } }
 }
 
 val RedditPatches = arrayOf(
@@ -549,6 +690,13 @@ val RedditPatches = arrayOf(
     PortedHideAskButton,
     PortedShowViewCount,
     PortedEnableDebugging,
+    ImmersiveMode,
+    MediaViewerStatusBarFix,
+    PortedHideCommentFlairsAndBadges,
+    PortedHideAnswersPreview,
+    PortedVideoPlaybackSpeed,
+    PortedDisablePostDetailSwipe,
+    PortedHideCommunityHighlights,
 )
 
 

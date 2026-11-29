@@ -25,11 +25,11 @@ android {
 
     defaultConfig {
         applicationId = "io.github.a092devs.nexfusion"
-        versionCode = 152
+        versionCode = 153
         val patchVersion = Properties().apply {
             rootProject.file("morphe-patches/gradle.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
         }["version"]
-        versionName = "5.1.14"
+        versionName = "5.1.15"
         buildConfigField("String", "PATCH_VERSION", "\"$patchVersion\"")
     }
     packaging {
@@ -90,6 +90,7 @@ tasks.withType<JavaCompile>().configureEach {
 dependencies {
     compileOnly(libs.nexfusion.patcher)
     compileOnly(project(":stub"))
+    compileOnly("androidx.core:core:1.15.0")
     implementation(libs.annotation)
     implementation(libs.gson)
     implementation(libs.kotlinx.coroutines.android)

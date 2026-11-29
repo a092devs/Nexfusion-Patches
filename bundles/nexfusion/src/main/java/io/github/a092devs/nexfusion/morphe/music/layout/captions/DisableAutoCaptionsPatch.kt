@@ -16,6 +16,9 @@ val DisableAutoCaptions = patch(
     description = "Adds an option to disable captions from being automatically enabled.",
     use = false,
 ) {
+    io.github.a092devs.nexfusion.morphe.music.misc.settings.PreferenceScreen.PLAYER.addPreferences(
+        io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference("morphe_music_disable_auto_captions", summary = true)
+    )
     runCatching {
         SetCaptionTrackFingerprint.memberOrNull?.let { member ->
             XposedBridge.hookMethod(member, object : XC_MethodHook() {

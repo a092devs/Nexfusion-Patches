@@ -36,6 +36,8 @@ var is_9_43_or_greater: Boolean by Delegates.notNull()
     private set
 var is_9_45_or_greater: Boolean by Delegates.notNull()
     private set
+var is_9_46_or_greater: Boolean by Delegates.notNull()
+    private set
 
 val versionCheckPatch = patch {
     val versionName = appContext.packageManager
@@ -60,4 +62,5 @@ val versionCheckPatch = patch {
     is_9_41_or_greater = isEqualsOrGreaterThan("9.41.00")
     is_9_43_or_greater = isEqualsOrGreaterThan("9.43.00")
     is_9_45_or_greater = isEqualsOrGreaterThan("9.45.00")
+    is_9_46_or_greater = isEqualsOrGreaterThan("9.46.00")
 }

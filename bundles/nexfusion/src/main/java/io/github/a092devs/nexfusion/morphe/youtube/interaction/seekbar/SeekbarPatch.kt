@@ -27,6 +27,7 @@ val seekbarPatch = patch(
         seekbarThumbnailPreviewPatch,
         liveStreamDVRPatch,
         hideTimestampPatch,
+        smoothSeekbarPatch,
     )
 
     // Prevent Shorts seekbar from detaching when leaving settings or switching Shorts

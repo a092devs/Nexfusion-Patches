@@ -334,6 +334,156 @@ val ReversePlaylistAutoplay = patch(
 ) {
 }
 
+val RestoreOldCast = patch(
+    name = "Restore old Cast behavior",
+    description = "Adds an option to keep the Cast session connected when selecting a different video or closing the player.",
+    use = false,
+) {
+    PreferenceScreen.PLAYER.addPreferences(
+        SwitchPreference("morphe_restore_old_cast_behavior", summary = true)
+    )
+    insertLiteralOverride(45693138L) { app.morphe.extension.youtube.patches.CastingPatch.disconnectCastOnVideoSelect(it) }
+    insertLiteralOverride(45798912L) { app.morphe.extension.youtube.patches.CastingPatch.disconnectCastOnPlayerClose(it) }
+}
+
+val DisableHapticFeedback = patch(
+    name = "Disable haptic feedback",
+    description = "Adds an option to disable haptic feedback in the player for various actions.",
+    use = false,
+) {
+    PreferenceScreen.PLAYER.addPreferences(
+        PreferenceScreenPreference(
+            "morphe_disable_haptic_feedback",
+            preferences = setOf(
+                SwitchPreference("morphe_disable_haptic_feedback_chapters"),
+                SwitchPreference("morphe_disable_haptic_feedback_precise_seeking"),
+                SwitchPreference("morphe_disable_haptic_feedback_seek_undo"),
+                SwitchPreference("morphe_disable_haptic_feedback_tap_and_hold"),
+                SwitchPreference("morphe_disable_haptic_feedback_zoom"),
+            )
+        )
+    )
+    val hapticsTargets = listOf(
+        "Failed to execute markers haptics vibrate." to { app.morphe.extension.youtube.patches.DisableHapticFeedbackPatch.disableChapterVibrate() },
+        "Failed to haptics vibrate for fine scrubbing." to { app.morphe.extension.youtube.patches.DisableHapticFeedbackPatch.disablePreciseSeekingVibrate() },
+        "Failed to execute seek undo haptics vibrate." to { app.morphe.extension.youtube.patches.DisableHapticFeedbackPatch.disableSeekUndoVibrate() },
+        "Failed to haptics vibrate for video zoom" to { app.morphe.extension.youtube.patches.DisableHapticFeedbackPatch.disableZoomVibrate() },
+        "Failed to easy seek haptics vibrate." to { app.morphe.extension.youtube.settings.Settings.DISABLE_HAPTIC_FEEDBACK_TAP_AND_HOLD.get() },
+    )
+    for ((marker, check) in hapticsTargets) {
+        runCatching {
+            io.github.a092devs.nexfusion.morphe.Fingerprint(
+                returnType = "V",
+                strings = listOf(marker),
+            ).hookMethod {
+                before { param ->
+                    if (check()) param.result = Unit
+                }
+            }
+        }
+    }
+}
+
+val DisablePlayerPopupPanels = patch(
+    name = "Disable player popup panels",
+    description = "Adds an option to disable panels (such as live chat) from opening automatically.",
+    use = false,
+) {
+    PreferenceScreen.PLAYER.addPreferences(
+        SwitchPreference("morphe_disable_player_popup_panels", summary = true),
+    )
+    runCatching {
+        io.github.a092devs.nexfusion.morphe.Fingerprint(
+            accessFlags = listOf(io.github.a092devs.nexfusion.morphe.AccessFlags.PUBLIC, io.github.a092devs.nexfusion.morphe.AccessFlags.FINAL),
+            returnType = "V",
+            parameters = listOf("L", "Ljava/util/Map;", "L"),
+            filters = listOf(
+                io.github.a092devs.nexfusion.morphe.string("triggered_on_ui_ready"),
+                io.github.a092devs.nexfusion.morphe.methodCall(smali = "Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"),
+                io.github.a092devs.nexfusion.morphe.methodCall(smali = "Ljava/util/Iterator;->hasNext()Z"),
+            ),
+        ).hookMethod {
+            before { param ->
+                if (app.morphe.extension.youtube.patches.DisablePlayerPopupPanelsPatch.disablePlayerPopupPanels()) {
+                    param.result = Unit
+                }
+            }
+        }
+    }
+}
+
+val BypassLinkRedirects = patch(
+    name = "Bypass link redirects",
+    description = "Adds an option to bypass redirects and open the original link directly.",
+    use = false,
+) {
+    PreferenceScreen.MISC.addPreferences(
+        SwitchPreference("morphe_bypass_link_redirects", summary = true),
+    )
+    runCatching {
+        io.github.a092devs.nexfusion.morphe.Fingerprint(
+            accessFlags = listOf(io.github.a092devs.nexfusion.morphe.AccessFlags.PUBLIC, io.github.a092devs.nexfusion.morphe.AccessFlags.STATIC),
+            parameters = listOf("Landroid/content/Context;", "Landroid/net/Uri;"),
+            returnType = "Z",
+            strings = listOf("android.intent.action.VIEW", "text/html", "Activity not found to view uri"),
+        ).hookMethod {
+            before { param ->
+                val uri = param.args.getOrNull(1) as? android.net.Uri ?: return@before
+                param.args[1] = app.morphe.extension.youtube.patches.BypassLinkRedirectsPatch.parseRedirectUri(uri)
+            }
+        }
+    }
+    runCatching {
+        val commentsUriMethod = io.github.a092devs.nexfusion.morphe.Fingerprint(
+            accessFlags = listOf(io.github.a092devs.nexfusion.morphe.AccessFlags.PUBLIC, io.github.a092devs.nexfusion.morphe.AccessFlags.FINAL),
+            parameters = listOf("L", "Ljava/util/Map;"),
+            returnType = "V",
+            strings = listOf("parentCsn", "URL_KEY", "navigation_endpoint", "WEB_VIEW_BOTTOM_SHEET_TAG"),
+        ).memberOrNull
+        if (commentsUriMethod != null) {
+            val intentCtor = android.content.Intent::class.java.getConstructor(String::class.java, android.net.Uri::class.java)
+            io.github.a092devs.nexfusion.compat.XposedBridge.hookMethod(
+                commentsUriMethod,
+                io.github.a092devs.nexfusion.scopedHook(intentCtor) {
+                    before { param ->
+                        val uri = param.args.getOrNull(1) as? android.net.Uri ?: return@before
+                        param.args[1] = app.morphe.extension.youtube.patches.BypassLinkRedirectsPatch.parseRedirectUri(uri)
+                    }
+                },
+            )
+        }
+    }
+}
+
+val OpenLinksExternally = patch(
+    name = "Open links externally",
+    description = "Adds an option to always open links in your browser instead of with the in-app browser.",
+    use = false,
+) {
+    PreferenceScreen.MISC.addPreferences(
+        SwitchPreference("morphe_external_browser", summary = true),
+    )
+    runCatching {
+        val appPmClass = classLoader.loadClass("android.app.ApplicationPackageManager")
+        io.github.a092devs.nexfusion.compat.XposedBridge.hookAllMethods(
+            appPmClass,
+            "queryIntentServices",
+            object : io.github.a092devs.nexfusion.compat.XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    val intent = param.args.firstOrNull() as? android.content.Intent ?: return
+                    val action = intent.action ?: return
+                    if (action == "android.support.customtabs.action.CustomTabsService") {
+                        val rewritten = app.morphe.extension.youtube.patches.OpenLinksExternallyPatch.getIntent(action)
+                        if (rewritten != action) {
+                            param.result = emptyList<android.content.pm.ResolveInfo>()
+                        }
+                    }
+                }
+            },
+        )
+    }
+}
+
 val YouTubePatches = arrayOf(
     ExtensionHook,
     BackgroundPlayback,
@@ -384,6 +534,11 @@ val YouTubePatches = arrayOf(
     VideoEffects,
     DisableDRCAudio,
     GlassMenus,
+    RestoreOldCast,
+    DisableHapticFeedback,
+    DisablePlayerPopupPanels,
+    BypassLinkRedirects,
+    OpenLinksExternally,
     // make sure settingsHook at end to build preferences
     SettingsHook,
     FeatureOverride

@@ -471,4 +471,177 @@ val PortedEnableDebugging = patch(
     RedditFeatureFlagBridge.ensureHooked { FeatureFlagLegacyFingerprint.memberOrNull ?: FeatureFlagFingerprint.memberOrNull }
 }
 
+val PortedHideCommentFlairsAndBadges = patch(
+    name = "Hide comment flairs and badges",
+    description = "Adds options to hide user flairs and community badges next to the authors of comments.",
+    use = false,
+) {
+    runCatching {
+        val commentClass = classLoader.loadClass("com.reddit.domain.model.Comment")
+        XposedBridge.hookAllMethods(
+            commentClass,
+            "getAuthorFlairText",
+            object : XC_MethodHook() {
+                override fun afterHookedMethod(param: MethodHookParam) {
+                    param.result = app.morphe.extension.reddit.patches.HideCommentFlairsAndBadgesPatch
+                        .getUserFlairText(param.result as? String)
+                }
+            },
+        )
+        XposedBridge.hookAllMethods(
+            commentClass,
+            "getAuthorFlairRichText",
+            object : XC_MethodHook() {
+                override fun afterHookedMethod(param: MethodHookParam) {
+                    @Suppress("UNCHECKED_CAST")
+                    param.result = app.morphe.extension.reddit.patches.HideCommentFlairsAndBadgesPatch
+                        .getUserFlairRichText(param.result as? List<Any?>)
+                }
+            },
+        )
+        XposedBridge.hookAllMethods(
+            commentClass,
+            "getAuthorAchievementsBadge",
+            object : XC_MethodHook() {
+                override fun afterHookedMethod(param: MethodHookParam) {
+                    param.result = app.morphe.extension.reddit.patches.HideCommentFlairsAndBadgesPatch
+                        .getCommunityBadge(param.result)
+                }
+            },
+        )
+    }.onFailure { io.github.a092devs.nexfusion.PatcherLog.info(it) { "NexFusion Reddit: HideCommentFlairsAndBadges hook skipped" } }
+}
+
+val PortedHideAnswersPreview = patch(
+    name = "Hide Answers preview",
+    description = "Adds an option to hide the Reddit Answers preview at the top of search results.",
+    use = false,
+) {
+    runCatching {
+        listOf("SearchAnswersPreviewSection(viewState=", "SearchAnswersPreviewStreamingSection(viewState=").forEach { marker ->
+            val fp = Fingerprint(
+                name = "toString",
+                returnType = "Ljava/lang/String;",
+                parameters = listOf(),
+                filters = listOf(string(marker)),
+            )
+            val toStringMethod = fp.memberOrNull ?: return@forEach
+            val sectionClass = toStringMethod.declaringClass
+            val iface = sectionClass.interfaces.firstOrNull() ?: return@forEach
+            val contentMethod = iface.declaredMethods.firstOrNull { it.returnType == Void.TYPE } ?: return@forEach
+            val implMethod = sectionClass.declaredMethods.firstOrNull {
+                it.name == contentMethod.name && it.parameterTypes.contentEquals(contentMethod.parameterTypes)
+            } ?: return@forEach
+            XposedBridge.hookMethod(
+                implMethod,
+                object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam) {
+                        if (app.morphe.extension.reddit.patches.HideAnswersPreviewPatch.hideAnswersPreview()) {
+                            param.result = null
+                        }
+                    }
+                },
+            )
+        }
+    }.onFailure { io.github.a092devs.nexfusion.PatcherLog.info(it) { "NexFusion Reddit: HideAnswersPreview hook skipped" } }
+}
+
+val PortedVideoPlaybackSpeed = patch(
+    name = "Video playback speed",
+    description = "Adds an option to show Reddit's playback speed controls in the full-screen video player.",
+    use = false,
+) {
+    runCatching {
+        val fp = Fingerprint(
+            returnType = "Ljava/lang/Object;",
+            parameters = listOf("Ljava/lang/Object;"),
+            filters = listOf(
+                methodCall(definingClass = "Lcom/reddit/features/VideoPlaybackSpeedVariant;", name = "getEntries"),
+                methodCall(definingClass = "Lcom/reddit/features/VideoPlaybackSpeedVariant;", name = "getVariant"),
+                methodCall(definingClass = "Lkotlin/jvm/internal/Intrinsics;", name = "areEqual"),
+                checkCast("Lcom/reddit/features/VideoPlaybackSpeedVariant;", location = MatchAfterWithin(10)),
+            ),
+        )
+        val parserMethod = fp.memberOrNull ?: return@runCatching
+        val variantClass = classLoader.loadClass("com.reddit.features.VideoPlaybackSpeedVariant")
+        val getVariantMethod = app.morphe.extension.reddit.patches.VideoPlaybackSpeedPatch::class.java
+            .getDeclaredMethod("getVariant", variantClass)
+        XposedBridge.hookMethod(
+            parserMethod,
+            object : XC_MethodHook() {
+                override fun afterHookedMethod(param: MethodHookParam) {
+                    val res = param.result
+                    if (res == null || variantClass.isInstance(res)) {
+                        param.result = getVariantMethod.invoke(null, res)
+                    }
+                }
+            },
+        )
+    }.onFailure { io.github.a092devs.nexfusion.PatcherLog.info(it) { "NexFusion Reddit: VideoPlaybackSpeed hook skipped" } }
+}
+
+val PortedDisablePostDetailSwipe = patch(
+    name = "Disable post detail swipe",
+    description = "Adds an option to stop swiping sideways in a post from opening the next or previous post.",
+    use = false,
+) {
+    runCatching {
+        val setupFp = Fingerprint(
+            name = "invoke",
+            returnType = "Ljava/lang/Object;",
+            filters = listOf(
+                fieldAccess(
+                    opcode = Opcode.IPUT_OBJECT,
+                    definingClass = "Lcom/reddit/frontpage/presentation/listing/linkpager/refactor/PostDetailPagerScreen;",
+                    type = "Lcom/reddit/screen/widget/ScreenPager;",
+                ),
+                methodCall(definingClass = "Lcom/reddit/screen/widget/ScreenPager;", name = "setAdapter"),
+            ),
+        )
+        val setupMethod = setupFp.memberOrNull ?: return@runCatching
+        val pagerClass = classLoader.loadClass("com.reddit.screen.widget.ScreenPager")
+        val setAdapterMethods = pagerClass.declaredMethods.filter { it.name == "setAdapter" }
+        for (m in setAdapterMethods) {
+            XposedBridge.hookMethod(
+                setupMethod,
+                scopedHook(m) {
+                    after { param ->
+                        val view = param.thisObject as? android.view.View ?: return@after
+                        app.morphe.extension.reddit.patches.DisablePostDetailSwipePatch.onPostDetailPagerCreated(view)
+                    }
+                },
+            )
+        }
+    }.onFailure { io.github.a092devs.nexfusion.PatcherLog.info(it) { "NexFusion Reddit: DisablePostDetailSwipe hook skipped" } }
+}
+
+val PortedHideCommunityHighlights = patch(
+    name = "Hide community highlights",
+    description = "Adds an option to hide the Community highlights section at the top of subreddits.",
+    use = false,
+) {
+    runCatching {
+        val fp = Fingerprint(
+            returnType = "V",
+            accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC, AccessFlags.FINAL),
+            filters = listOf(
+                methodCall(name = "isEmpty", parameters = listOf(), returnType = "Z"),
+                methodCall(definingClass = "Ljava/lang/Boolean;", name = "valueOf", location = MatchAfterWithin(5)),
+                string("content visibility"),
+            ),
+        )
+        val target = fp.memberOrNull ?: return@runCatching
+        val valueOfMethod = java.lang.Boolean::class.java.getDeclaredMethod("valueOf", Boolean::class.javaPrimitiveType)
+        XposedBridge.hookMethod(
+            target,
+            scopedHook(valueOfMethod) {
+                after { param ->
+                    param.result = app.morphe.extension.reddit.patches.HideCommunityHighlightsPatch
+                        .hideCommunityHighlights(param.result as? Boolean)
+                }
+            },
+        )
+    }.onFailure { io.github.a092devs.nexfusion.PatcherLog.info(it) { "NexFusion Reddit: HideCommunityHighlights hook skipped" } }
+}
+
 // endregion

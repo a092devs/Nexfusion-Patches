@@ -395,13 +395,23 @@ val HideLayoutComponents = patch(
 //                inputType = InputType.TEXT_MULTI_LINE
 //            )
 //        ),
-//        noTitleUnsortedPreferenceCategory(
-//            SwitchPreference("morphe_hide_account_menu"),
-//            TextPreference(
-//                "morphe_hide_account_menu_filter_strings",
-//                inputType = InputType.TEXT_MULTI_LINE
-//            )
-//        ),
+        PreferenceScreenPreference(
+            key = "morphe_hide_account_menu_screen",
+            sorting = Sorting.UNSORTED,
+            preferences = setOf(
+                SwitchPreference("morphe_hide_account_menu"),
+                TextPreference(
+                    "morphe_hide_account_menu_filter_strings",
+                    inputType = InputType.TEXT_MULTI_LINE
+                ),
+                SwitchPreference("morphe_hide_account_menu_badges"),
+                SwitchPreference("morphe_hide_account_menu_downloads"),
+                SwitchPreference("morphe_hide_account_menu_liked_videos"),
+                SwitchPreference("morphe_hide_account_menu_watch_later"),
+                SwitchPreference("morphe_hide_account_menu_privacy_tos_footer"),
+            )
+        ),
+        SwitchPreference("morphe_hide_topics"),
 //        SwitchPreference("morphe_hide_floating_microphone_button", summary = true),
         SwitchPreference("morphe_hide_get_premium_button"),
         SwitchPreference("morphe_hide_history_shelf"),

@@ -16,6 +16,7 @@ internal fun forceOriginalAudioPatch(
     block: PatchExecutor.() -> Unit = {},
     executeBlock: PatchExecutor.() -> Unit = {},
     fixUseLocalizedAudioTrackFlag: PatchExecutor.() -> Boolean,
+    fixVideoFormatsMaxFrameRateFlag: PatchExecutor.() -> Boolean = { false },
     forcedServerAdaptiveStreaming: PatchExecutor.() -> Boolean,
     mainActivityOnCreateFingerprint: Fingerprint,
     subclassExtensionClassDescriptor: String,
@@ -56,6 +57,13 @@ internal fun forceOriginalAudioPatch(
         insertLiteralOverride(
             AUDIO_STREAM_IGNORE_DEFAULT_FEATURE_FLAG,
             ForceOriginalAudioPatch::ignoreDefaultAudioStream
+        )
+    }
+
+    if (fixVideoFormatsMaxFrameRateFlag()) {
+        insertLiteralOverride(
+            45673827L,
+            ForceOriginalAudioPatch::disableVideoFormatsMaxFrameRate
         )
     }
 

@@ -34,6 +34,7 @@ val Miniplayer = patch(
                     entriesKey = "morphe_miniplayer_type_21_29_entries",
                     entryValuesKey = "morphe_miniplayer_type_21_29_entry_values",
                 ),
+                SwitchPreference("morphe_miniplayer_restore_session", summary = true),
                 SwitchPreference("morphe_miniplayer_hide_title", summary = true),
                 SwitchPreference("morphe_miniplayer_glass", summary = true),
                 SwitchPreference("morphe_miniplayer_disable_rounded_corners", summary = true),
@@ -43,6 +44,9 @@ val Miniplayer = patch(
             ),
         ),
     )
+
+    // << Continue watching on startup (PlaybackSessionPatch). >>
+    dependsOn(PlaybackSessionHook)
 
     // << Modern miniplayer feature flag overrides (via the standard flag getter). >>
     insertLiteralOverride(45622882L) { ExtensionMiniplayerPatch.getModernFeatureFlagsActiveOverride(it) }
