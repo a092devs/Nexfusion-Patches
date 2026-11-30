@@ -4,6 +4,9 @@ import android.app.Activity
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import app.morphe.extension.music.patches.MusicGlassNavigationBar
 import app.morphe.extension.music.patches.NavigationBarPatch as ExtNavBar
@@ -11,6 +14,7 @@ import app.morphe.extension.music.settings.preference.MusicGlassNavigationBarPre
 import app.morphe.extension.shared.Logger
 import app.morphe.extension.shared.ResourceType as ExtResourceType
 import app.morphe.extension.shared.ResourceUtils
+import app.morphe.extension.shared.settings.preference.SeekBarPreference
 import io.github.a092devs.nexfusion.hookMethod
 import io.github.a092devs.nexfusion.morphe.AccessFlags
 import io.github.a092devs.nexfusion.morphe.Fingerprint
@@ -22,6 +26,7 @@ import io.github.a092devs.nexfusion.morphe.anyInstruction
 import io.github.a092devs.nexfusion.morphe.checkCast
 import io.github.a092devs.nexfusion.morphe.fieldAccess
 import io.github.a092devs.nexfusion.morphe.findMethodDirect
+import io.github.a092devs.nexfusion.morphe.findMethodListDirect
 import io.github.a092devs.nexfusion.morphe.literal
 import io.github.a092devs.nexfusion.morphe.methodCall
 import io.github.a092devs.nexfusion.morphe.music.misc.settings.PreferenceScreen
@@ -81,6 +86,33 @@ internal object ToolbarServerButtonsFingerprint : Fingerprint(
 internal object FloatingMiniplayerFeatureFlagFingerprint : Fingerprint(
     filters = listOf(literal(45823962L))
 )
+
+private val floatingMiniplayerFlagReaders = findMethodListDirect {
+    FloatingMiniplayerFeatureFlagFingerprint.matchAll().flatMap { match ->
+        match.method.instructions.mapNotNull { it.methodRef }.filter { method ->
+            method.returnType?.descriptor == "Z" && method.paramTypes.any { it.descriptor == "J" }
+        }
+    }.distinctBy { it.descriptor }
+}
+
+internal object WatchWhileLayoutOnMeasureFingerprint : Fingerprint(
+    definingClass = "WatchWhileLayout;",
+    name = "onMeasure",
+    returnType = "V",
+    parameters = listOf("I", "I"),
+    filters = listOf(
+        string("visiblePivotBarHeight is 0"),
+        methodCall(
+            opcode = Opcode.INVOKE_STATIC,
+            returnType = "V",
+            parameters = listOf("Landroid/view/View;", "I", "I")
+        )
+    )
+)
+
+private val musicContentMeasureMethod = findMethodDirect {
+    WatchWhileLayoutOnMeasureFingerprint.instructionMatches.last().instruction.methodRef!!
+}
 
 internal object MediaRouteButtonFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PRIVATE, AccessFlags.FINAL),
@@ -213,6 +245,14 @@ val NavigationBar = patch(
                     tag = MusicGlassNavigationBarPreference::class.java,
                     selectable = true
                 ),
+                NonInteractivePreference(
+                    key = "morphe_music_navigation_bar_glass_blur",
+                    tag = SeekBarPreference::class.java,
+                    selectable = true
+                ),
+                SwitchPreference("morphe_music_navigation_bar_glass_light", summary = true),
+                SwitchPreference("morphe_music_navigation_bar_glass_album_tint", summary = true),
+                SwitchPreference("morphe_music_navigation_bar_glass_hide_indicator", summary = true),
             )
         ),
         PreferenceScreenPreference(
@@ -239,6 +279,7 @@ val NavigationBar = patch(
         val findViewById = View::class.java.getMethod("findViewById", Int::class.javaPrimitiveType)
         val getVisibility = View::class.java.getMethod("getVisibility")
         val text1Id = ResourceUtils.getIdentifier(ExtResourceType.ID, "text1")
+        val pivotBarId = ResourceUtils.getIdentifier(ExtResourceType.ID, "pivot_bar")
 
         TabLayoutTextFingerprint.hookMethod(
             scopedHook(
@@ -253,6 +294,24 @@ val NavigationBar = patch(
                     before { param ->
                         if (innerDepth == 0) {
                             val view = param.thisObject as? View ?: return@before
+                            val tabs = view.parent as? View ?: return@before
+                            val bar = tabs.parent as? View ?: return@before
+                            if (pivotBarId == 0 || bar.id != pivotBarId) return@before
+                            // Match upstream image_with_text_tab.xml: ensure the icon ImageView has
+                            // layout_weight=0.5 so it stays properly sized/aligned when labels are hidden.
+                            if (view is ViewGroup) {
+                                for (i in 0 until view.childCount) {
+                                    val child = view.getChildAt(i)
+                                    if (child is ImageView) {
+                                        val lp = child.layoutParams as? LinearLayout.LayoutParams
+                                        if (lp != null && lp.weight == 0f) {
+                                            lp.weight = 0.5f
+                                            child.layoutParams = lp
+                                        }
+                                        break
+                                    }
+                                }
+                            }
                             ExtNavBar.hideNavigationButton(view)
                             MusicGlassNavigationBar.navigationTabCreated(view)
                         }
@@ -272,14 +331,35 @@ val NavigationBar = patch(
 
     // Floating miniplayer feature flag.
     runCatching {
-        FloatingMiniplayerFeatureFlagFingerprint.hookMethod {
-            after { param ->
-                val orig = param.result as? Boolean ?: return@after
-                param.result = MusicGlassNavigationBar.useFloatingMiniplayer(orig)
+        ::floatingMiniplayerFlagReaders.dexMethodList.forEach { reader ->
+            reader.hookMethod {
+                after { param ->
+                    if (param.args.none { it == 45823962L }) return@after
+                    val orig = param.result as? Boolean ?: return@after
+                    param.result = MusicGlassNavigationBar.useFloatingMiniplayer(orig)
+                }
             }
         }
     }.onFailure {
         Logger.printException({ "NavigationBar: FloatingMiniplayer hook failed" }, it)
+    }
+
+    // Extend only the main page container measured by WatchWhileLayout behind the glass navigation bar.
+    runCatching {
+        val fragmentContainerId = ResourceUtils.getIdentifier(ExtResourceType.ID, "fragment_container")
+        WatchWhileLayoutOnMeasureFingerprint.hookMethod(
+            scopedHook(::musicContentMeasureMethod.method) {
+                before { param ->
+                    if (innerDepth != 0) return@before
+                    val content = param.args[0] as? View ?: return@before
+                    if (fragmentContainerId != 0 && content.id != fragmentContainerId) return@before
+                    val height = param.args[2] as? Int ?: return@before
+                    param.args[2] = MusicGlassNavigationBar.getContentHeight(content, height)
+                }
+            }
+        )
+    }.onFailure {
+        Logger.printException({ "NavigationBar: WatchWhileLayout content height hook failed" }, it)
     }
 
     // History menu item visibility.

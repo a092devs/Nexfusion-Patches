@@ -191,12 +191,18 @@ val NavigationBar = patch(
                 return null
             }
 
+            val textId = pivotBar.resources.getIdentifier("text", "id", pkg)
             pivotBar.viewTreeObserver.addOnGlobalLayoutListener {
                 val tabContainer = findTabContainer(pivotBar) ?: return@addOnGlobalLayoutListener
+                var allLabelsHidden = true
                 var refTop = -1
                 for (i in 0 until tabContainer.childCount) {
                     val tab = tabContainer.getChildAt(i)
                     if (tab.visibility != View.VISIBLE) continue
+                    val label = if (textId != 0) tab.findViewById<View>(textId) else null
+                    if (label != null && label.visibility == View.VISIBLE && label.height > 0) {
+                        allLabelsHidden = false
+                    }
                     val icon = findIcon(tab) ?: continue
                     val t = topInTab(icon, tab)
                     if (t > refTop) refTop = t
@@ -206,8 +212,16 @@ val NavigationBar = patch(
                     val tab = tabContainer.getChildAt(i)
                     if (tab.visibility != View.VISIBLE) continue
                     val icon = findIcon(tab) ?: continue
-                    val delta = refTop - topInTab(icon, tab)
-                    if (delta > 0) {
+                    val targetTop = if (allLabelsHidden && tab.height > icon.height) {
+                        (tab.height - icon.height) / 2
+                    } else {
+                        refTop
+                    }
+                    val delta = targetTop - topInTab(icon, tab)
+                    if (delta != 0) {
+                        if (icon.top + delta < 0) {
+                            (icon.parent as? android.view.ViewGroup)?.clipChildren = false
+                        }
                         icon.offsetTopAndBottom(delta)
                     }
                 }
@@ -219,7 +233,8 @@ val NavigationBar = patch(
     hookNavigationButtonCreated.add { button, view ->
         NavigationBarPatch.navigationTabCreated(button, view)
         runCatching {
-            val textId = view.resources.getIdentifier("text", "id", view.context.packageName)
+            val pkg = view.context.packageName
+            val textId = view.resources.getIdentifier("text", "id", pkg)
             if (textId != 0) {
                 view.findViewById<View>(textId)?.visibility = View.GONE
             }
@@ -230,6 +245,28 @@ val NavigationBar = patch(
                         child.visibility = View.GONE
                     }
                 }
+            }
+            val imageId = view.resources.getIdentifier("image", "id", pkg)
+            val thumbId = view.resources.getIdentifier("thumbnail_layout", "id", pkg)
+            val icon = (if (thumbId != 0) view.findViewById<View>(thumbId) else null)
+                ?: (if (imageId != 0) view.findViewById<View>(imageId) else null)
+            if (icon != null) {
+                icon.setPadding(icon.paddingLeft, 0, icon.paddingRight, 0)
+                val lp = icon.layoutParams
+                if (lp is android.view.ViewGroup.MarginLayoutParams) {
+                    lp.topMargin = 0
+                    lp.bottomMargin = 0
+                }
+                if (lp is android.widget.FrameLayout.LayoutParams) {
+                    lp.gravity = android.view.Gravity.CENTER
+                } else if (lp is android.widget.LinearLayout.LayoutParams) {
+                    lp.gravity = android.view.Gravity.CENTER
+                }
+                icon.layoutParams = lp
+            }
+            view.setPadding(view.paddingLeft, 0, view.paddingRight, 0)
+            if (view is android.widget.LinearLayout) {
+                view.gravity = android.view.Gravity.CENTER
             }
         }
         val container = (view.parent?.parent as? View) ?: (view.parent as? View) ?: view

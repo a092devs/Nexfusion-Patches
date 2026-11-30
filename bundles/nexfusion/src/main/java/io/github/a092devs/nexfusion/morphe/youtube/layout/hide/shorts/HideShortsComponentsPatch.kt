@@ -1,21 +1,58 @@
 package io.github.a092devs.nexfusion.morphe.youtube.layout.hide.shorts
 
 import android.view.View
+import app.morphe.extension.shared.Logger
 import app.morphe.extension.shared.ResourceUtils.getIdIdentifier
 import app.morphe.extension.youtube.patches.components.ShortsFilter
+import com.google.protobuf.MessageLite
 import io.github.a092devs.nexfusion.compat.XC_MethodReplacement
+import io.github.a092devs.nexfusion.hookMethod
+import io.github.a092devs.nexfusion.morphe.AccessFlags
+import io.github.a092devs.nexfusion.morphe.Fingerprint
+import io.github.a092devs.nexfusion.morphe.methodCall
 import io.github.a092devs.nexfusion.morphe.shared.misc.litho.filter.addLithoFilter
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceCategory
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
+import io.github.a092devs.nexfusion.morphe.string
 import io.github.a092devs.nexfusion.morphe.youtube.layout.buttons.navigation.NavigationBar
 import io.github.a092devs.nexfusion.morphe.youtube.misc.engagement.EngagementPanelHook
 import io.github.a092devs.nexfusion.morphe.youtube.misc.litho.filter.LithoFilter
 import io.github.a092devs.nexfusion.morphe.youtube.misc.litho.observer.LayoutReloadObserver
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.VersionCheck
+import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_20_49_or_greater
+import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_23_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_42_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.PreferenceScreen
 import io.github.a092devs.nexfusion.patch
 import org.luckypray.dexkit.wrap.DexMethod
+
+private object ReelSequenceControllerClassFingerprint : Fingerprint(
+    filters = listOf(string("Request is already in flight"))
+)
+
+private object ReelSequenceResponseFingerprint : Fingerprint(
+    classFingerprint = ReelSequenceControllerClassFingerprint,
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "V",
+    filters = listOf(
+        methodCall(definingClass = "Ljava/util/Iterator;", name = "hasNext"),
+        methodCall(definingClass = "Ljava/util/concurrent/Executor;", name = "execute"),
+    )
+)
+
+private object ReelSequenceResponseLegacyFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = listOf(
+        "L",
+        "J",
+        $$"Lcom/google/android/libraries/youtube/reel/internal/pager/ReelSequenceController$PendingContinuation;"
+    ),
+    filters = listOf(
+        methodCall(definingClass = "Ljava/util/Iterator;", name = "hasNext"),
+        methodCall(definingClass = "Ljava/util/concurrent/Executor;", name = "execute"),
+    )
+)
 
 val HideShortsComponents = patch(
     name = "Hide Shorts components",
@@ -29,6 +66,12 @@ val HideShortsComponents = patch(
         NavigationBar,
         VersionCheck
     )
+
+    if (is_20_49_or_greater) {
+        PreferenceScreen.addShortsPlayerPreferences(
+            SwitchPreference("morphe_disable_shorts_horizontal_swiping")
+        )
+    }
 
     PreferenceScreen.addShortsPlayerPreferences(
         // Shorts player components.
@@ -95,6 +138,49 @@ val HideShortsComponents = patch(
     )
 
     addLithoFilter(ShortsFilter())
+
+    if (is_20_49_or_greater) {
+        runCatching {
+            val responseFingerprint = if (is_21_23_or_greater) {
+                ReelSequenceResponseFingerprint
+            } else {
+                ReelSequenceResponseLegacyFingerprint
+            }
+            val targetMethod = responseFingerprint.method
+            val responseClass = targetMethod.parameterTypes.firstOrNull()
+            val registryClass = runCatching {
+                classLoader.loadClass("com.google.protobuf.ExtensionRegistryLite")
+            }.getOrNull()
+            val parseFromWithRegistry = if (responseClass != null && registryClass != null) {
+                runCatching {
+                    responseClass.getMethod("parseFrom", ByteArray::class.java, registryClass)
+                }.getOrNull()
+            } else null
+            val parseFromSimple = responseClass?.let { cls ->
+                runCatching { cls.getMethod("parseFrom", ByteArray::class.java) }.getOrNull()
+            }
+            val registry = registryClass?.let { cls ->
+                runCatching { cls.getDeclaredMethod("getGeneratedRegistry").invoke(null) }.getOrNull()
+            }
+
+            targetMethod.hookMethod {
+                before { param ->
+                    val msg = param.args.firstOrNull() as? MessageLite ?: return@before
+                    val bytes = ShortsFilter.disableHorizontalSwiping(msg) ?: return@before
+                    val parsed = when {
+                        parseFromWithRegistry != null && registry != null ->
+                            parseFromWithRegistry.invoke(null, bytes, registry)
+                        parseFromSimple != null ->
+                            parseFromSimple.invoke(null, bytes)
+                        else -> null
+                    }
+                    if (parsed != null) {
+                        param.args[0] = parsed
+                    }
+                }
+            }
+        }.onFailure { Logger.printDebug { "HideShortsComponents: disable horizontal swiping unavailable: $it" } }
+    }
 
     // TODO Hide sound button.
     // TODO Hide the navigation bar.

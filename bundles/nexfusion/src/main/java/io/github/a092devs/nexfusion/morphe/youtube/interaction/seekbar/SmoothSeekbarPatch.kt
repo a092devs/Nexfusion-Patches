@@ -7,6 +7,7 @@ import io.github.a092devs.nexfusion.PatcherLog
 import io.github.a092devs.nexfusion.hookMethod
 import io.github.a092devs.nexfusion.morphe.Fingerprint
 import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterImmediately
+import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterWithin
 import io.github.a092devs.nexfusion.morphe.Opcode
 import io.github.a092devs.nexfusion.morphe.fieldAccess
 import io.github.a092devs.nexfusion.morphe.findFieldDirect
@@ -33,11 +34,27 @@ private object SeekbarProgressScaleFingerprint : Fingerprint(
         opcode(Opcode.MOVE_RESULT_WIDE, location = MatchAfterImmediately()),
         methodCall(parameters = listOf(), returnType = "J", location = MatchAfterImmediately()),
         opcode(Opcode.MOVE_RESULT_WIDE, location = MatchAfterImmediately()),
+        // Whether the thumb is dragged. Then the thumb is at the time of the thumb, else at the time of the played part.
+        methodCall(opcode = Opcode.INVOKE_VIRTUAL, parameters = listOf(), returnType = "Z"),
+        opcode(Opcode.MOVE_RESULT, location = MatchAfterImmediately()),
+        opcode(Opcode.IF_EQ, location = MatchAfterWithin(1)),
         fieldAccess(opcode = Opcode.IGET_OBJECT, definingClass = "this"),
         fieldAccess(opcode = Opcode.IGET_WIDE, type = "J", location = MatchAfterImmediately()),
         opcode(Opcode.CMP_LONG, location = MatchAfterImmediately()),
         opcode(Opcode.IF_EQZ, location = MatchAfterImmediately()),
         fieldAccess(opcode = Opcode.IPUT_WIDE, type = "J", location = MatchAfterImmediately()),
+    ),
+)
+
+private object SeekbarOnDrawThumbXFingerprint : Fingerprint(
+    classFingerprint = SeekbarFingerprint,
+    name = "onDraw",
+    filters = listOf(
+        methodCall(smali = "Landroid/graphics/Canvas;->save()I"),
+        fieldAccess(opcode = Opcode.IGET, definingClass = "this", type = "I"),
+        methodCall(smali = "Ljava/lang/Math;->max(II)I", location = MatchAfterImmediately()),
+        opcode(Opcode.MOVE_RESULT, location = MatchAfterImmediately()),
+        methodCall(smali = "Ljava/lang/Math;->min(II)I", location = MatchAfterImmediately()),
     ),
 )
 
@@ -59,11 +76,19 @@ private val smoothSeekbarBoundsField = findFieldDirect {
 }
 
 private val smoothSeekbarDurationHolderField = findFieldDirect {
-    SeekbarProgressScaleFingerprint.instructionMatches[7].instruction.fieldRef!!
+    SeekbarProgressScaleFingerprint.instructionMatches[10].instruction.fieldRef!!
 }
 
 private val smoothSeekbarDurationField = findFieldDirect {
     SeekbarProgressScaleFingerprint.instructionMatches.last().instruction.fieldRef!!
+}
+
+private val smoothSeekbarThumbDraggedGetter = findMethodDirect {
+    SeekbarProgressScaleFingerprint.instructionMatches[7].instruction.methodRef!!
+}
+
+private val smoothSeekbarThumbXField = findFieldDirect {
+    SeekbarOnDrawThumbXFingerprint.instructionMatches[1].instruction.fieldRef!!
 }
 
 private val smoothSeekbarTimeGetter = findMethodDirect {
@@ -89,6 +114,9 @@ val smoothSeekbarPatch = patch(
         val durationField = ::smoothSeekbarDurationField.field.apply { isAccessible = true }
         val timeGetter = ::smoothSeekbarTimeGetter.method.apply { isAccessible = true }
         val playedRectField = ::smoothSeekbarPlayedRectField.field.apply { isAccessible = true }
+        val draggedGetter = ::smoothSeekbarThumbDraggedGetter.method.apply { isAccessible = true }
+        val thumbXField = ::smoothSeekbarThumbXField.field.apply { isAccessible = true }
+        val originalThumb = ThreadLocal<Int?>()
 
         SeekbarCopyPlayedRectFingerprint.hookMethod {
             after { param ->
@@ -106,6 +134,12 @@ val smoothSeekbarPatch = patch(
 
                         override fun patch_getProgressTime(): Long =
                             (timeGetter.invoke(seekbar) as? Long) ?: 0L
+
+                        override fun patch_isThumbDragged(): Boolean =
+                            draggedGetter.invoke(seekbar) as Boolean
+
+                        override fun patch_getThumbX(): Int =
+                            thumbXField.getInt(seekbar)
                     },
                 )
                 val played = playedRectField.get(seekbar) as? Rect ?: return@after
@@ -117,6 +151,14 @@ val smoothSeekbarPatch = patch(
             before { param ->
                 val seekbar = param.thisObject as? View ?: return@before
                 ExtSmoothSeekbar.onSeekbarDraw(seekbar)
+                val thumb = thumbXField.getInt(seekbar)
+                originalThumb.set(thumb)
+                thumbXField.setInt(seekbar, ExtSmoothSeekbar.getThumbX(seekbar, thumb))
+            }
+            after { param ->
+                val seekbar = param.thisObject as? View ?: return@after
+                originalThumb.get()?.let { thumbXField.setInt(seekbar, it) }
+                originalThumb.remove()
             }
         }
 

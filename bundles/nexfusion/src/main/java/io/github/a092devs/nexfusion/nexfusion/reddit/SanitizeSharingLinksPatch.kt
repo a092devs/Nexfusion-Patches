@@ -17,7 +17,12 @@ val SanitizeSharingLinks = patch(
     runCatching {
         ShareLinkFormatterFingerprint.hookMethod {
             before { param ->
-                param.result = param.args[0]
+                val url = app.morphe.extension.reddit.patches.SanitizeSharingLinksPatch
+                    .changeShareDomain(param.args[0] as? String)
+                param.args[0] = url
+                if (app.morphe.extension.reddit.patches.SanitizeSharingLinksPatch.stripQueryParameters()) {
+                    param.result = url
+                }
             }
         }
     }.onFailure {

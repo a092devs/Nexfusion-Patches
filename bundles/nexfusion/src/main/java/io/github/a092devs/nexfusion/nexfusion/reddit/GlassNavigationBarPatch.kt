@@ -98,6 +98,7 @@ private class FastComposeBridge(
     private val railBackgroundMethod: Method,
 ) {
     private val appFunction1Class: Class<*> = drawWithContentMethod.parameterTypes[1]
+    private val sameFunction1Type: Boolean = appFunction1Class === Function1::class.java
     private val drawProxyCache = IdentityHashMap<Function1<*, *>, Any>()
     private val scopeThreadLocal = ThreadLocal.withInitial { ContentDrawScopeAdapter() }
     private val inContentDraw = ThreadLocal.withInitial { false }
@@ -126,36 +127,17 @@ private class FastComposeBridge(
         val isPageContentDraw = fn.javaClass.name.endsWith("\$ContentDraw")
         @Suppress("UNCHECKED_CAST")
         val typedFn = fn as Function1<Any?, Any?>
-        val proxy = Proxy.newProxyInstance(
-            appFunction1Class.classLoader,
-            arrayOf(appFunction1Class),
-        ) { p, method, args ->
-            when (method.name) {
-                "invoke" -> {
-                    val rawScope = args?.getOrNull(0) ?: return@newProxyInstance null
-                    if (isPageContentDraw) {
-                        if (inContentDraw.get() == true) {
-                            drawContentMethod.invoke(rawScope)
-                            return@newProxyInstance null
-                        }
-                        inContentDraw.set(true)
-                        try {
-                            if (rawScope is ComposeUtils.ContentDrawScope) {
-                                typedFn.invoke(rawScope)
-                            } else {
-                                val adapter = scopeThreadLocal.get()!!
-                                val prevRaw = adapter.raw
-                                adapter.raw = rawScope
-                                try {
-                                    typedFn.invoke(adapter)
-                                } finally {
-                                    adapter.raw = prevRaw
-                                }
-                            }
-                        } finally {
-                            inContentDraw.set(false)
-                        }
-                    } else if (rawScope is ComposeUtils.ContentDrawScope) {
+
+        fun invokeWithScope(rawScope: Any?): Any? {
+            if (rawScope == null) return null
+            if (isPageContentDraw) {
+                if (inContentDraw.get() == true) {
+                    drawContentMethod.invoke(rawScope)
+                    return null
+                }
+                inContentDraw.set(true)
+                try {
+                    if (rawScope is ComposeUtils.ContentDrawScope) {
                         typedFn.invoke(rawScope)
                     } else {
                         val adapter = scopeThreadLocal.get()!!
@@ -167,17 +149,44 @@ private class FastComposeBridge(
                             adapter.raw = prevRaw
                         }
                     }
+                } finally {
+                    inContentDraw.set(false)
                 }
-                "hashCode" -> System.identityHashCode(p)
-                "equals" -> p === args?.getOrNull(0)
-                "toString" -> "NexFusionDrawProxy"
-                else -> null
+            } else if (rawScope is ComposeUtils.ContentDrawScope) {
+                typedFn.invoke(rawScope)
+            } else {
+                val adapter = scopeThreadLocal.get()!!
+                val prevRaw = adapter.raw
+                adapter.raw = rawScope
+                try {
+                    typedFn.invoke(adapter)
+                } finally {
+                    adapter.raw = prevRaw
+                }
+            }
+            return null
+        }
+
+        val wrapped: Any = if (sameFunction1Type) {
+            { rawScope: Any? -> invokeWithScope(rawScope) }
+        } else {
+            Proxy.newProxyInstance(
+                appFunction1Class.classLoader,
+                arrayOf(appFunction1Class),
+            ) { p, method, args ->
+                when (method.name) {
+                    "invoke" -> invokeWithScope(args?.getOrNull(0))
+                    "hashCode" -> System.identityHashCode(p)
+                    "equals" -> p === args?.getOrNull(0)
+                    "toString" -> "NexFusionDrawProxy"
+                    else -> null
+                }
             }
         }
         synchronized(drawProxyCache) {
-            drawProxyCache[fn] = proxy
+            drawProxyCache[fn] = wrapped
         }
-        return proxy
+        return wrapped
     }
 
     fun wrapNeutralColors(rawColors: Any): ExtGlassNav.NeutralColors {

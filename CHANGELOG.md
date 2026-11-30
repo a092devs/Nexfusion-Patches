@@ -7,6 +7,21 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.17
+
+- **YouTube**
+  * Centered navigation bar icons vertically inside the glass navigation capsule when labels are hidden.
+  * Added **Hide floating microphone button** and **Disable Shorts horizontal swiping**.
+  * Fixed Home feed gray background override on newer app versions, smooth seekbar drag state hooks, and newer feed card metadata hiding.
+- **YouTube Music**
+  * Fixed transparent/glass navigation bar alignment, dark miniplayer bar rendering, startup settings crash, and made **Glass blur** selectable.
+  * Fixed **Return YouTube Dislike** `400` error popup by resolving the proper video ID.
+- **Reddit**
+  * Fixed feed scrolling lag with the Glass navigation bar by removing dynamic proxy overhead from Compose draw hooks.
+  * Added **Content-type filter**, **Finer text size**, **Skip mature post dialog**, **Sanitize sharing links** domain option, and navigation tab removal support.
+- **Instagram**
+  * Added **Disable story swipe up reply**.
+
 ## 5.1.16
 
 - **Reddit**

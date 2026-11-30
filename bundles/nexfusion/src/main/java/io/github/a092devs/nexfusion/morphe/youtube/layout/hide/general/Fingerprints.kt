@@ -134,3 +134,26 @@ internal object ListMenuItemViewOnMeasureFingerprint : Fingerprint(
     returnType = "V",
     parameters = listOf("I", "I")
 )
+
+internal val showFloatingMicrophoneButtonMethods = findMethodListDirect {
+    val parents = findMethod {
+        matcher {
+            modifiers = java.lang.reflect.Modifier.PRIVATE or java.lang.reflect.Modifier.FINAL
+            returnType = "void"
+            paramTypes("boolean")
+            usingStrings("Current FAB View Wrapper does not support this operation. Text: ")
+        }
+    }
+    parents.flatMap { parent ->
+        parent.declaredClass?.methods.orEmpty().filter { m ->
+            java.lang.reflect.Modifier.isPublic(m.modifiers) &&
+                java.lang.reflect.Modifier.isFinal(m.modifiers) &&
+                m.returnTypeName == "void" &&
+                m.paramCount == 3 &&
+                m.paramTypeNames[0] == "android.view.View" &&
+                (m.paramTypeNames[1] == "com.google.android.libraries.quantum.fab.FloatingActionButton" ||
+                    m.paramTypeNames[1] == "android.view.ViewStub") &&
+                m.paramTypeNames[2] == "android.view.ViewStub"
+        }
+    }
+}

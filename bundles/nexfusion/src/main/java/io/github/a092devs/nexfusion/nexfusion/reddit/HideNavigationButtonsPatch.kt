@@ -64,7 +64,7 @@ val HideNavigationButtons = patch(
                 val tabs = param.args[0] as? List<*> ?: return
                 val visibleTabs = tabs.filterNot { item ->
                     tabField.declaringClass.isInstance(item) &&
-                        ExtHideNav.hideNavigationTab(tabField.get(item) as? Enum<*>)
+                        (tabField.get(item) as? Enum<*>)?.name?.let(ExtHideNav::isTabRemoved) == true
                 }
                 if (visibleTabs.size != tabs.size) {
                     param.args[0] = toImmutableList.invoke(null, visibleTabs)

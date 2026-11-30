@@ -412,7 +412,7 @@ val HideLayoutComponents = patch(
             )
         ),
         SwitchPreference("morphe_hide_topics"),
-//        SwitchPreference("morphe_hide_floating_microphone_button", summary = true),
+        SwitchPreference("morphe_hide_floating_microphone_button", summary = true),
         SwitchPreference("morphe_hide_get_premium_button"),
         SwitchPreference("morphe_hide_history_shelf"),
         SwitchPreference("morphe_hide_horizontal_shelves", summary = true),
@@ -525,6 +525,9 @@ val HideLayoutComponents = patch(
     // post buttons
     hookElement(LayoutComponentsFilter::setPostButtons)
 
+    // hide view count and upload time of the newer feed cards
+    hookElement(LayoutComponentsFilter::hideCardMetadataParts)
+
     // hide 'Members only' chip
     hookElement(LayoutComponentsFilter::hideMembersOnlyChip)
 
@@ -543,7 +546,24 @@ val HideLayoutComponents = patch(
     // hide live chat donators bar
     // layout.live_chat_ticker_item
 
-    // TODO hide floating microphone
+    // Hide floating microphone button.
+    runCatching {
+        ::showFloatingMicrophoneButtonMethods.dexMethodList.forEach { method ->
+            method.hookMethod {
+                before { param ->
+                    if (!LayoutComponentsFilter.hideFloatingMicrophoneButton(true)) {
+                        (param.args[1] as? View)?.visibility = View.GONE
+                        val root = param.args[0] as? View
+                        if (root != null) {
+                            val fabId = root.resources.getIdentifier("fab", "id", root.context.packageName)
+                            if (fabId != 0) root.findViewById<View>(fabId)?.visibility = View.GONE
+                        }
+                        param.result = null
+                    }
+                }
+            }
+        }
+    }
 
     // hide latest videos button
     // layout.content_pill

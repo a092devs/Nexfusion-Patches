@@ -102,7 +102,10 @@ val ReturnYouTubeDislike = patch(
     description = "Displays public dislike counts on music videos and tracks.",
     use = false,
 ) {
-    dependsOn(io.github.a092devs.nexfusion.morphe.shared.misc.textcomponent.textComponentPatch)
+    dependsOn(
+        io.github.a092devs.nexfusion.morphe.shared.misc.textcomponent.textComponentPatch,
+        io.github.a092devs.nexfusion.morphe.music.video.information.MusicVideoInformation,
+    )
 
     io.github.a092devs.nexfusion.morphe.music.misc.settings.PreferenceScreen.RETURN_YOUTUBE_DISLIKE.addPreferences(
         io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference("morphe_ryd_enabled"),
@@ -128,35 +131,8 @@ val ReturnYouTubeDislike = patch(
         )
     )
 
-    runCatching {
-        val videoIdMethod = dexkit.getMethodDirectOrNull("music_ryd_video_id") {
-            findMethod {
-                matcher {
-                    usingStrings("Null initialPlayabilityStatus")
-                }
-            }.firstOrNull {
-                val p = it.paramTypeNames
-                (p.size == 2 && p[1] == "java.lang.String") ||
-                    (p.size == 3 && p[1] == "java.lang.String" && p[2] == "boolean")
-            }
-        }
-        if (videoIdMethod != null) {
-            val cls = classLoader.loadClass(videoIdMethod.className)
-            val m = cls.declaredMethods.firstOrNull {
-                it.name == videoIdMethod.name && it.parameterCount == videoIdMethod.paramTypeNames.size
-            }
-            if (m != null) {
-                io.github.a092devs.nexfusion.compat.XposedBridge.hookMethod(
-                    m,
-                    object : io.github.a092devs.nexfusion.compat.XC_MethodHook() {
-                        override fun beforeHookedMethod(param: MethodHookParam) {
-                            val videoId = param.args.getOrNull(1) as? String ?: return
-                            app.morphe.extension.music.patches.ReturnYouTubeDislikePatch.newVideoLoaded(videoId)
-                        }
-                    }
-                )
-            }
-        }
+    io.github.a092devs.nexfusion.morphe.music.video.information.musicVideoIdHooks.add { videoId ->
+        app.morphe.extension.music.patches.ReturnYouTubeDislikePatch.newVideoLoaded(videoId)
     }
 
     io.github.a092devs.nexfusion.morphe.shared.misc.textcomponent.hookSpannableStringOverride { ctx, orig ->

@@ -28,12 +28,21 @@ internal object VideoEndFingerprint : Fingerprint(
 
 internal object VideoIdFingerprint : Fingerprint(
     filters = listOf(
-        string("Null initialPlayabilityStatus")
+        string("Null initialPlayabilityStatus"),
+        methodCall(
+            opcodes = listOf(Opcode.INVOKE_INTERFACE, Opcode.INVOKE_INTERFACE_RANGE),
+            returnType = "Ljava/lang/String;",
+            parameters = listOf()
+        )
     ),
     custom = {
         paramCount(2..3)
     }
 )
+
+private val videoIdGetterMethod = findMethodDirect {
+    VideoIdFingerprint.instructionMatches.last().instruction.methodRef!!
+}
 
 internal object PlayerControllerSetTimeReferenceFingerprint : Fingerprint(
     filters = listOf(
@@ -95,18 +104,19 @@ val MusicVideoInformation = patch(
     }
 
     try {
+        val videoIdGetter = ::videoIdGetterMethod.method.apply { isAccessible = true }
         var videoLengthMethod: Method? = null
 
         VideoIdFingerprint.hookMethod {
             before { param ->
-                val id = param.args.getOrNull(1) as? String ?: return@before
-                val model = param.args.firstOrNull()
-                val length = if (model != null) {
+                val model = param.args.firstOrNull() ?: return@before
+                val id = runCatching { videoIdGetter.invoke(model) as? String }.getOrNull() ?: return@before
+                val length = run {
                     val lenMethod = videoLengthMethod ?: model.javaClass.declaredMethods.firstOrNull {
                         it.returnType == Long::class.javaPrimitiveType && it.parameterCount == 0
                     }?.apply { isAccessible = true }.also { videoLengthMethod = it }
                     runCatching { lenMethod?.invoke(model) as? Long }.getOrNull() ?: 0L
-                } else 0L
+                }
                 VideoInformation.setVideoId(id)
                 VideoInformation.setVideoLength(length)
                 musicVideoIdHooks.forEach { hook ->

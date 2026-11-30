@@ -18,6 +18,10 @@ import app.morphe.extension.youtube.patches.theme.ThemePatch as ExtThemePatch
 import io.github.a092devs.nexfusion.compat.XC_MethodHook
 import io.github.a092devs.nexfusion.compat.XposedBridge
 import io.github.a092devs.nexfusion.compat.XposedHelpers
+import io.github.a092devs.nexfusion.hookMethod
+import io.github.a092devs.nexfusion.morphe.Fingerprint
+import io.github.a092devs.nexfusion.morphe.findMethodListDirect
+import io.github.a092devs.nexfusion.morphe.literal
 import io.github.a092devs.nexfusion.morphe.setExtensionIsPatchIncluded
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.InputType
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference
@@ -27,6 +31,14 @@ import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.noTit
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.VersionCheck
 import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.PreferenceScreen
 import io.github.a092devs.nexfusion.patch
+
+private val pageBackgroundFlagReaders = findMethodListDirect {
+    Fingerprint(filters = listOf(literal(45874937L))).matchAll().flatMap { match ->
+        match.method.instructions.mapNotNull { it.methodRef }.filter { method ->
+            method.returnType?.descriptor == "Z" && method.paramTypes.any { it.descriptor == "J" }
+        }
+    }.distinctBy { it.descriptor }
+}
 
 private val darkBackgroundResourceNames = setOf(
     "yt_black0",
@@ -146,6 +158,14 @@ val Theme = patch(
 
     runCatching {
         setExtensionIsPatchIncluded(ExtThemePatch::class.java)
+        // 21.44+ can override the theme with a server-provided gray page background.
+        runCatching {
+            ::pageBackgroundFlagReaders.dexMethodList.forEach { reader ->
+                reader.hookMethod {
+                    after { param -> if (param.args.any { it == 45874937L }) param.result = false }
+                }
+            }
+        }.onFailure { Logger.printDebug { "Theme: server page background flag unavailable" } }
         SharedYouTubeSettings.THEME_COLOR_DARK.save(app.morphe.extension.shared.theme.ThemeColorPatch.ThemeColorDark.PURE_BLACK)
     }
 

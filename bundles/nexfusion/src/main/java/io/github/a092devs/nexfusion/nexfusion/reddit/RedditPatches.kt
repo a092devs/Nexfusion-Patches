@@ -248,7 +248,7 @@ val HighQualityAvatars = patch(
 
 val RemoveSubRedditDialog = patch(
     name = "Remove subreddit dialog",
-    description = "Automatically dismisses NSFW community warnings and notification suggestion dialogs.",
+    description = "Automatically dismisses NSFW community warnings, mature post dialogs, and notification suggestion dialogs.",
     use = false,
 ) {
     runCatching {
@@ -259,6 +259,30 @@ val RemoveSubRedditDialog = patch(
                     XposedBridge.hookMethod(m, XC_MethodReplacement.returnConstant(true))
                 }
             }
+        }
+    }
+    runCatching {
+        val handlerClass = classLoader.loadClass(
+            "com.reddit.postdetail.refactor.events.handlers.PostLoadedNsfwIncognitoVerifyEventHandler",
+        )
+        val shownField = XposedHelpers.findFieldIfExists(handlerClass, "shownOver18Dialog")
+            ?.apply { isAccessible = true }
+        val verifyMethod = handlerClass.declaredMethods.firstOrNull { it.name == "continueVerifyNsfwIncognito" }
+        if (shownField != null && verifyMethod != null) {
+            XposedBridge.hookMethod(
+                verifyMethod,
+                object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam) {
+                        val instance = param.thisObject ?: return
+                        val orig = shownField.getBoolean(instance)
+                        val spoofed = app.morphe.extension.reddit.patches.RemoveSubRedditDialogPatch
+                            .spoofShownOver18Dialog(orig)
+                        if (spoofed != orig) {
+                            shownField.setBoolean(instance, spoofed)
+                        }
+                    }
+                },
+            )
         }
     }
 }
@@ -698,6 +722,8 @@ val RedditPatches = arrayOf(
     PortedDisablePostDetailSwipe,
     PortedHideCommunityHighlights,
     PortedHideSuspensionBanner,
+    ContentTypeFilter,
+    FinerTextSize,
 )
 
 

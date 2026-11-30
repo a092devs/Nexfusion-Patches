@@ -24,9 +24,14 @@ import io.github.a092devs.nexfusion.nexfusion.instagram.download.DownloadMedia
 import io.github.a092devs.nexfusion.hookMethod
 import io.github.a092devs.nexfusion.morphe.AccessFlags
 import io.github.a092devs.nexfusion.morphe.Fingerprint
+import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterImmediately
+import io.github.a092devs.nexfusion.morphe.Opcode
 import io.github.a092devs.nexfusion.morphe.findMethodDirect
 import io.github.a092devs.nexfusion.morphe.findMethodListDirect
+import io.github.a092devs.nexfusion.morphe.methodCall
+import io.github.a092devs.nexfusion.morphe.opcode
 import io.github.a092devs.nexfusion.morphe.string
+import io.github.a092devs.nexfusion.scopedHook
 import io.github.a092devs.nexfusion.patch
 import org.luckypray.dexkit.query.enums.StringMatchType
 import java.lang.reflect.Method
@@ -1034,6 +1039,44 @@ val DirectChatBubbles = igPatch(
     }
 }
 
+private object StorySwipeUpReplyFingerprint : Fingerprint(
+    parameters = listOf("Landroid/view/MotionEvent;", "Landroid/view/MotionEvent;", "Ljava/lang/Object;", "F", "F", "Z"),
+    returnType = "Z",
+    filters = listOf(
+        string("story_swipe_up"),
+        methodCall(
+            definingClass = "this",
+            parameters = listOf("Ljava/lang/Integer;"),
+            returnType = "V",
+            opcode = Opcode.INVOKE_VIRTUAL,
+        ),
+        opcode(Opcode.RETURN, location = MatchAfterImmediately()),
+        string("reelViewerListenerManager"),
+    ),
+)
+
+private val storySwipeUpOpenReplyMethod = findMethodDirect {
+    StorySwipeUpReplyFingerprint.instructionMatches[1].instruction.methodRef!!
+}
+
+val DisableStorySwipeUpReply = igPatch(
+    name = "Disable swipe-up quick reactions",
+    description = "Prevents swiping up on a story from opening quick reactions.",
+    use = false,
+) {
+    runCatching {
+        StorySwipeUpReplyFingerprint.hookMethod(
+            scopedHook(::storySwipeUpOpenReplyMethod.method) {
+                before { param ->
+                    if (innerDepth == 0) {
+                        param.result = null
+                    }
+                }
+            },
+        )
+    }.onFailure { PatcherLog.info(it) { "NexFusion Instagram: DisableStorySwipeUpReply hook skipped" } }
+}
+
 val InstagramPatches = arrayOf(
     HideAds,
     HideSuggestedPosts,
@@ -1062,5 +1105,6 @@ val InstagramPatches = arrayOf(
     StartFeedVideosWithSound,
     SendKeyboardGifs,
     DirectChatBubbles,
+    DisableStorySwipeUpReply,
 )
 
