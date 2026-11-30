@@ -3,6 +3,7 @@ package io.github.a092devs.nexfusion.nexfusion.reddit
 import io.github.a092devs.nexfusion.ApkContext
 import org.junit.jupiter.api.Test
 import java.io.File
+import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 
 class RedditFingerprintsTest {
@@ -56,8 +57,11 @@ class RedditFingerprintsTest {
             runCatching { ModifierCompanionFingerprint.run() }
             assertNotNull(BottomNavBarPlacementFingerprint.run(), "BottomNavBarPlacementFingerprint")
             assertNotNull(StaticBottomNavBarFingerprint.run(), "StaticBottomNavBarFingerprint")
+            val scaffoldBackground = bottomNavScaffoldBackgroundMethodRef(this)
+            assertEquals("J", scaffoldBackground.paramTypes[1].descriptor)
+            val screenPadding = bottomNavScreenPaddingMethodRef(this)
+            assertEquals("F", screenPadding.paramTypes[4].descriptor)
             assertNotNull(CreateButtonOffsetFingerprint.run(), "CreateButtonOffsetFingerprint")
-            assertNotNull(BottomNavScreenListBuilderFingerprint.run(), "BottomNavScreenListBuilderFingerprint")
             assertNotNull(
                 runCatching { FeatureFlagFingerprint.run() }.getOrNull()
                     ?: FeatureFlagLegacyFingerprint.run(),
@@ -70,6 +74,29 @@ class RedditFingerprintsTest {
             assertNotNull(VerticalChainingFingerprint.run(), "VerticalChainingFingerprint")
             assertNotNull(RecommendedMediaRequestFingerprint.run(), "RecommendedMediaRequestFingerprint")
             assertNotNull(RecommendedVideosRequestFingerprint.run(), "RecommendedVideosRequestFingerprint")
+        }
+    }
+
+    @Test
+    fun testNavigationButtonsAndCommunityHighlightsHookTargets() {
+        val apk = File("binaries/com.reddit.frontpage-2026.45.0.apk")
+        if (!apk.exists()) return
+
+        ApkContext(apk.absolutePath).use { context ->
+            context.setupCurrentThread()
+            with(context.dexkit) {
+                val builder = BottomNavScreenListBuilderFingerprint.run()
+                val tabField = bottomNavTabFieldRef(this)
+                val toImmutableList = bottomNavImmutableListMethodRef(this)
+                assertEquals("Lcom/reddit/launch/bottomnav/BottomNavTab;", tabField.type.descriptor)
+                assertEquals(listOf("Ljava/lang/Iterable;"), toImmutableList.paramTypes.map { it.descriptor })
+                assertEquals(builder.paramTypes.first().descriptor, toImmutableList.returnType?.descriptor)
+
+                val animate = communityHighlightsAnimationMethodRef(this)
+                assertEquals("Ljava/lang/Object;", animate.paramTypes[0].descriptor)
+                assertEquals("Ljava/lang/String;", animate.paramTypes[4].descriptor)
+                assertNotNull(ShouldShowSuspendedBannerFingerprint.run(), "ShouldShowSuspendedBannerFingerprint")
+            }
         }
     }
 }

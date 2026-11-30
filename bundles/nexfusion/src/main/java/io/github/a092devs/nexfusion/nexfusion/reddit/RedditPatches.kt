@@ -697,6 +697,7 @@ val RedditPatches = arrayOf(
     PortedVideoPlaybackSpeed,
     PortedDisablePostDetailSwipe,
     PortedHideCommunityHighlights,
+    PortedHideSuspensionBanner,
 )
 
 

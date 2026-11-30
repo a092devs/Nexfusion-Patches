@@ -12,6 +12,7 @@ import app.morphe.extension.reddit.patches.ShowViewCountPatch
 import app.morphe.extension.reddit.patches.SwipeUpForCommentsPatch
 import com.reddit.domain.model.media.MediaContext
 import io.github.a092devs.nexfusion.compat.XC_MethodHook
+import io.github.a092devs.nexfusion.compat.XC_MethodReplacement
 import java.lang.reflect.Member
 import io.github.a092devs.nexfusion.compat.XposedBridge
 import io.github.a092devs.nexfusion.morphe.AccessFlags
@@ -22,6 +23,7 @@ import io.github.a092devs.nexfusion.morphe.Opcode
 import io.github.a092devs.nexfusion.morphe.checkCast
 import io.github.a092devs.nexfusion.morphe.fieldAccess
 import io.github.a092devs.nexfusion.morphe.findMethodDirect
+import io.github.a092devs.nexfusion.morphe.instanceOf
 import io.github.a092devs.nexfusion.morphe.methodCall
 import io.github.a092devs.nexfusion.morphe.newInstance
 import io.github.a092devs.nexfusion.morphe.opcode
@@ -615,29 +617,63 @@ val PortedDisablePostDetailSwipe = patch(
     }.onFailure { io.github.a092devs.nexfusion.PatcherLog.info(it) { "NexFusion Reddit: DisablePostDetailSwipe hook skipped" } }
 }
 
+internal object CommunityHighlightsFingerprint : Fingerprint(
+    returnType = "V",
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC, AccessFlags.FINAL),
+    filters = listOf(
+        methodCall(name = "isEmpty", parameters = emptyList(), returnType = "Z"),
+        methodCall(definingClass = "Ljava/lang/Boolean;", name = "valueOf", location = MatchAfterWithin(5)),
+        opcode(Opcode.MOVE_RESULT_OBJECT, location = MatchAfterImmediately()),
+        string("content visibility"),
+        methodCall(
+            definingClass = "Landroidx/compose/animation/",
+            returnType = "V",
+            opcode = Opcode.INVOKE_STATIC_RANGE,
+        ),
+    ),
+)
+
+internal val communityHighlightsAnimationMethodRef = findMethodDirect {
+    CommunityHighlightsFingerprint.instructionMatches.last().instruction.methodRef!!
+}
+
+// Ported from Morphe's suspension-banner patch for Reddit 2026.37.0 and newer.
+internal object ShouldShowSuspendedBannerFingerprint : Fingerprint(
+    returnType = "Ljava/lang/Object;",
+    parameters = listOf("Lkotlin/coroutines/jvm/internal/ContinuationImpl;"),
+    filters = listOf(
+        instanceOf("Lcom/reddit/safety/appeals/usersuspended/UserSuspendedBannerUtilImpl\$shouldShowSuspendedBanner\$1;"),
+    ),
+)
+
+val PortedHideSuspensionBanner = patch(
+    name = "Hide suspension banner",
+    description = "Hides the account suspension banner on Home and Inbox.",
+    use = false,
+) {
+    val target = ShouldShowSuspendedBannerFingerprint.memberOrNull ?: return@patch
+    XposedBridge.hookMethod(target, XC_MethodReplacement.returnConstant(false))
+}
+
 val PortedHideCommunityHighlights = patch(
     name = "Hide community highlights",
     description = "Adds an option to hide the Community highlights section at the top of subreddits.",
     use = false,
 ) {
     runCatching {
-        val fp = Fingerprint(
-            returnType = "V",
-            accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC, AccessFlags.FINAL),
-            filters = listOf(
-                methodCall(name = "isEmpty", parameters = listOf(), returnType = "Z"),
-                methodCall(definingClass = "Ljava/lang/Boolean;", name = "valueOf", location = MatchAfterWithin(5)),
-                string("content visibility"),
-            ),
-        )
-        val target = fp.memberOrNull ?: return@runCatching
-        val valueOfMethod = java.lang.Boolean::class.java.getDeclaredMethod("valueOf", Boolean::class.javaPrimitiveType)
+        val target = CommunityHighlightsFingerprint.memberOrNull ?: return@runCatching
+        val animationMethod = ::communityHighlightsAnimationMethodRef.method
+        val parameters = animationMethod.parameterTypes
+        if (parameters.firstOrNull() != Any::class.java || parameters.getOrNull(4) != String::class.java) return@runCatching
+
         XposedBridge.hookMethod(
             target,
-            scopedHook(valueOfMethod) {
-                after { param ->
-                    param.result = app.morphe.extension.reddit.patches.HideCommunityHighlightsPatch
-                        .hideCommunityHighlights(param.result as? Boolean)
+            scopedHook(animationMethod) {
+                before { param ->
+                    val hidden = param.args[0] as? Boolean ?: return@before
+                    if (param.args[4] != "content visibility") return@before
+                    param.args[0] = app.morphe.extension.reddit.patches.HideCommunityHighlightsPatch
+                        .hideCommunityHighlights(hidden)
                 }
             },
         )

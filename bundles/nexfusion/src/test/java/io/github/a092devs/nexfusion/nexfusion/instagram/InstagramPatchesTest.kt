@@ -1,6 +1,7 @@
 package io.github.a092devs.nexfusion.nexfusion.instagram
 
 import android.content.SharedPreferences
+import io.github.a092devs.nexfusion.ApkContext
 import io.github.a092devs.nexfusion.nexfusion.instagram.InstagramRequestFilter.Rule
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -8,8 +9,24 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.net.URI
+import java.io.File
 
 class InstagramPatchesTest {
+
+    @Test
+    fun testReelHistoryQueueTargets() {
+        val apk = File("binaries/com.instagram.android-456.0.0.53.78.apk")
+        if (!apk.exists()) return
+
+        ApkContext(apk.absolutePath).use { context ->
+            with(context.dexkit) {
+                val seen = RecordSeenReelFingerprint.run()
+                val progress = RecordReelProgressFingerprint.run()
+                assertEquals(seen.declaredClassName, progress.declaredClassName)
+                assertEquals(progress.declaredClass?.descriptor, progress.paramTypes.first().descriptor)
+            }
+        }
+    }
 
     @Test
     fun testRequestRules() {

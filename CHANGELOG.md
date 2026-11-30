@@ -7,6 +7,17 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.16
+
+- **Reddit**
+  * Fixed a startup crash on 2026.46.0 by moving the navigation button filter and Community Highlights hooks to Reddit-specific methods.
+  * Fixed the gray strip behind the glass navigation bar on Inbox and You. Both screens now extend behind the floating bar.
+  * Added **Hide suspension banner** for Home and Inbox.
+- **YouTube**
+  * Fixed the comment panel becoming opaque when reopened with Enhanced Ambient Mode and a black theme.
+- **Instagram**
+  * Improved **Don't send reel watch history** so supported builds skip recording new views and playback progress before they enter the upload queue.
+
 ## 5.1.15
 
 - **YouTube:**

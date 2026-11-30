@@ -22,10 +22,14 @@ import io.github.a092devs.nexfusion.PatcherLog
 import io.github.a092devs.nexfusion.PatchExecutor
 import io.github.a092devs.nexfusion.nexfusion.instagram.download.DownloadMedia
 import io.github.a092devs.nexfusion.hookMethod
+import io.github.a092devs.nexfusion.morphe.AccessFlags
+import io.github.a092devs.nexfusion.morphe.Fingerprint
 import io.github.a092devs.nexfusion.morphe.findMethodDirect
 import io.github.a092devs.nexfusion.morphe.findMethodListDirect
+import io.github.a092devs.nexfusion.morphe.string
 import io.github.a092devs.nexfusion.patch
 import org.luckypray.dexkit.query.enums.StringMatchType
+import java.lang.reflect.Method
 import java.util.Collections
 import java.util.Locale
 import java.util.WeakHashMap
@@ -844,10 +848,25 @@ val DontSaveRecentSearches = igPatch(
     PatcherLog.info { "NexFusion Instagram: recent searches Tigon filter enabled" }
 }
 
-/**
- * Stops Instagram from sending watched reels seen state to its servers.
- * Ported from SysAdminDoc/HushGram.
- */
+// Queue hooks ported from Piko (GPL-3.0), commit 1f86a867.
+private object ReelHistoryRequestFingerprint : Fingerprint(
+    filters = listOf(string("clips/write_seen_state/")),
+)
+
+internal object RecordSeenReelFingerprint : Fingerprint(
+    classFingerprint = ReelHistoryRequestFingerprint,
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    parameters = listOf("Ljava/lang/String;", "Ljava/lang/String;"),
+    returnType = "V",
+)
+
+internal object RecordReelProgressFingerprint : Fingerprint(
+    classFingerprint = ReelHistoryRequestFingerprint,
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC, AccessFlags.FINAL),
+    parameters = listOf("L", "Ljava/lang/String;", "J", "J"),
+    returnType = "V",
+)
+
 val DontSendReelWatchHistory = igPatch(
     name = "Don't send reel watch history",
     description = "Stops Instagram from sending watched reel status to its servers, keeping your watch history private.",
@@ -855,7 +874,15 @@ val DontSendReelWatchHistory = igPatch(
 ) {
     InstagramRequestFilter.enable(InstagramRequestFilter.Rule.REEL_WATCH_HISTORY)
     InstagramRequestFilter.ensureHooks(classLoader)
-    PatcherLog.info { "NexFusion Instagram: reel watch history Tigon filter enabled" }
+
+    val seen = RecordSeenReelFingerprint.memberOrNull as? Method
+    val progress = RecordReelProgressFingerprint.memberOrNull as? Method
+    if (seen != null && progress != null && seen.declaringClass == progress.declaringClass &&
+        progress.parameterTypes.first() == progress.declaringClass
+    ) {
+        XposedBridge.hookMethod(seen, XC_MethodReplacement.DO_NOTHING)
+        XposedBridge.hookMethod(progress, XC_MethodReplacement.DO_NOTHING)
+    }
 }
 
 val TurnOffHdrBoosts = igPatch(

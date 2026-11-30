@@ -321,6 +321,36 @@ val GlassNavigationBar = patch(
         },
     )
 
+    val modifierCompanion = runCatching {
+        ::modifierCompanionFieldRef.field.apply { isAccessible = true }.get(null)
+    }.getOrNull()
+
+    // Older layouts reserve a bottom inset for the screen and paint behind it.
+    if (modernBackdrop == null && Settings.GLASS_NAVIGATION_BAR.get()) {
+        BottomNavScaffoldBackdropFingerprint.memberOrNull?.let { scaffold ->
+            val background = ::bottomNavScaffoldBackgroundMethodRef.memberOrNull ?: return@let
+            XposedBridge.hookMethod(
+                scaffold,
+                scopedHook(background) {
+                    before { param -> param.args[1] = 0L }
+                },
+            )
+        }
+        BottomNavScreenPaddingFingerprint.memberOrNull?.let { content ->
+            val padding = ::bottomNavScreenPaddingMethodRef.memberOrNull ?: return@let
+            XposedBridge.hookMethod(
+                content,
+                scopedHook(padding) {
+                    before { param ->
+                        if (param.args[4] == 50f && appContext.resources.configuration.smallestScreenWidthDp < 600) {
+                            param.args[4] = 0f
+                        }
+                    }
+                },
+            )
+        }
+    }
+
     // Bottom navigation bar Surface + drawWithContent
     XposedBridge.hookMethod(
         bottomNavBarMember,
@@ -393,9 +423,6 @@ val GlassNavigationBar = patch(
     }
 
     // BottomNavStackHost content modifier (frosted blur) — hook ALL matches (phone + tablet layouts)
-    val modifierCompanion = runCatching {
-        ::modifierCompanionFieldRef.field.apply { isAccessible = true }.get(null)
-    }.getOrNull()
     runCatching {
         val navStackHostMember = ::navStackHostMethodRef.member
         ::bottomNavStackHostMethods.dexMethodList.forEach { dexMethod ->
@@ -482,10 +509,10 @@ val GlassNavigationBar = patch(
         )
     }
 
-    // Search button hooks (2026.47.0+)
-    if (searchButtonSupported) {
+    // The content padding is independent of the search button.
+    if (navScreenStateCtor != null) {
         XposedBridge.hookMethod(
-            navScreenStateCtor!!,
+            navScreenStateCtor,
             object : XC_MethodHook() {
                 override fun beforeHookedMethod(param: MethodHookParam) {
                     ExtGlassNav.setShowBottomNav(param.args[0] as Boolean)
@@ -493,6 +520,9 @@ val GlassNavigationBar = patch(
                 }
             },
         )
+    }
+    // Search button hooks (2026.47.0+)
+    if (searchButtonSupported) {
         XposedBridge.hookMethod(
             screenAttach!!,
             object : XC_MethodHook() {

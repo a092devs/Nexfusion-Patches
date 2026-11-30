@@ -196,6 +196,53 @@ internal object BottomNavBackdropLegacyFingerprint : Fingerprint(
     filters = bottomNavBackdropFilters,
 )
 
+internal object BottomNavScaffoldBackdropFingerprint : Fingerprint(
+    definingClass = BOTTOM_NAV_SCREEN_CLASS,
+    returnType = "V",
+    parameters = listOf("L", "L", "I"),
+    filters = themeBackgroundFilters + methodCall(
+        definingClass = BOTTOM_NAV_SCREEN_CLASS,
+        opcode = Opcode.INVOKE_VIRTUAL_RANGE,
+        parameters = listOf(
+            "Landroidx/compose/runtime/internal/a;", "Z", "Landroidx/compose/runtime/internal/a;",
+            "L", "L", "Landroidx/compose/runtime/internal/a;", "L", "I",
+        ),
+        returnType = "V",
+    ),
+)
+
+internal val bottomNavScaffoldBackgroundMethodRef = findMethodDirect {
+    BottomNavScaffoldBackdropFingerprint.instructionMatches[4].instruction.methodRef!!
+}
+
+internal object BottomNavScreenPaddingFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf("Z", "Z", "Z", "Z", "L", "Landroidx/compose/runtime/internal/a;", "L", "I"),
+    filters = listOf(
+        fieldAccess(
+            opcode = Opcode.SGET,
+            definingClass = "Lcom/reddit/widget/bottomnav/",
+            type = "I",
+        ),
+        literal(50f, location = MatchAfterWithin(5)),
+        methodCall(
+            opcode = Opcode.INVOKE_STATIC_RANGE,
+            parameters = listOf("L", "F", "F", "F", "F", "I"),
+            returnType = "L",
+            location = MatchAfterWithin(10),
+        ),
+    ),
+)
+
+internal val bottomNavScreenPaddingMethodRef = findMethodDirect {
+    BottomNavScreenPaddingFingerprint.run().invokes.single { method ->
+        val parameters = method.paramTypes
+        parameters.size == 6 &&
+            method.returnType?.descriptor == parameters[0].descriptor &&
+            parameters.drop(1).map { it.descriptor } == listOf("F", "F", "F", "F", "I")
+    }
+}
+
 internal object RailBackgroundFingerprint : Fingerprint(
     definingClass = BOTTOM_NAV_SCREEN_CLASS,
     returnType = "V",
