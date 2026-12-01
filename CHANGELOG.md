@@ -7,6 +7,11 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.19
+
+- **YouTube**
+  * Fixed the blank gap below the video in portrait mode and the empty grey box at the bottom-left in fullscreen on videos with shopping/product shelves by properly suppressing the timely shelf overlay when general ads or shopping links are hidden.
+
 ## 5.1.18
 
 - **YouTube**

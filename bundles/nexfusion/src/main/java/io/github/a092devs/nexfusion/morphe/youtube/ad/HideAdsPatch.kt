@@ -94,15 +94,9 @@ val HideAds = patch(
     // but an empty space remains.
 
     PlayerOverlayTimelyShelfFingerprint.hookMethod {
-        val playerOverlayEventClass = ::PlayerOverlayEventType.clazz
-        val playerOverlayIdField = ::PlayerOverlayIdField.field
         before {
-            val obj = it.args[0]
-            if (playerOverlayEventClass.isInstance(obj)) {
-                val id = playerOverlayIdField.get(obj) as String
-
-                if (!AdsFilter.allowAds(id == "player_overlay_timely_shelf"))
-                    it.result = null
+            if (!AdsFilter.allowAds(true) || app.morphe.extension.youtube.settings.Settings.HIDE_SHOPPING_LINKS.get()) {
+                it.result = null
             }
         }
     }
