@@ -30,6 +30,8 @@ import io.github.a092devs.nexfusion.morphe.youtube.layout.sponsorblock.SponsorBl
 import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.ambientmode.AmbientMode
 import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.general.HideLayoutComponents
 import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.shorts.HideShortsComponents
+import io.github.a092devs.nexfusion.morphe.youtube.layout.shortsautoplay.ShortsAutoplay
+import io.github.a092devs.nexfusion.morphe.youtube.layout.shortsincognito.EnableShortsIncognitoScrolling
 import io.github.a092devs.nexfusion.morphe.youtube.layout.player.playlistpanel.FullscreenPlaylistPanel
 import io.github.a092devs.nexfusion.morphe.youtube.layout.statusbar.HideStatusBar
 import io.github.a092devs.nexfusion.morphe.youtube.layout.miniplayer.Miniplayer
@@ -493,6 +495,8 @@ val YouTubePatches = arrayOf(
     Downloads,
     ChannelSearch,
     HideShortsComponents,
+    ShortsAutoplay,
+    EnableShortsIncognitoScrolling,
     DisableShortsResumingOnStartup,
     SkipLiveShorts,
     NavigationBar,

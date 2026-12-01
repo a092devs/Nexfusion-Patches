@@ -539,4 +539,6 @@
     <string name="patch_desc_disable_post_detail_swipe">添加选项，防止在帖子内左右滑动时打开上一篇或下一篇帖子。</string>
     <string name="patch_name_hide_community_highlights">隐藏社区精选</string>
     <string name="patch_desc_hide_community_highlights">添加选项，隐藏版块顶部的社区精选内容。</string>
+    <string name="morphe_enable_shorts_incognito_scrolling_title">在无痕模式下启用滑动浏览</string>
+    <string name="morphe_enable_shorts_incognito_scrolling_summary">在无痕模式下显示推荐的 Shorts，而不使用您的观看记录</string>
 </resources>

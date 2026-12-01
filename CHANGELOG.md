@@ -7,6 +7,18 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.18
+
+- **YouTube**
+  * Added **Enable scrolling in incognito** for Shorts and **Shorts autoplay** with Shorts menu toggle.
+  * Included upstream **Spoof video streams** fixes for incognito playback and Shorts scrolling.
+- **YouTube Music**
+  * Fixed the `VideoIdFingerprint` startup error toast by resolving the player response model's video ID getter cleanly.
+- **Reddit**
+  * Added **High-contrast navigation buttons** for both the bottom navigation bar and top tabs.
+- **Translations**
+  * Added Simplified Chinese (`zh-rCN`) translations for the new Shorts incognito scrolling setting.
+
 ## 5.1.17
 
 - **YouTube**

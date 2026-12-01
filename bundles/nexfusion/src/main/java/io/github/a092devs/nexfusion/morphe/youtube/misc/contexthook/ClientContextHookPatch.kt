@@ -27,6 +27,7 @@ enum class Endpoint {
 
     val matchers: List<PatchExecutor.() -> List<DexMethod>>
     var hooks = mutableListOf<(Any) -> Unit>()
+    var contextHooks = mutableListOf<(Any) -> Unit>()
 
     constructor(vararg parentFingerprints: Fingerprint) {
         this.matchers = parentFingerprints.map { { listOf(it.dexMethod) } }
@@ -51,22 +52,30 @@ val clientContextHookPatch = patch(
 
 //    clientVersionFieldRef = ::clientVersionField.field
     osNameFieldRef = ::osNameField.field
-//    clientFormFactorFieldRef = ::clientFormFactorField.field
+    messageLiteBuilderFieldRef = messageLiteBuilderField
+    incognitoFlagFieldRef = ::incognitoFlagField.field
+    userInfoFieldRef = ::userInfoField.field
 
     Endpoint.entries.forEach { endpoint ->
         endpoint.matchers.forEach { matcher ->
             matcher().forEach { method ->
                 method.hookMethod {
                     after {
-                        val clientInfo = it.thisObject
+                        val contextBody = it.thisObject
                             .let { messageLiteBuilderMethod(it) }
                             .let { messageLiteBuilderField.get(it) }
-                            .let { clientInfoField.get(it) }
 
-                        if (clientInfo != null)
-                            endpoint.hooks.forEach { hook ->
-                                hook(clientInfo)
+                        if (contextBody != null) {
+                            endpoint.contextHooks.forEach { hook ->
+                                hook(contextBody)
                             }
+                            val clientInfo = clientInfoField.get(contextBody)
+                            if (clientInfo != null) {
+                                endpoint.hooks.forEach { hook ->
+                                    hook(clientInfo)
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -74,16 +83,42 @@ val clientContextHookPatch = patch(
     }
 }
 
-//lateinit var clientVersionFieldRef: Field
 lateinit var osNameFieldRef: Field
-//lateinit var clientFormFactorFieldRef: Field
-
-// TODO addClientFormFactorHook
-
-// TODO addClientVersionHook
+private lateinit var messageLiteBuilderFieldRef: Field
+private lateinit var incognitoFlagFieldRef: Field
+private lateinit var userInfoFieldRef: Field
 
 fun addOSNameHook(endPoint: Endpoint, hook: (String?) -> String) {
     endPoint.hooks.add { clientInfo ->
         osNameFieldRef.set(clientInfo, hook(osNameFieldRef.get(clientInfo) as String?))
+    }
+}
+
+fun addUserIncognitoHook(endPoint: Endpoint, hook: (Boolean) -> Boolean) {
+    var toBuilderMethod: java.lang.reflect.Method? = null
+    var copyOnWriteMethod: java.lang.reflect.Method? = null
+    var buildMethod: java.lang.reflect.Method? = null
+
+    endPoint.contextHooks.add { contextBody ->
+        val userInfo = userInfoFieldRef.get(contextBody) ?: return@add
+        val current = incognitoFlagFieldRef.getBoolean(userInfo)
+        val updated = hook(current)
+        if (updated == current) return@add
+
+        val toBuilder = toBuilderMethod ?: messageLiteBuilderFieldRef.type.getMethod("toBuilder").also {
+            toBuilderMethod = it
+        }
+        val copyOnWrite = copyOnWriteMethod ?: messageLiteBuilderFieldRef.declaringClass.getMethod("copyOnWrite").also {
+            copyOnWriteMethod = it
+        }
+        val build = buildMethod ?: messageLiteBuilderFieldRef.declaringClass.getMethod("build").also {
+            buildMethod = it
+        }
+
+        val builder = toBuilder.invoke(userInfo) ?: return@add
+        copyOnWrite.invoke(builder)
+        val instance = messageLiteBuilderFieldRef.get(builder) ?: return@add
+        incognitoFlagFieldRef.setBoolean(instance, updated)
+        userInfoFieldRef.set(contextBody, build.invoke(builder))
     }
 }

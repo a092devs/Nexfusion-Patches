@@ -9,6 +9,7 @@ import io.github.a092devs.nexfusion.morphe.Fingerprint
 import io.github.a092devs.nexfusion.morphe.Opcode
 import io.github.a092devs.nexfusion.morphe.StringComparisonType
 import io.github.a092devs.nexfusion.morphe.findMethodDirect
+import io.github.a092devs.nexfusion.morphe.findMethodListDirect
 import io.github.a092devs.nexfusion.morphe.methodCall
 import io.github.a092devs.nexfusion.morphe.string
 import io.github.a092devs.nexfusion.patch
@@ -26,22 +27,28 @@ internal object VideoEndFingerprint : Fingerprint(
     )
 )
 
-internal object VideoIdFingerprint : Fingerprint(
-    filters = listOf(
-        string("Null initialPlayabilityStatus"),
-        methodCall(
-            opcodes = listOf(Opcode.INVOKE_INTERFACE, Opcode.INVOKE_INTERFACE_RANGE),
-            returnType = "Ljava/lang/String;",
-            parameters = listOf()
-        )
-    ),
-    custom = {
-        paramCount(2..3)
+private val videoIdMethods = findMethodListDirect {
+    findMethod {
+        matcher {
+            usingStrings("Null initialPlayabilityStatus")
+        }
+    }.filter { m ->
+        val p = m.paramTypeNames
+        (p.size == 2 && p[1] == "java.lang.String") ||
+            (p.size == 3 && p[1] == "java.lang.String" && p[2] == "boolean")
     }
-)
+}
 
 private val videoIdGetterMethod = findMethodDirect {
-    VideoIdFingerprint.instructionMatches.last().instruction.methodRef!!
+    val method = videoIdMethods().first()
+    method.invokes.firstOrNull { inv ->
+        inv.returnTypeName == "java.lang.String" &&
+            inv.paramCount == 0 &&
+            !inv.declaredClassName.startsWith("java.") &&
+            !inv.declaredClassName.startsWith("android.")
+    } ?: method.invokes.first { inv ->
+        inv.returnTypeName == "java.lang.String" && inv.paramCount == 0
+    }
 }
 
 internal object PlayerControllerSetTimeReferenceFingerprint : Fingerprint(
@@ -104,23 +111,29 @@ val MusicVideoInformation = patch(
     }
 
     try {
-        val videoIdGetter = ::videoIdGetterMethod.method.apply { isAccessible = true }
+        val videoIdGetter = runCatching {
+            ::videoIdGetterMethod.method.apply { isAccessible = true }
+        }.getOrNull()
         var videoLengthMethod: Method? = null
 
-        VideoIdFingerprint.hookMethod {
-            before { param ->
-                val model = param.args.firstOrNull() ?: return@before
-                val id = runCatching { videoIdGetter.invoke(model) as? String }.getOrNull() ?: return@before
-                val length = run {
-                    val lenMethod = videoLengthMethod ?: model.javaClass.declaredMethods.firstOrNull {
-                        it.returnType == Long::class.javaPrimitiveType && it.parameterCount == 0
-                    }?.apply { isAccessible = true }.also { videoLengthMethod = it }
-                    runCatching { lenMethod?.invoke(model) as? Long }.getOrNull() ?: 0L
-                }
-                VideoInformation.setVideoId(id)
-                VideoInformation.setVideoLength(length)
-                musicVideoIdHooks.forEach { hook ->
-                    runCatching { hook(id) }
+        ::videoIdMethods.dexMethodList.forEach { method ->
+            method.hookMethod {
+                before { param ->
+                    val model = param.args.firstOrNull() ?: return@before
+                    val id = (videoIdGetter?.let { getter ->
+                        runCatching { getter.invoke(model) as? String }.getOrNull()
+                    } ?: param.args.getOrNull(1) as? String) ?: return@before
+                    val length = run {
+                        val lenMethod = videoLengthMethod ?: model.javaClass.declaredMethods.firstOrNull {
+                            it.returnType == Long::class.javaPrimitiveType && it.parameterCount == 0
+                        }?.apply { isAccessible = true }.also { videoLengthMethod = it }
+                        runCatching { lenMethod?.invoke(model) as? Long }.getOrNull() ?: 0L
+                    }
+                    VideoInformation.setVideoId(id)
+                    VideoInformation.setVideoLength(length)
+                    musicVideoIdHooks.forEach { hook ->
+                        runCatching { hook(id) }
+                    }
                 }
             }
         }

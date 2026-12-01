@@ -93,6 +93,39 @@ val messageLiteBuilderField = findFieldDirect {
     BuildDummyClientContextBodyFingerprint.instructionMatches.first().instruction.fieldRef!!
 }
 
+private fun org.luckypray.dexkit.DexKitBridge.matchIncognitoUserInfo(): Fingerprint {
+    val contextClass = "L" + clientInfoField().declaredClassName.replace('.', '/') + ";"
+    return Fingerprint(
+        accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+        returnType = contextClass,
+        parameters = listOf("L"),
+        filters = listOf(
+            methodCall(
+                opcode = Opcode.INVOKE_INTERFACE,
+                returnType = "Z",
+                parameters = emptyList()
+            ),
+            fieldAccess(
+                opcode = Opcode.IPUT_BOOLEAN,
+                location = MatchAfterWithin(12)
+            ),
+            fieldAccess(
+                opcode = Opcode.IPUT_OBJECT,
+                definingClass = contextClass,
+                location = MatchAfterWithin(14)
+            ),
+        )
+    ).also { it.run() }
+}
+
+internal val incognitoFlagField = findFieldDirect {
+    matchIncognitoUserInfo().instructionMatches[1].instruction.fieldRef!!
+}
+
+internal val userInfoField = findFieldDirect {
+    matchIncognitoUserInfo().instructionMatches.last().instruction.fieldRef!!
+}
+
 @get:RequireAppVersion(maxVersion = "21.33.000")
 val messageLiteBuilderMethodLegacy = findMethodDirect {
     val messageLiteBuilderClassName = messageLiteBuilderField().declaredClassName
