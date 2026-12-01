@@ -7,6 +7,14 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.20
+
+- **Spotify**
+  * Fixed **Block popup ads** on newer app versions (`9.2.4.x`) where popup message requests use RxJava `onErrorResumeNext` instead of `onErrorReturn`.
+  * Fixed **Hide context menu upsells** on newer app versions where `getViewModel()` was removed, filtering out Premium upsell entries by their destination markers.
+  * Updated **Hide ad sections** to resolve home, search, and Now Playing ad, promo, and upsell section types dynamically, including search promos and live upsells.
+  * Updated **Hide Premium tab** to also disable the `premium_tab_enabled` feature flag cleanly.
+
 ## 5.1.19
 
 - **YouTube**

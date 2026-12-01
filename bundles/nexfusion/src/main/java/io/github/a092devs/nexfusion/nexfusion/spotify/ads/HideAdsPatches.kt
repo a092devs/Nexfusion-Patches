@@ -74,12 +74,12 @@ val HideContextMenuUpsells = patch(
     description = "Removes \"Premium\" entries from the context menus of songs, albums and playlists.",
     use = false,
 ) {
-    val isPremiumUpsell = runCatching { ::premiumUpsellField.field }.getOrNull()
-    if (isPremiumUpsell == null) {
-        PatcherLog.info { "The context menu item view model was not found, skipping the premium upsell removal" }
-        return@patch
+    val isPremiumUpsell = runCatching { ::premiumUpsellField.field }.getOrNull()?.apply {
+        isAccessible = true
     }
-    isPremiumUpsell.isAccessible = true
+    if (isPremiumUpsell == null) {
+        PatcherLog.info { "Legacy context menu item view model field not found, using destination matching" }
+    }
 
     XposedBridge.hookAllConstructors(::contextMenuViewModelClass.clazz, object : XC_MethodHook() {
         override fun beforeHookedMethod(param: MethodHookParam) {

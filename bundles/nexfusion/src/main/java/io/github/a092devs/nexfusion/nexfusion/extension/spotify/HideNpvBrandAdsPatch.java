@@ -26,15 +26,19 @@ public final class HideNpvBrandAdsPatch {
         try {
             Class<?> sectionClass = sections.get(0).getClass();
             int imageBrandAd = getFieldNumber(sectionClass, "IMAGE_BRAND_AD_FIELD_NUMBER");
+            int liveUpsell = getFieldNumber(sectionClass, "LIVE_UPSELL_FIELD_NUMBER");
 
             // Protobuf lite lists are immutable once built and guard their mutability with a flag.
             Reflection.makeProtobufListMutable(sections);
 
             for (Iterator<?> iterator = sections.iterator(); iterator.hasNext(); ) {
                 Object section = iterator.next();
-                boolean isBrandAd = imageBrandAd > 0
-                        ? Reflection.getIntField(section, "sectionTypeCase_") == imageBrandAd
-                        : hasBrandAdValue(section);
+                int sectionCase = (imageBrandAd > 0 || liveUpsell > 0)
+                        ? Reflection.getIntField(section, "sectionTypeCase_")
+                        : -1;
+                boolean isBrandAd = (imageBrandAd > 0 && sectionCase == imageBrandAd)
+                        || (liveUpsell > 0 && sectionCase == liveUpsell)
+                        || hasBrandAdValue(section);
                 if (isBrandAd) iterator.remove();
             }
         } catch (Throwable ex) {

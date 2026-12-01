@@ -1,7 +1,12 @@
 package io.github.a092devs.nexfusion.nexfusion.extension.spotify;
 
+import java.lang.reflect.Field;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import io.github.a092devs.nexfusion.nexfusion.extension.shared.Logger;
 import io.github.a092devs.nexfusion.nexfusion.extension.shared.Reflection;
@@ -11,33 +16,62 @@ import io.github.a092devs.nexfusion.nexfusion.extension.shared.Reflection;
  */
 @SuppressWarnings("unused")
 public final class HideAdSectionsPatch {
-    /**
-     * {@code Section.VIDEO_BRAND_AD_FIELD_NUMBER}, {@code Section.IMAGE_BRAND_AD_FIELD_NUMBER},
-     * {@code Section.PROMOTION_V1_FIELD_NUMBER}, {@code Section.PROMOTION_V3_FIELD_NUMBER},
-     * {@code Section.BANNER_FIELD_NUMBER}, {@code Section.BANNER_WITH_ANIMATIONS_FIELD_NUMBER},
-     * {@code Section.FULL_BLEED_BANNER_FIELD_NUMBER}, {@code Section.PREVIEW_PROMOTION_CAROUSEL_FIELD_NUMBER},
-     * {@code Section.CAMPAIGN_LINK_CAROUSEL_FIELD_NUMBER}, {@code Section.AUDIO_PROMO_FIELD_NUMBER},
-     * {@code Section.VIDEO_PROMO_FIELD_NUMBER} of the home page protobuf.
-     */
-    private static final int[] HOME_AD_FEATURE_TYPES = {4, 13, 18, 19, 20, 21, 23, 28, 32, 33, 40};
+    private static final int[] HOME_AD_FEATURE_TYPES_FALLBACK = {4, 13, 18, 19, 20, 21, 23, 28, 32, 33, 40};
+    private static final int[] BROWSE_AD_SECTION_TYPES_FALLBACK = {6};
 
-    /**
-     * {@code Section.BRAND_ADS_FIELD_NUMBER} of the browse page protobuf.
-     */
-    private static final int[] BROWSE_AD_SECTION_TYPES = {6};
+    private static final String[] HOME_AD_FIELD_NAMES = {
+            "VIDEO_BRAND_AD_FIELD_NUMBER",
+            "IMAGE_BRAND_AD_FIELD_NUMBER",
+            "PROMOTION_V1_FIELD_NUMBER",
+            "PROMOTION_V3_FIELD_NUMBER",
+            "BANNER_FIELD_NUMBER",
+            "BANNER_WITH_ANIMATIONS_FIELD_NUMBER",
+            "FULL_BLEED_BANNER_FIELD_NUMBER",
+            "PREVIEW_PROMOTION_CAROUSEL_FIELD_NUMBER",
+            "CAMPAIGN_LINK_CAROUSEL_FIELD_NUMBER",
+            "AUDIO_PROMO_FIELD_NUMBER",
+            "VIDEO_PROMO_FIELD_NUMBER",
+            "PLAY_LINK_PROMO_FIELD_NUMBER",
+            "CALL_TO_ACTION_FIELD_NUMBER",
+    };
+
+    private static final String[] BROWSE_AD_FIELD_NAMES = {
+            "BRAND_ADS_FIELD_NUMBER",
+            "PROMOTION_V1_FIELD_NUMBER",
+            "PROMOTION_V3_FIELD_NUMBER",
+            "PREVIEW_PROMOTION_CAROUSEL_FIELD_NUMBER",
+            "AUDIO_PROMO_FIELD_NUMBER",
+            "VIDEO_PROMO_FIELD_NUMBER",
+            "PLAY_LINK_PROMO_FIELD_NUMBER",
+    };
+
+    private static final Map<Class<?>, Set<Integer>> resolvedAdCases = new ConcurrentHashMap<>();
 
     private HideAdSectionsPatch() {
     }
 
-    private static boolean contains(int[] values, int value) {
-        for (int v : values) {
-            if (v == value) return true;
+    private static Set<Integer> getAdCases(Class<?> sectionClass, String[] fieldNames, int[] fallback) {
+        Set<Integer> cached = resolvedAdCases.get(sectionClass);
+        if (cached != null) return cached;
+
+        Set<Integer> cases = new HashSet<>();
+        for (String fieldName : fieldNames) {
+            try {
+                Field field = Reflection.findField(sectionClass, fieldName);
+                int value = field.getInt(null);
+                if (value > 0) cases.add(value);
+            } catch (Throwable ignored) {
+            }
         }
-        return false;
+        if (cases.isEmpty()) {
+            for (int v : fallback) cases.add(v);
+        }
+        resolvedAdCases.put(sectionClass, cases);
+        return cases;
     }
 
-    private static boolean isHomeAd(Object section) throws ReflectiveOperationException {
-        if (contains(HOME_AD_FEATURE_TYPES, Reflection.getIntField(section, "featureTypeCase_"))) return true;
+    private static boolean isHomeAd(Object section, Set<Integer> adCases) throws ReflectiveOperationException {
+        if (adCases.contains(Reflection.getIntField(section, "featureTypeCase_"))) return true;
 
         Object featureType = Reflection.getField(section, "featureType_");
         if (featureType == null) return false;
@@ -55,17 +89,19 @@ public final class HideAdSectionsPatch {
      */
     public static void removeHomeSections(List<?> sections) {
         if (sections == null || sections.isEmpty()) return;
+        Class<?> sectionClass = sections.get(0).getClass();
         try {
             // Only filter lists of home sections.
-            Reflection.findField(sections.get(0).getClass(), "featureTypeCase_");
+            Reflection.findField(sectionClass, "featureTypeCase_");
         } catch (Throwable ignored) {
             return;
         }
 
+        Set<Integer> adCases = getAdCases(sectionClass, HOME_AD_FIELD_NAMES, HOME_AD_FEATURE_TYPES_FALLBACK);
         try {
             Reflection.makeProtobufListMutable(sections);
             for (Iterator<?> it = sections.iterator(); it.hasNext(); ) {
-                if (isHomeAd(it.next())) it.remove();
+                if (isHomeAd(it.next(), adCases)) it.remove();
             }
         } catch (Throwable ex) {
             Logger.error("removeHomeSections failure", ex);
@@ -77,10 +113,12 @@ public final class HideAdSectionsPatch {
      */
     public static void removeBrowseSections(List<?> sections) {
         if (sections == null || sections.isEmpty()) return;
+        Class<?> sectionClass = sections.get(0).getClass();
+        Set<Integer> adCases = getAdCases(sectionClass, BROWSE_AD_FIELD_NAMES, BROWSE_AD_SECTION_TYPES_FALLBACK);
         try {
             Reflection.makeProtobufListMutable(sections);
             for (Iterator<?> it = sections.iterator(); it.hasNext(); ) {
-                if (contains(BROWSE_AD_SECTION_TYPES, Reflection.getIntField(it.next(), "sectionTypeCase_"))) {
+                if (adCases.contains(Reflection.getIntField(it.next(), "sectionTypeCase_"))) {
                     it.remove();
                 }
             }

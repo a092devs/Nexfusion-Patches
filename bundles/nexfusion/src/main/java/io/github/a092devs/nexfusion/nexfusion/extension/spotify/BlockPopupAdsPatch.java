@@ -24,7 +24,12 @@ public final class BlockPopupAdsPatch {
      * Injection point: return value of the Pendragon fetch message (list) request methods.
      */
     public static Object replaceRequest(Object single) {
-        if (single == null || !single.getClass().getName().endsWith("SingleOnErrorReturn")) return single;
+        if (single == null) return null;
+        String className = single.getClass().getName();
+        boolean isErrorReturn = className.endsWith("SingleOnErrorReturn");
+        boolean isResumeNext = className.endsWith("SingleResumeNext")
+                || className.endsWith("SingleOnErrorResumeNext");
+        if (!isErrorReturn && !isResumeNext) return single;
 
         try {
             ClassLoader classLoader = single.getClass().getClassLoader();
@@ -35,7 +40,7 @@ public final class BlockPopupAdsPatch {
             if (supplier != null) {
                 fallback = functionClass.getMethod("apply", Object.class)
                         .invoke(supplier, new RuntimeException("Blocked"));
-            } else {
+            } else if (isErrorReturn) {
                 for (Field f : single.getClass().getDeclaredFields()) {
                     if (f.getType() == Object.class) {
                         f.setAccessible(true);
@@ -45,6 +50,10 @@ public final class BlockPopupAdsPatch {
                 }
             }
             if (fallback == null) return single;
+
+            if (isResumeNext) {
+                return fallback;
+            }
 
             Class<?> singleClass = Class.forName(RX_SINGLE, false, classLoader);
             return Reflection.findMethod(singleClass, "just", "java.lang.Object")

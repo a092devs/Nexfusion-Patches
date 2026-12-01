@@ -29,6 +29,7 @@ class SpotifyFingerprintsTest {
             assertNotNull(coroutineClientBaseConstructor(dexkit))
             assertNotNull(navigationTabEnumClass(dexkit))
             assertNotNull(navigationTabSetConstructor(dexkit))
+            assertNotNull(premiumTabEnabledMethod(dexkit))
             assertNotNull(shareCopyUrlMethod(dexkit))
             assertNotNull(formatAndroidShareSheetUrlMethod(dexkit))
         }

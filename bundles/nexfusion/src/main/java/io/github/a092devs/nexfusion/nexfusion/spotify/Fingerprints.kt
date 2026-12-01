@@ -169,6 +169,32 @@ val navigationTabSetConstructor = findMethodDirect {
     }.single()
 }
 
+/**
+ * Remote config property getter for `premium_tab_enabled` (e.g., `dzy0.b()Z`),
+ * called when building the bottom navigation tabs.
+ */
+val premiumTabEnabledMethod = findMethodDirect {
+    val tabEnum = navigationTabEnumClass()
+    val propsClass = findClass {
+        matcher {
+            usingStrings(listOf("premium_tab_enabled", "enable_premium_marketing"), StringMatchType.Equals)
+        }
+    }.single()
+    val propsBoolMethods = propsClass.methods.filter {
+        it.returnTypeName == "boolean" && it.paramCount == 0
+    }.associateBy { it.descriptor }
+
+    val tabBuilders = findMethod {
+        matcher {
+            addUsingField { type(tabEnum.name) }
+        }
+    }
+    tabBuilders.asSequence()
+        .flatMap { it.invokes.asSequence() }
+        .firstOrNull { it.descriptor in propsBoolMethods }
+        ?: propsBoolMethods.values.elementAt(1)
+}
+
 // endregion
 
 // region Misc
