@@ -295,7 +295,8 @@ internal object DiscordRevengeBridge {
             val handler = methods[name] ?: throw Error("Native bridge method not registered: $name")
             val args = callData[NATIVE_METHOD_ARGS_KEY] as? List<Any?>
                 ?: throw Error("Invalid native bridge args (expected List)")
-            mapOf("result" to toNativeObject(handler(args)))
+            val res = handler(args)
+            mapOf("result" to if (res == Unit) null else res)
         } catch (t: Throwable) {
             mapOf("error" to t.stackTraceToString())
         }
@@ -312,7 +313,8 @@ internal object DiscordRevengeBridge {
                 val handler = methods[name] ?: throw Error("Native bridge method not registered: $name")
                 val args = callData[NATIVE_METHOD_ARGS_KEY] as? List<Any?>
                     ?: throw Error("Invalid native bridge args (expected List)")
-                mapOf("result" to toNativeObject(handler(args)))
+                val res = handler(args)
+                mapOf("result" to if (res == Unit) null else res)
             } catch (t: Throwable) {
                 mapOf("error" to t.stackTraceToString())
             }

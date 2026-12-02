@@ -27,6 +27,11 @@ dependencyResolutionManagement {
                 includeGroup("de.robv.android.xposed")
             }
         }
+        maven(url = "https://jitpack.io") {
+            content {
+                includeGroup("io.github.fastfilter.fastfilter_java")
+            }
+        }
     }
 }
 

@@ -213,3 +213,14 @@ internal object QualityListStyleFingerprint : Fingerprint(
         opcode(Opcode.NEW_INSTANCE, location = MatchAfterWithin(4))
     )
 )
+
+internal object SheetWindowLayoutFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf(),
+    filters = listOf(
+        methodCall(definingClass = "Landroid/app/Dialog;", name = "getWindow"),
+        methodCall(definingClass = "Landroid/content/res/TypedArray;", name = "getDimension"),
+        methodCall(definingClass = "Landroid/view/Window;", name = "setLayout"),
+        methodCall(definingClass = "Landroid/view/Window;", name = "setBackgroundDrawable")
+    )
+)

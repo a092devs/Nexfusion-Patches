@@ -7,6 +7,19 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.22
+
+- **Crunchyroll**
+  * Replaced the previous Crunchyroll patches with the Onmitsu runtime patch suite (23 patches): **Picture-in-Picture**, **ASS subtitle style & margin override**, **Player gestures**, **Playback speed**, **Auto-skip segments**, **Seek interval**, **Controls auto-hide timeout**, **Up Next banner window**, **Player preference defaults**, **Remaining time toggle**, **Aspect mode cycle & persistence**, **Screen & orientation lock**, **Keep screen awake**, **Hide maturity rating overlay**, **Hide Cast**, **Hide feed & show promos**, **Suppress modals & prompts**, **Allow screenshots**, **Skip animated splash**, **Disable background services**, **Suppress bloat workers**, **Proxy token requests**, and **Fix offline playback loop**.
+  * Added Simplified Chinese (`zh-rCN`) translations for all new Crunchyroll patches.
+- **Discord**
+  * Fixed crash on startup when cached precompiled Revenge preloads (such as `reactDevtools.js`) use an older Hermes bytecode version than Discord's runtime by dynamically checking Discord's bundle Hermes bytecode version and skipping incompatible preloads.
+  * Fixed Revenge `__PYON_LOADER__` preload timing during async script loading, `DiscordRevengeBridge` native result serialization, and `DiscordAppearance` dark/light theme fallback precedence.
+- **YouTube**
+  * Synced `morphe-patches` `dev` fixes, including **Advanced video quality menu** landscape sheet width (`SheetWindowLayoutFingerprint`), **Video quality** Shorts format matching, **Playlist improvements** round button, **Hide layout components** reply-collapsing restart prompt, **Translate live chat** slow-connection handling, and **Miniplayer** edge snap updates.
+- **Reddit & YouTube Music**
+  * Synced `morphe-patches` `dev` updates, including Reddit **Settings in sidebar** fix after opening links, **Video picture-in-picture**, NSFW improvements, and YouTube Music **Open Spotify links** & **Third-party lyrics** updates.
+
 ## 5.1.21
 
 - **Discord**

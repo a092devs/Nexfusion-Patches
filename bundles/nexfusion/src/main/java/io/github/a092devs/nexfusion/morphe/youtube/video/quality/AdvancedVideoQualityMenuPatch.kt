@@ -2,7 +2,10 @@ package io.github.a092devs.nexfusion.morphe.youtube.video.quality
 
 import android.app.Activity
 import android.view.View
+import android.view.Window
 import app.morphe.extension.youtube.patches.playback.quality.AdvancedVideoQualityMenuPatch
+import io.github.a092devs.nexfusion.compat.XC_MethodHook
+import io.github.a092devs.nexfusion.compat.XposedBridge
 import io.github.a092devs.nexfusion.createProxy
 import io.github.a092devs.nexfusion.morphe.shared.misc.proto.hookElement
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
@@ -65,4 +68,28 @@ val AdvancedVideoQualityMenu = patch {
             (param.result as? View)?.let(AdvancedVideoQualityMenuPatch::addDragHandle)
         }
     }
+
+    val qualityListMenuClass = QualityListMenuFingerprint.method.declaringClass
+    val layingOutQualitySheet = ThreadLocal<Boolean>()
+    SheetWindowLayoutFingerprint.hookMethod {
+        before { param ->
+            if (qualityListMenuClass.isInstance(param.thisObject)) {
+                layingOutQualitySheet.set(true)
+            }
+        }
+        after {
+            layingOutQualitySheet.remove()
+        }
+    }
+    XposedBridge.hookMethod(
+        Window::class.java.getDeclaredMethod("setLayout", Int::class.javaPrimitiveType, Int::class.javaPrimitiveType),
+        object : XC_MethodHook() {
+            override fun beforeHookedMethod(param: MethodHookParam) {
+                if (layingOutQualitySheet.get() != true) return
+                val window = param.thisObject as? Window ?: return
+                val width = param.args.getOrNull(0) as? Int ?: return
+                param.args[0] = AdvancedVideoQualityMenuPatch.getQualityListMenuWidth(window, width)
+            }
+        },
+    )
 }

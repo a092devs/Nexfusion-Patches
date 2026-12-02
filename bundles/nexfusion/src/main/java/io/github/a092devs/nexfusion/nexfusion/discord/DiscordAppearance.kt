@@ -57,7 +57,7 @@ internal object DiscordAppearance {
                 }
                 for (i in 0 until minOf(values.length(), 2)) {
                     val colorStr = values.optString(i).takeIf { it.isNotEmpty() } ?: continue
-                    val target = if (i == 0) darkTheme else lightTheme ?: continue
+                    val target = (if (i == 0) darkTheme else lightTheme) ?: continue
                     val colorInt = parseHexColor(colorStr) ?: continue
                     runCatching {
                         val method = target.getDeclaredMethod(methodName)
