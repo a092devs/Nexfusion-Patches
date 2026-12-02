@@ -2,6 +2,7 @@ package io.github.a092devs.nexfusion.morphe.youtube.video.quality
 
 import io.github.a092devs.nexfusion.morphe.AccessFlags
 import io.github.a092devs.nexfusion.morphe.Fingerprint
+import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterImmediately
 import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterWithin
 import io.github.a092devs.nexfusion.morphe.Opcode
 import io.github.a092devs.nexfusion.morphe.ResourceType
@@ -149,6 +150,11 @@ internal object ShortsQualityMenuFingerprint : Fingerprint(
     parameters = listOf("Z"),
     returnType = "V",
     filters = listOf(
+        fieldAccess( // If the menu has qualities to select.
+            opcode = Opcode.IGET_BOOLEAN,
+            definingClass = "this",
+            type = "Z"
+        ),
         resourceLiteral(
             type = ResourceType.STRING,
             name = "video_quality_unavailable_announcement"
@@ -156,13 +162,54 @@ internal object ShortsQualityMenuFingerprint : Fingerprint(
     )
 )
 
-internal object ShortsQualityConstructorFingerprint : Fingerprint(
+internal val ShortsQualityAvailableField = findFieldDirect {
+    val cls = ShortsQualityMenuFingerprint().declaredClass!!
+    ShortsQualityMenuFingerprint().usingFields.first {
+        it.field.declaredClassName == cls.name && it.field.typeName == "boolean"
+    }.field
+}
+
+internal object QualityMenuConstructorFingerprint : Fingerprint(
     classFingerprint = ShortsQualityMenuFingerprint,
     name = "<init>",
     filters = listOf(
-        fieldAccess(
-            opcode = Opcode.IPUT_OBJECT,
-            definingClass = "this"
+        methodCall(definingClass = "Ljava/lang/Object;", name = "<init>")
+    )
+)
+
+internal object QualityListMenuFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "V",
+    filters = listOf(
+        string("VIDEO_QUALITIES_MENU_BOTTOM_SHEET_FRAGMENT")
+    )
+)
+
+internal object QualityListMenuViewFingerprint : Fingerprint(
+    classFingerprint = QualityListMenuFingerprint,
+    returnType = "Landroid/view/View;",
+    parameters = listOf("Landroid/view/LayoutInflater;", "Landroid/view/ViewGroup;", "Landroid/os/Bundle;"),
+    filters = listOf(
+        methodCall(
+            opcode = Opcode.INVOKE_INTERFACE,
+            returnType = "Landroid/view/View;",
+            parameters = listOf("Landroid/view/LayoutInflater;", "Landroid/view/ViewGroup;", "Landroid/os/Bundle;")
         )
+    )
+)
+
+internal object QualityListStyleFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = listOf("[L", "I", "Z"),
+    filters = listOf(
+        string("menu_item_video_quality"),
+        fieldAccess(
+            opcode = Opcode.IPUT,
+            type = "I"
+        ),
+        opcode(Opcode.IF_NE, location = MatchAfterImmediately()),
+        opcode(Opcode.NEW_INSTANCE, location = MatchAfterImmediately()),
+        opcode(Opcode.NEW_INSTANCE, location = MatchAfterWithin(4))
     )
 )

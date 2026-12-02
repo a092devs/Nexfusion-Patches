@@ -1,56 +1,68 @@
 package io.github.a092devs.nexfusion.morphe.youtube.video.quality
 
-import app.morphe.extension.youtube.patches.components.AdvancedVideoQualityMenuFilter
+import android.app.Activity
+import android.view.View
 import app.morphe.extension.youtube.patches.playback.quality.AdvancedVideoQualityMenuPatch
 import io.github.a092devs.nexfusion.createProxy
-import io.github.a092devs.nexfusion.morphe.shared.misc.litho.filter.addLithoFilter
+import io.github.a092devs.nexfusion.morphe.shared.misc.proto.hookElement
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
-import io.github.a092devs.nexfusion.morphe.youtube.misc.litho.filter.LithoFilter
-import io.github.a092devs.nexfusion.morphe.youtube.misc.recyclerviewtree.addRecyclerViewTreeHook
-import io.github.a092devs.nexfusion.morphe.youtube.misc.recyclerviewtree.recyclerViewTreeHook
+import io.github.a092devs.nexfusion.morphe.youtube.misc.proto.elementProtoParserHookPatch
 import io.github.a092devs.nexfusion.patch
 
 val AdvancedVideoQualityMenu = patch {
     dependsOn(
-        LithoFilter,
-        recyclerViewTreeHook,
+        elementProtoParserHookPatch,
     )
 
     settingsMenuVideoQualityGroup.add(
         SwitchPreference("morphe_advanced_video_quality_menu", summary = true)
     )
 
-    // region Patch for the old type of the video quality menu.
-    // Used for regular videos when spoofing to old app version,
-    // and for the Shorts quality flyout on newer app versions.
-    ::ShowVideoQualityQuickMenuFingerprint.dexMethodList.forEach {
-        it.hookMethod {
-            before {
-//                Logger.printDebug { "ShowVideoQualityQuickMenu" }
-                if (AdvancedVideoQualityMenuPatch.showShortsQualityMenu())
-                    it.result = null
+    val availableField = ::ShortsQualityAvailableField.field.apply {
+        isAccessible = true
+    }
+    val showQualityMethod = ShortsQualityMenuFingerprint.method
+
+    fun wrapQualityMenu(instance: Any): AdvancedVideoQualityMenuPatch.QualityMenu {
+        return instance.createProxy { impl ->
+            object : AdvancedVideoQualityMenuPatch.QualityMenu {
+                override fun patch_isAvailable(): Boolean = availableField.getBoolean(impl.get())
+                override fun patch_openAdvancedQualityMenu() {
+                    showQualityMethod(impl.get(), true)
+                }
             }
         }
     }
 
-    ShortsQualityConstructorFingerprint.hookMethod {
-        val showQualityMethod = ShortsQualityMenuFingerprint.method
-        after {
-            // Logger.printDebug { "ShortsQualityConstructor" }
-            AdvancedVideoQualityMenuPatch.initialize(
-                it.thisObject.createProxy { impl ->
-                    AdvancedVideoQualityMenuPatch.ShortsQualityMenuInterface {
-                        // Logger.printDebug { "Perform ShortsQualityMenu " }
-                        showQualityMethod(impl.get(), true)
-                    }
-                }
-            )
+    ShortsQualityMenuFingerprint.hookMethod {
+        before { param ->
+            val menu = wrapQualityMenu(param.thisObject)
+            if (AdvancedVideoQualityMenuPatch.openAvailableQualityMenu(menu)) {
+                param.result = null
+                return@before
+            }
+            param.args[0] = AdvancedVideoQualityMenuPatch.openAdvancedQualityMenu(param.args[0] as Boolean)
         }
     }
 
-    // region Patch for the new type of the video quality menu.
-    addRecyclerViewTreeHook.add(AdvancedVideoQualityMenuPatch::onFlyoutMenuCreate)
-    // Required to check if the video quality menu is currently shown in order to click on the "Advanced" item.
-    addLithoFilter(AdvancedVideoQualityMenuFilter())
-    // endregion
+    QualityMenuConstructorFingerprint.hookMethod {
+        after { param ->
+            val activity = param.args.firstOrNull { it is Activity } as? Activity ?: return@after
+            AdvancedVideoQualityMenuPatch.setQualityMenu(wrapQualityMenu(param.thisObject), activity)
+        }
+    }
+
+    hookElement(AdvancedVideoQualityMenuPatch::openQualityMenuOfPlayer)
+
+    QualityListStyleFingerprint.hookMethod {
+        before { param ->
+            param.args[1] = AdvancedVideoQualityMenuPatch.getQualityListStyle(param.args[1] as Int)
+        }
+    }
+
+    QualityListMenuViewFingerprint.hookMethod {
+        after { param ->
+            (param.result as? View)?.let(AdvancedVideoQualityMenuPatch::addDragHandle)
+        }
+    }
 }

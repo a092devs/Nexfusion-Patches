@@ -19,7 +19,6 @@ import io.github.a092devs.nexfusion.morphe.youtube.interaction.doubletap.disable
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.onthego.onTheGoPatch
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.playlistpanel.PlaylistPanelButton
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.seekbar.seekbarPatch
-import io.github.a092devs.nexfusion.morphe.youtube.interaction.shorts.SkipLiveShorts
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.swipecontrols.SwipeControls
 import io.github.a092devs.nexfusion.morphe.youtube.layout.buttons.action.HideVideoActionButtons
 import io.github.a092devs.nexfusion.morphe.youtube.layout.buttons.navigation.NavigationBar
@@ -498,7 +497,6 @@ val YouTubePatches = arrayOf(
     ShortsAutoplay,
     EnableShortsIncognitoScrolling,
     DisableShortsResumingOnStartup,
-    SkipLiveShorts,
     NavigationBar,
     SwipeControls,
     seekbarPatch,

@@ -7,6 +7,20 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.21
+
+- **Discord**
+  * Added **Revenge Loader**, **Revenge Themes**, **Revenge Fonts**, **Revenge System Colors**, **Fix Repackaged Resources**, and **Enable Developer Support** (ported from `revenge-mod/revenge-xposed`).
+  * Cached Revenge bundles load immediately on startup without blocking the splash screen while updates download in the background.
+- **X (Twitter)**
+  * Fixed **Remove Ads** on X `12.48.0+` by updating the empty presenter singleton (`com.x.urt.v0`) and promoted user item probe (`com.x.models.timelines.items.d2`).
+- **YouTube**
+  * Synced `morphe-patches` `dev` updates, including **Hide live streams** and **Hide posts** in **Hide Shorts components**, **Hide disabled Comments button** in **Hide video action buttons**, updated **Advanced video quality menu** hooks, `.e` template matching, and feed card, Ask flyout, and Miniplayer fixes.
+- **YouTube Music**
+  * Synced `morphe-patches` `dev` updates, including **Fade on pause and resume** and **Crossfade on seek** improvements.
+- **Translations**
+  * Added Simplified Chinese (`zh-rCN`) translations for the new Discord Revenge patches.
+
 ## 5.1.20
 
 - **Spotify**

@@ -14,6 +14,8 @@ internal data class AdProbe(val modelClass: String, val field: String, val call:
 
 /** The promoted shapes the Remove Ads preamble tests across X versions. */
 internal val PROMOTED_ITEM_PROBES = listOf(
+    // X 12.48+
+    AdProbe("com.x.models.timelines.items.d2", "h"), // promoted user marker
     // X 12.38+
     AdProbe("com.x.models.timelines.items.k1", "e"), // promoted post marker
     AdProbe("com.x.models.timelines.items.q1", "j"), // promoted rtb marker
@@ -38,6 +40,7 @@ internal const val PROMOTED_ENTRY_ID = "promoted"
 
 /** X no-op presenter singletons across versions (implements com.x.presenter.a, renders nothing). */
 private val EMPTY_PRESENTER_CLASSES = listOf(
+    "com.x.urt.v0", // X 12.48+
     "com.x.urt.z0", // X 12.46+
     "com.x.urt.g0", // X 12.38+
     "com.x.urt.b0", // X 12.37

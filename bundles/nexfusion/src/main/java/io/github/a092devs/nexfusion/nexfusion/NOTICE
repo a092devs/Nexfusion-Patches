@@ -194,5 +194,15 @@ every freshly built settings state — is ported from yobreehs/yfimeF as well, r
 bundles/nexfusion/src/main/java/io/github/nexfusion/nexfusion/spotify/misc/ShowUnavailableTracksPatch.kt
 and bundles/nexfusion/src/main/java/io/github/nexfusion/nexfusion/spotify/Fingerprints.kt.
 ================================================================================
+revenge-mod/revenge-xposed
+https://github.com/revenge-mod/revenge-xposed
+License: GPL-3.0
+Ported material: Discord (com.discord) Revenge integration — React Native
+JSBundleLoaderDelegate script injection (`Revenge Loader`), JS<->Native `RevengeBridge`
+filesystem/cache/reload dispatch, background bundle updater (`revenge.min.js`), custom
+theme (`current-theme.json`), font (`fonts.json`), and Material You system color
+(`sysColors`) hooks, repackaged resource package rewriting, and developer support toggle
+in bundles/nexfusion/src/main/java/io/github/a092devs/nexfusion/nexfusion/discord/.
+================================================================================
 
 

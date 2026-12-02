@@ -69,7 +69,9 @@ val HideShortsComponents = patch(
 
     if (is_20_49_or_greater) {
         PreferenceScreen.addShortsPlayerPreferences(
-            SwitchPreference("morphe_disable_shorts_horizontal_swiping")
+            SwitchPreference("morphe_disable_shorts_horizontal_swiping"),
+            SwitchPreference("morphe_hide_shorts_live_streams", titleKey = "morphe_hide_live_streams_title"),
+            SwitchPreference("morphe_hide_shorts_posts"),
         )
     }
 
@@ -166,7 +168,7 @@ val HideShortsComponents = patch(
             targetMethod.hookMethod {
                 before { param ->
                     val msg = param.args.firstOrNull() as? MessageLite ?: return@before
-                    val bytes = ShortsFilter.disableHorizontalSwiping(msg) ?: return@before
+                    val bytes = ShortsFilter.filterSequenceResponse(msg) ?: return@before
                     val parsed = when {
                         parseFromWithRegistry != null && registry != null ->
                             parseFromWithRegistry.invoke(null, bytes, registry)

@@ -127,15 +127,16 @@ A `.nxb` file is a signed APK container loaded directly into process memory by N
 </details>
 
 <details>
-<summary><b>💬 Social Networks (4 Targets)</b> — <i>Instagram, X (Twitter), Reddit, LinkedIn</i></summary>
+<summary><b>💬 Social Networks (5 Targets)</b> — <i>Instagram, X (Twitter), Reddit, LinkedIn, Discord</i></summary>
 <br>
 
 | Application | Package Identifier | Key Patch Capabilities |
 |---|---|---|
 | **Instagram** | `com.instagram.android` | Media downloader (posts, multi-photo carousels, Reels, Stories, Highlights, profile pictures) with custom save directory, per-username subfolders, and timestamp naming; sponsored post, Reels, and Story ad removal; anonymous Story and Live stream viewing; tracking link sanitizer; ghost mode; optimized non-blocking layout listener for fluid typing and instant keyboard pop-up. Verified targets: 456.0.0.53.78, 454.0.0.54.77, 453.0.0.57.79, 453.0.0.55.79, 452.1.0.53.64, 452.0.0.48.64, 451.0.0.53.80, 450.0.0.46.79, 447.0.0.55.81. |
-| **X (Twitter)** | `com.twitter.android` | Promoted post and ad removal; video and GIF download unlock; sanitize share links (strip tracking query parameters); disable timeline auto-refresh; bypass Compose sensitive media blur interstitials without tap-to-reveal; outdated-app warning and forced in-app update block; telemetry and analytics blackholing; Premium upsell removal; tracking link sanitizer. Verified targets: 12.38.1-prod.01, 12.38.0-prod.01, 12.37.2-prod.01, 12.36.1-prod.01, 12.35.0-prod.01. |
+| **X (Twitter)** | `com.twitter.android` | Promoted post and ad removal; video and GIF download unlock; sanitize share links (strip tracking query parameters); disable timeline auto-refresh; bypass Compose sensitive media blur interstitials without tap-to-reveal; outdated-app warning and forced in-app update block; telemetry and analytics blackholing; Premium upsell removal; tracking link sanitizer. Verified targets: 12.48.0-prod.01, 12.38.1-prod.01, 12.38.0-prod.01, 12.37.2-prod.01, 12.36.1-prod.01, 12.35.0-prod.01. |
 | **Reddit** | `com.reddit.frontpage` | Unlock local Premium UI perks (custom app icons, avatar styling, premium badges); block AutoMod comments at top of threads; feed and comment ad removal; start as guest mode; sanitize sharing URLs; suppress screenshot banner; transparent navigation bar; colorize comment indent lines; custom feed sorting; Redgifs audio unmuting. Verified targets: 2026.43.1, 2026.43.0, 2026.42.0, 2026.41.0, 2026.38.0, 2026.37.0, 2026.36.0, 2026.24.0, 2026.14.0. |
 | **LinkedIn** | `com.linkedin.android` | Anonymous profile viewing (browse profiles without alerting users in 'Who viewed your profile'); 1-tap media downloader for photos, multi-image carousels, and progressive MP4 videos with download overlay button; sanitize copy and share links; bypass `safety/go` interstitial redirects directly; hide suggested posts (`Suggested`, `Disarankan`); hide promoted jobs (`Promoted`, `Dipromosikan`); hide Premium upsell banners in navigation panel and SDUI feeds; feed filters (celebrations, job cards, reposts, videos, reaction counts, new posts pill); Material You dynamic wallpaper palette (Android 12+); suppress tracking telemetry. Universal compatibility across all LinkedIn versions (e.g. 4.1.1267, 4.1.1266, 4.1.1264, 4.1.1255+). |
+| **Discord** | `com.discord` | Revenge client mod loader (`revenge.min.js`) with non-blocking cached startup, JS-to-Native `RevengeBridge` (filesystem, module/asset caches, reload), custom themes (`current-theme.json`), custom fonts (`fonts.json`), Android 12+ Material You system colors, repackaged resource package fix, and React Native developer support. |
 
 </details>
 
@@ -239,6 +240,7 @@ Nexfusion-Patches is developed and maintained by **a092devs**. We gratefully ack
 | **[ak800i](https://github.com/ak800i/mixplorer-patches-for-morphe)** | Scoped-storage file sharing fix for Android 11+ |
 | **[jkennethcarino](https://github.com/jkennethcarino/adobo)** | Screenshot-banner suppression, link sanitization, and UI hooks |
 | **[gnadgnaoh](https://github.com/gnadgnaoh/SexAlloy)** | Inbox promotion and Discover feed ad filtering |
+| **[revenge-mod](https://github.com/revenge-mod/revenge-xposed)** | Discord Revenge bundle loader, JS-to-Native bridge, themes, fonts, and system colors |
 
 </details>
 

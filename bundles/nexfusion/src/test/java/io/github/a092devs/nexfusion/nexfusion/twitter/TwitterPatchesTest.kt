@@ -44,6 +44,8 @@ class TwitterPatchesTest {
     fun `promoted-item probes mirror the upstream test sites`() {
         assertEquals(
             listOf(
+                // X 12.48+
+                "com.x.models.timelines.items.d2",
                 // X 12.38+
                 "com.x.models.timelines.items.k1",
                 "com.x.models.timelines.items.q1",
@@ -65,11 +67,11 @@ class TwitterPatchesTest {
             PROMOTED_ITEM_PROBES.map { it.modelClass },
         )
         assertEquals(
-            listOf("e", "j", "h", "a", "h", "e", "j", "h", "e", "j", "a", "a", "h"),
+            listOf("h", "e", "j", "h", "a", "h", "e", "j", "h", "e", "j", "a", "a", "h"),
             PROMOTED_ITEM_PROBES.map { it.field },
         )
         assertEquals(
-            listOf(null, null, null, "b", null, null, null, null, null, null, "a", "b", null),
+            listOf(null, null, null, null, "b", null, null, null, null, null, null, "a", "b", null),
             PROMOTED_ITEM_PROBES.map { it.call },
         )
     }

@@ -11,6 +11,7 @@ import io.github.a092devs.nexfusion.patches.ExtensionResourceHook
 import io.github.a092devs.nexfusion.revanced.googlephotos.GooglePhotosPatches
 import io.github.a092devs.nexfusion.nexfusion.cloudflare.CloudflareWarpPatches
 import io.github.a092devs.nexfusion.nexfusion.crunchyroll.CrunchyrollPatches
+import io.github.a092devs.nexfusion.nexfusion.discord.DiscordPatches
 import io.github.a092devs.nexfusion.nexfusion.gboard.GboardPatches
 import io.github.a092devs.nexfusion.nexfusion.gmail.GmailPatches
 import io.github.a092devs.nexfusion.nexfusion.google.GoogleDiscoverPatches
@@ -114,6 +115,12 @@ object NexFusionPatches : PatchBundle {
             packageName = "com.spotify.music",
             patches = SpotifyPatches,
             appIconColor = 0x1ED760,
+        ),
+        AppPatchInfo(
+            appName = "Discord",
+            packageName = "com.discord",
+            patches = DiscordPatches,
+            appIconColor = 0x5865F2,
         ),
     )
 }
