@@ -2,6 +2,7 @@ package io.github.a092devs.nexfusion.morphe.youtube.interaction.downloads
 
 import app.morphe.extension.shared.settings.preference.ExternalDownloaderPreference
 import app.morphe.extension.youtube.patches.DownloadsPatch
+import app.morphe.extension.youtube.settings.preference.DownloadAudioLanguagePreference
 import app.morphe.extension.youtube.videoplayer.ExternalDownloadButton
 import io.github.a092devs.nexfusion.patches.R
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference
@@ -33,6 +34,12 @@ val Downloads = patch(
             sorting = PreferenceScreenPreference.Sorting.UNSORTED,
             preferences = setOf(
                 ListPreference("morphe_download_mode"),
+                ListPreference(
+                    "morphe_download_audio_language",
+                    tag = DownloadAudioLanguagePreference::class.java,
+                    entriesKey = null,
+                    entryValuesKey = null,
+                ),
                 SwitchPreference("morphe_external_downloader_overlay_button", summary = true),
                 TextPreference(
                     "morphe_external_downloader_name",

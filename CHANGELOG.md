@@ -7,6 +7,18 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.24
+
+- **YouTube**
+  * **Mark as watched**: Added a **Mark as watched** option to feed video menus (`⋮`) so you can mark videos as watched without playing them.
+  * **Preferred download audio language**: Added a setting under **Player → Downloads** to choose your preferred audio track language when downloading videos.
+  * **Settings & playback fixes**: Grouped patch settings into cleaner sections, fixed background audio getting muted on Android 17, fixed **Show full video title** display, improved **Shorts** video quality selection, and fixed **Minimal miniplayer** layout and sizing issues.
+- **YouTube Music**
+  * **Audio/Video switch**: Added an option under **Player** to allow switching between audio and video while playing in the background or searching.
+  * **Glass miniplayer & settings**: Improved **Glass miniplayer** appearance and grouped patch settings into cleaner sections.
+- **Reddit**
+  * **Post quick buttons & cleaner headers**: Added support for quick action buttons on posts and hiding extra post header elements, along with theme and feed improvements.
+
 ## 5.1.23
 
 - **Bundle Organization**

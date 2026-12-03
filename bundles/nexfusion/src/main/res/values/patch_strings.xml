@@ -305,6 +305,8 @@
     <string name="patch_desc_live_stream_dvr">Enables video seeking on live streams that have disabled DVR (Digital Video Recorder).</string>
     <string name="patch_name_manual_incognito_mode_toggle">Manual Incognito mode toggle</string>
     <string name="patch_desc_manual_incognito_mode_toggle">Adds a manual Incognito mode toggle button in Gboard\'s toolbar access points.</string>
+    <string name="patch_name_mark_as_watched">Mark as watched</string>
+    <string name="patch_desc_mark_as_watched">Adds an item to the menu of feed videos to mark them as watched.</string>
     <string name="patch_name_material_you_theme">Material You theme</string>
     <string name="patch_desc_material_you_theme">Applies dynamic wallpaper colors to LinkedIn accents and card backgrounds on Android 12+.</string>
     <string name="patch_name_media_viewer_black_background">Media viewer black background</string>

@@ -1,0 +1,62 @@
+package io.github.a092devs.nexfusion.morphe.youtube.misc.request
+
+import io.github.a092devs.nexfusion.morphe.AccessFlags
+import io.github.a092devs.nexfusion.morphe.Fingerprint
+import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterWithin
+import io.github.a092devs.nexfusion.morphe.Opcode
+import io.github.a092devs.nexfusion.morphe.methodCall
+import io.github.a092devs.nexfusion.patch
+
+internal object BuildRequestFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
+    returnType = "Lorg/chromium/net/UrlRequest",
+    filters = listOf(
+        methodCall(
+            opcode = Opcode.INVOKE_VIRTUAL,
+            name = "newUrlRequestBuilder",
+            parameters = listOf(
+                "Ljava/lang/String;",
+                $$"Lorg/chromium/net/UrlRequest$Callback;",
+                "Ljava/util/concurrent/Executor;"
+            )
+        ),
+        methodCall(
+            smali = "Lorg/chromium/net/UploadDataProviders;->create([B)Lorg/chromium/net/UploadDataProvider;",
+            location = MatchAfterWithin(6)
+        ),
+        methodCall(
+            opcode = Opcode.INVOKE_INTERFACE,
+            smali = "Ljava/util/Map;->entrySet()Ljava/util/Set;",
+            location = MatchAfterWithin(10)
+        ),
+        methodCall(
+            opcode = Opcode.INVOKE_VIRTUAL,
+            name = "ordinal"
+        ),
+        methodCall(
+            opcode = Opcode.INVOKE_VIRTUAL,
+            name = "setPriority"
+        )
+    )
+)
+
+private val requestHooks = mutableListOf<(url: String, headers: Map<String, String>) -> Unit>()
+
+internal fun addBuildRequestHook(hook: (url: String, headers: Map<String, String>) -> Unit) {
+    requestHooks += hook
+}
+
+/* unused */
+val buildRequestPatch = patch(
+    description = "Provides shared Cronet request builder hooks.",
+) {
+    BuildRequestFingerprint.hookMethod {
+        before { param ->
+            if (requestHooks.isEmpty()) return@before
+            val url = param.args.firstOrNull { it is String } as? String ?: return@before
+            @Suppress("UNCHECKED_CAST")
+            val headers = param.args.firstOrNull { it is Map<*, *> } as? Map<String, String> ?: return@before
+            requestHooks.forEach { it(url, headers) }
+        }
+    }
+}

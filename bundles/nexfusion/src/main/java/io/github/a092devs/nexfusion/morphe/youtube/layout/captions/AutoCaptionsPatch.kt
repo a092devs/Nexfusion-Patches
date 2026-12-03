@@ -17,15 +17,7 @@ val AutoCaptions = patch(
     dependsOn(VersionCheck)
 
     PreferenceScreen.PLAYER.addPreferences(
-        if (is_20_26_or_greater) {
-            ListPreference("morphe_auto_captions_style")
-        } else {
-            ListPreference(
-                key = "morphe_auto_captions_style",
-                entriesKey = "morphe_auto_captions_style_legacy_entries",
-                entryValuesKey = "morphe_auto_captions_style_legacy_entry_values"
-            )
-        }
+        ListPreference("morphe_auto_captions_style")
     )
 
     // TODO disableAutoCaptions

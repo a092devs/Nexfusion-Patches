@@ -15,6 +15,7 @@ import io.github.a092devs.nexfusion.morphe.youtube.interaction.autoplay.Autoplay
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.channelsearch.ChannelSearch
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.copyvideolink.CopyVideoLinkButtonPatch
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.downloads.Downloads
+import io.github.a092devs.nexfusion.morphe.youtube.interaction.markwatched.MarkAsWatched
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.doubletap.disableChapterSkipDoubleTapPatch
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.onthego.onTheGoPatch
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.playlistpanel.PlaylistPanelButton
@@ -492,6 +493,7 @@ val YouTubePatches = arrayOf(
     HideAds,
     CopyVideoLinkButtonPatch,
     Downloads,
+    MarkAsWatched,
     ChannelSearch,
     HideShortsComponents,
     ShortsAutoplay,

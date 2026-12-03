@@ -92,6 +92,8 @@ val RedditSettings = patch(
         "app.morphe.extension.reddit.patches.HideMediaViewerComponentsPatch",
         "app.morphe.extension.reddit.patches.HideNavigationButtonsPatch",
         "app.morphe.extension.reddit.patches.HidePostButtonsPatch",
+        "app.morphe.extension.reddit.patches.HidePostHeaderElementsPatch",
+        "app.morphe.extension.reddit.patches.QuickButtonsPatch",
         "app.morphe.extension.reddit.patches.HideRelatedPostsSectionPatch",
         "app.morphe.extension.reddit.patches.HideSidebarComponentsPatch",
         "app.morphe.extension.reddit.patches.HideTrendingShelvesPatch",

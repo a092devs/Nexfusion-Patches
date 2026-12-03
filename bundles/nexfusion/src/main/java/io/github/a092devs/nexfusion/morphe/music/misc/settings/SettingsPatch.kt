@@ -66,8 +66,8 @@ val SettingsHook = patch(
         key = "morphe_settings_music_screen_00_about",
         titleKey = "morphe_about_screen_title",
         summaryKey = null,
-        icon = "@drawable/morphe_settings_screen_00_about",
-        iconBold = "@drawable/morphe_settings_screen_00_about_bold",
+        icon = "@drawable/morphe_settings_screen_about",
+        iconBold = "@drawable/morphe_settings_screen_about_bold",
         layout = "@layout/morphe_preference_with_icon",
         tag = MorpheAboutPreference::class.java,
         selectable = true
@@ -107,6 +107,8 @@ val SettingsHook = patch(
         SwitchPreference("morphe_disable_drc_audio", titleKey = "morphe_disable_drc_audio_stream_title"),
         SwitchPreference("morphe_music_auto_song_version", summary = true),
         SwitchPreference("morphe_music_enable_audio_video_switch", summary = true),
+        SwitchPreference("morphe_music_background_audio_video_search", summary = true),
+        SwitchPreference("morphe_music_background_audio_video_wifi_only", summary = true),
     )
 
     PreferenceScreen.FEED.addPreferences(
@@ -258,78 +260,79 @@ object PreferenceScreen : BasePreferenceScreen() {
         key = "morphe_settings_music_screen_01_ads",
         titleKey = "morphe_ads_screen_title",
         summaryKey = null,
-        icon = "@drawable/morphe_settings_screen_01_ads",
-        iconBold = "@drawable/morphe_settings_screen_01_ads_bold",
+        icon = "@drawable/morphe_settings_screen_ads",
+        iconBold = "@drawable/morphe_settings_screen_ads_bold",
         layout = "@layout/morphe_preference_with_icon"
     )
     val FEED = Screen(
         key = "morphe_settings_music_screen_02_feed",
         titleKey = "morphe_feed_screen_title",
         summaryKey = null,
-        icon = "@drawable/morphe_settings_screen_03_feed",
-        iconBold = "@drawable/morphe_settings_screen_03_feed_bold",
+        icon = "@drawable/morphe_settings_screen_feed",
+        iconBold = "@drawable/morphe_settings_screen_feed_bold",
         layout = "@layout/morphe_preference_with_icon"
     )
     val GENERAL = Screen(
         key = "morphe_settings_music_screen_03_general",
         titleKey = "morphe_general_title",
         summaryKey = null,
-        icon = "@drawable/morphe_settings_screen_04_general",
-        iconBold = "@drawable/morphe_settings_screen_04_general_bold",
+        icon = "@drawable/morphe_settings_screen_general",
+        iconBold = "@drawable/morphe_settings_screen_general_bold",
         layout = "@layout/morphe_preference_with_icon"
     )
     val PLAYER = Screen(
         key = "morphe_settings_music_screen_06_player",
         titleKey = "morphe_player_screen_title",
         summaryKey = null,
-        icon = "@drawable/morphe_settings_screen_05_player",
-        iconBold = "@drawable/morphe_settings_screen_05_player_bold",
+        icon = "@drawable/morphe_settings_screen_player",
+        iconBold = "@drawable/morphe_settings_screen_player_bold",
         layout = "@layout/morphe_preference_with_icon"
     )
     val LYRICS = Screen(
         key = "morphe_settings_music_screen_04_lyrics",
         summaryKey = null,
-        icon = "@drawable/morphe_settings_screen_14_lyrics",
-        iconBold = "@drawable/morphe_settings_screen_14_lyrics_bold",
+        icon = "@drawable/morphe_settings_screen_lyrics",
+        iconBold = "@drawable/morphe_settings_screen_lyrics_bold",
         layout = "@layout/morphe_preference_with_icon",
     )
     val SCROBBLING = Screen(
         key = "morphe_settings_music_screen_08_scrobbling",
+        titleKey = "morphe_scrobbling_screen_title",
         summaryKey = null,
-        icon = "@drawable/morphe_settings_screen_13_scrobbling",
-        iconBold = "@drawable/morphe_settings_screen_13_scrobbling_bold",
+        icon = "@drawable/morphe_settings_screen_scrobbling",
+        iconBold = "@drawable/morphe_settings_screen_scrobbling_bold",
         layout = "@layout/morphe_preference_with_icon",
     )
     val RETURN_YOUTUBE_DISLIKE = Screen(
         key = "morphe_settings_music_screen_07_return_youtube_dislike",
         titleKey = "morphe_ryd_screen_title",
         summaryKey = null,
-        icon = "@drawable/morphe_settings_screen_09_return_youtube_dislike",
-        iconBold = "@drawable/morphe_settings_screen_09_return_youtube_dislike_bold",
+        icon = "@drawable/morphe_settings_screen_return_youtube_dislike",
+        iconBold = "@drawable/morphe_settings_screen_return_youtube_dislike_bold",
         layout = "@layout/morphe_preference_with_icon",
     )
     val SPONSORBLOCK = Screen(
         key = "morphe_settings_music_screen_09_sponsorblock",
         titleKey = "morphe_sponsorblock_screen_title",
         summaryKey = null,
-        icon = "@drawable/morphe_settings_screen_10_sponsorblock",
-        iconBold = "@drawable/morphe_settings_screen_10_sponsorblock_bold",
+        icon = "@drawable/morphe_settings_screen_sponsorblock",
+        iconBold = "@drawable/morphe_settings_screen_sponsorblock_bold",
         layout = "@layout/morphe_preference_with_icon",
     )
     val MISC = Screen(
         key = "morphe_settings_music_screen_05_misc",
         titleKey = "morphe_misc_screen_title",
         summaryKey = null,
-        icon = "@drawable/morphe_settings_screen_11_misc",
-        iconBold = "@drawable/morphe_settings_screen_11_misc_bold",
+        icon = "@drawable/morphe_settings_screen_advanced",
+        iconBold = "@drawable/morphe_settings_screen_advanced_bold",
         layout = "@layout/morphe_preference_with_icon"
     )
     val VIDEO = Screen(
         key = "morphe_settings_music_screen_10_video",
         titleKey = "morphe_video_screen_title",
         summaryKey = null,
-        icon = "@drawable/morphe_settings_screen_12_video",
-        iconBold = "@drawable/morphe_settings_screen_12_video_bold",
+        icon = "@drawable/morphe_settings_screen_video",
+        iconBold = "@drawable/morphe_settings_screen_video_bold",
         layout = "@layout/morphe_preference_with_icon"
     )
 

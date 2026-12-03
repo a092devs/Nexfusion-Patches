@@ -124,7 +124,7 @@ val HideLayoutComponents = patch(
 //                        inputType = InputType.TEXT_MULTI_LINE
 //                    )
 //                ),
-                SwitchPreference("morphe_hide_comments_ai_chat_summary"),
+                SwitchPreference("morphe_hide_live_chat_ai_chat_summary"),
                 SwitchPreference("morphe_hide_comments_channel_guidelines"),
                 SwitchPreference("morphe_hide_comments_by_members_header"),
                 SwitchPreference("morphe_hide_comments_section"),
@@ -135,19 +135,19 @@ val HideLayoutComponents = patch(
                 SwitchPreference("morphe_hide_comments_dislike_button", titleKey = "morphe_hide_dislike_button_title"),
                 SwitchPreference("morphe_hide_comments_emoji_button"),
                 SwitchPreference("morphe_hide_comments_filter_bar_options", summary = true),
-                SwitchPreference("morphe_hide_comments_gift_animation_and_cards"),
-                SwitchPreference("morphe_hide_comments_gift_button"),
+                SwitchPreference("morphe_hide_live_chat_gift_animation_and_cards"),
+                SwitchPreference("morphe_hide_live_chat_gift_button"),
                 SwitchPreference("morphe_hide_comments_info_button"),
-                SwitchPreference("morphe_hide_comments_live_chat_donators_bar"),
-                SwitchPreference("morphe_hide_comments_live_chat_scroll_to_bottom_button"),
-                SwitchPreference("morphe_hide_comments_live_chat_tooltips", summary = true),
+                SwitchPreference("morphe_hide_live_chat_donators_bar"),
+                SwitchPreference("morphe_hide_live_chat_scroll_to_bottom_button"),
+                SwitchPreference("morphe_hide_live_chat_tooltips", summary = true),
                 SwitchPreference("morphe_hide_comments_menu_button", summary = true),
 //                SwitchPreference("morphe_hide_comments_preview_comment", summary = true),
                 SwitchPreference("morphe_hide_comments_preview_comment_cards", summary = true),
                 SwitchPreference("morphe_hide_comments_thanks_button", titleKey = "morphe_hide_thanks_button_title"),
-                SwitchPreference("morphe_hide_comments_timed_reactions", summary = true),
+                SwitchPreference("morphe_hide_live_chat_timed_reactions", summary = true),
                 SwitchPreference("morphe_hide_comments_timestamp_button"),
-                SwitchPreference("morphe_hide_comments_top_fans_button"),
+                SwitchPreference("morphe_hide_live_chat_top_fans_button"),
                 SwitchPreference("morphe_hide_comments_translate_button", titleKey = "morphe_hide_translate_button_title"),
 //                SwitchPreference("morphe_sanitize_comments_highlighted_search_links", summary = true)
             ),
@@ -379,15 +379,7 @@ val HideLayoutComponents = patch(
             )
         ),
         SwitchPreference("morphe_hide_compact_banner", summary = true),
-        if (is_20_26_or_greater) {
-            ListPreference("morphe_hide_expandable_card")
-        } else {
-            ListPreference(
-                key = "morphe_hide_expandable_card",
-                entriesKey = "morphe_hide_expandable_card_legacy_entries",
-                entryValuesKey = "morphe_hide_expandable_card_legacy_entry_values"
-            )
-        },
+        ListPreference("morphe_hide_expandable_card"),
 //        noTitleUnsortedPreferenceCategory(
 //            SwitchPreference("morphe_hide_feed_flyout_menu"),
 //            TextPreference(
@@ -411,14 +403,13 @@ val HideLayoutComponents = patch(
                 SwitchPreference("morphe_hide_account_menu_privacy_tos_footer"),
             )
         ),
-        SwitchPreference("morphe_hide_topics"),
         SwitchPreference("morphe_hide_floating_microphone_button", summary = true),
         SwitchPreference("morphe_hide_get_premium_button"),
         SwitchPreference("morphe_hide_history_shelf"),
         SwitchPreference("morphe_hide_horizontal_shelves", summary = true),
         SwitchPreference("morphe_hide_image_shelf", summary = true),
         SwitchPreference("morphe_hide_handle", summary = true),
-        SwitchPreference("morphe_hide_help_feedback_menu", titleKey = "morphe_hide_help_and_feedback_menu_title", summary = true),
+        SwitchPreference("morphe_hide_help_feedback_menu", titleKey = "morphe_hide_player_flyout_help_title", summary = true),
         SwitchPreference("morphe_hide_invite_to_message_card", summary = true),
         SwitchPreference("morphe_hide_latest_videos_button", summary = true),
         SwitchPreference("morphe_hide_live_streams", summary = true),

@@ -107,8 +107,8 @@ val SettingsHook = patch(
     preferences += NonInteractivePreference(
         key = "morphe_settings_screen_00_about",
         titleKey = "morphe_about_screen_title",
-        icon = "@drawable/morphe_settings_screen_00_about",
-        iconBold = "@drawable/morphe_settings_screen_00_about_bold",
+        icon = "@drawable/morphe_settings_screen_about",
+        iconBold = "@drawable/morphe_settings_screen_about_bold",
         layout = "@layout/preference_with_icon",
         summaryKey = null,
         tag = MorpheAboutPreference::class.java,
@@ -201,15 +201,16 @@ object PreferenceScreen : BasePreferenceScreen() {
         key = "morphe_settings_screen_01_ads",
         titleKey = "morphe_ads_screen_title",
         summaryKey = null,
-        icon = "@drawable/morphe_settings_screen_01_ads",
-        iconBold = "@drawable/morphe_settings_screen_01_ads_bold",
+        icon = "@drawable/morphe_settings_screen_ads",
+        iconBold = "@drawable/morphe_settings_screen_ads_bold",
         layout = "@layout/preference_with_icon",
     )
     val DEARROW = Screen(
         key = "morphe_settings_screen_02_dearrow",
+        titleKey = "morphe_dearrow_vote_title",
         summaryKey = null,
-        icon = "@drawable/morphe_settings_screen_02_dearrow",
-        iconBold = "@drawable/morphe_settings_screen_02_dearrow_bold",
+        icon = "@drawable/morphe_settings_screen_dearrow",
+        iconBold = "@drawable/morphe_settings_screen_dearrow_bold",
         layout = "@layout/preference_with_icon",
         sorting = Sorting.UNSORTED
     )
@@ -217,48 +218,48 @@ object PreferenceScreen : BasePreferenceScreen() {
         key = "morphe_settings_screen_03_feed",
         titleKey = "morphe_feed_screen_title",
         summaryKey = null,
-        icon = "@drawable/morphe_settings_screen_03_feed",
-        iconBold = "@drawable/morphe_settings_screen_03_feed_bold",
+        icon = "@drawable/morphe_settings_screen_feed",
+        iconBold = "@drawable/morphe_settings_screen_feed_bold",
         layout = "@layout/preference_with_icon",
     )
     val GENERAL = Screen(
         key = "morphe_settings_screen_04_general",
         titleKey = "morphe_general_title",
         summaryKey = null,
-        icon = "@drawable/morphe_settings_screen_04_general",
-        iconBold = "@drawable/morphe_settings_screen_04_general_bold",
+        icon = "@drawable/morphe_settings_screen_general",
+        iconBold = "@drawable/morphe_settings_screen_general_bold",
         layout = "@layout/preference_with_icon",
     )
     val PLAYER = Screen(
         key = "morphe_settings_screen_05_player",
         titleKey = "morphe_player_screen_title",
         summaryKey = null,
-        icon = "@drawable/morphe_settings_screen_05_player",
-        iconBold = "@drawable/morphe_settings_screen_05_player_bold",
+        icon = "@drawable/morphe_settings_screen_player",
+        iconBold = "@drawable/morphe_settings_screen_player_bold",
         layout = "@layout/preference_with_icon",
     )
     val SHORTS = Screen(
         key = "morphe_settings_screen_06_shorts",
         titleKey = "morphe_shorts_title",
         summaryKey = null,
-        icon = "@drawable/morphe_settings_screen_06_shorts",
-        iconBold = "@drawable/morphe_settings_screen_06_shorts_bold",
+        icon = "@drawable/morphe_settings_screen_shorts",
+        iconBold = "@drawable/morphe_settings_screen_shorts_bold",
         layout = "@layout/preference_with_icon",
     )
     val SEEKBAR = Screen(
         key = "morphe_settings_screen_07_seekbar",
         titleKey = "morphe_settings_screen_07_seekbar_title",
         summaryKey = null,
-        icon = "@drawable/morphe_settings_screen_07_seekbar",
-        iconBold = "@drawable/morphe_settings_screen_07_seekbar_bold",
+        icon = "@drawable/morphe_settings_screen_player",
+        iconBold = "@drawable/morphe_settings_screen_player_bold",
         layout = "@layout/preference_with_icon",
     )
     val SWIPE_CONTROLS = Screen(
         key = "morphe_settings_screen_08_swipe_controls",
         titleKey = "morphe_settings_screen_08_swipe_controls_title",
         summaryKey = null,
-        icon = "@drawable/morphe_settings_screen_08_swipe_controls",
-        iconBold = "@drawable/morphe_settings_screen_08_swipe_controls_bold",
+        icon = "@drawable/morphe_settings_screen_gestures",
+        iconBold = "@drawable/morphe_settings_screen_gestures_bold",
         layout = "@layout/preference_with_icon",
         sorting = Sorting.UNSORTED,
     )
@@ -266,8 +267,8 @@ object PreferenceScreen : BasePreferenceScreen() {
         key = "morphe_settings_screen_09_return_youtube_dislike",
         titleKey = "morphe_ryd_screen_title",
         summaryKey = null,
-        icon = "@drawable/morphe_settings_screen_09_return_youtube_dislike",
-        iconBold = "@drawable/morphe_settings_screen_09_return_youtube_dislike_bold",
+        icon = "@drawable/morphe_settings_screen_return_youtube_dislike",
+        iconBold = "@drawable/morphe_settings_screen_return_youtube_dislike_bold",
         layout = "@layout/preference_with_icon",
         sorting = Sorting.UNSORTED,
     )
@@ -275,8 +276,8 @@ object PreferenceScreen : BasePreferenceScreen() {
         key = "morphe_settings_screen_10_sponsorblock",
         titleKey = "morphe_sponsorblock_screen_title",
         summaryKey = null,
-        icon = "@drawable/morphe_settings_screen_10_sponsorblock",
-        iconBold = "@drawable/morphe_settings_screen_10_sponsorblock_bold",
+        icon = "@drawable/morphe_settings_screen_sponsorblock",
+        iconBold = "@drawable/morphe_settings_screen_sponsorblock_bold",
         layout = "@layout/preference_with_icon",
         sorting = Sorting.UNSORTED,
     )
@@ -284,16 +285,16 @@ object PreferenceScreen : BasePreferenceScreen() {
         key = "morphe_settings_screen_11_misc",
         titleKey = "morphe_misc_screen_title",
         summaryKey = null,
-        icon = "@drawable/morphe_settings_screen_11_misc",
-        iconBold = "@drawable/morphe_settings_screen_11_misc_bold",
+        icon = "@drawable/morphe_settings_screen_advanced",
+        iconBold = "@drawable/morphe_settings_screen_advanced_bold",
         layout = "@layout/preference_with_icon",
     )
     val VIDEO = Screen(
         key = "morphe_settings_screen_12_video",
         titleKey = "morphe_video_screen_title",
         summaryKey = null,
-        icon = "@drawable/morphe_settings_screen_12_video",
-        iconBold = "@drawable/morphe_settings_screen_12_video_bold",
+        icon = "@drawable/morphe_settings_screen_video",
+        iconBold = "@drawable/morphe_settings_screen_video_bold",
         layout = "@layout/preference_with_icon",
         sorting = Sorting.BY_KEY,
     )

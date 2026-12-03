@@ -305,6 +305,8 @@
     <string name="patch_desc_live_stream_dvr">在已禁用 DVR 功能的直播中启用视频进度拖动回看。</string>
     <string name="patch_name_manual_incognito_mode_toggle">手动无痕模式开关</string>
     <string name="patch_desc_manual_incognito_mode_toggle">在 Gboard 工具栏快捷功能区中添加手动无痕模式切换按钮。</string>
+    <string name="patch_name_mark_as_watched">标记为已观看</string>
+    <string name="patch_desc_mark_as_watched">在信息流视频菜单中添加“标记为已观看”选项。</string>
     <string name="patch_name_material_you_theme">Material You 动态主题</string>
     <string name="patch_desc_material_you_theme">在 Android 12+ 上将动态壁纸取色应用到 LinkedIn 强调色和卡片背景。</string>
     <string name="patch_name_media_viewer_black_background">媒体查看器纯黑背景</string>
