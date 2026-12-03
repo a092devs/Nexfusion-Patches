@@ -7,6 +7,11 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.25
+
+- **YouTube Music**
+  * **Spoof video streams**: Added **Spoof video streams** under **Misc** to improve stream reliability and fix playback issues during crossfade transitions.
+
 ## 5.1.24
 
 - **YouTube**

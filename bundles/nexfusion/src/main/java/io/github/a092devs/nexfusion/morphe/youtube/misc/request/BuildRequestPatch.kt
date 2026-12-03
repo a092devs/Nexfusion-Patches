@@ -41,9 +41,14 @@ internal object BuildRequestFingerprint : Fingerprint(
 )
 
 private val requestHooks = mutableListOf<(url: String, headers: Map<String, String>) -> Unit>()
+private val requestBodyHooks = mutableListOf<(url: String, headers: Map<String, String>, body: ByteArray?) -> Unit>()
 
 internal fun addBuildRequestHook(hook: (url: String, headers: Map<String, String>) -> Unit) {
     requestHooks += hook
+}
+
+internal fun addBuildRequestBodyHook(hook: (url: String, headers: Map<String, String>, body: ByteArray?) -> Unit) {
+    requestBodyHooks += hook
 }
 
 /* unused */
@@ -52,11 +57,15 @@ val buildRequestPatch = patch(
 ) {
     BuildRequestFingerprint.hookMethod {
         before { param ->
-            if (requestHooks.isEmpty()) return@before
+            if (requestHooks.isEmpty() && requestBodyHooks.isEmpty()) return@before
             val url = param.args.firstOrNull { it is String } as? String ?: return@before
             @Suppress("UNCHECKED_CAST")
             val headers = param.args.firstOrNull { it is Map<*, *> } as? Map<String, String> ?: return@before
             requestHooks.forEach { it(url, headers) }
+            if (requestBodyHooks.isNotEmpty()) {
+                val body = param.args.firstOrNull { it is ByteArray } as? ByteArray
+                requestBodyHooks.forEach { it(url, headers, body) }
+            }
         }
     }
 }

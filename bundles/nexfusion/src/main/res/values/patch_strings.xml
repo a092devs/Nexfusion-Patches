@@ -457,6 +457,8 @@
     <string name="patch_desc_sponsorblock">Adds options to enable and configure SponsorBlock, which can skip undesired video segments such as sponsored content.</string>
     <string name="patch_name_spoof_features">Spoof features</string>
     <string name="patch_desc_spoof_features">Spoofs the device to enable Google Pixel exclusive features, including unlimited storage.</string>
+    <string name="patch_name_spoof_video_streams">Spoof video streams</string>
+    <string name="patch_desc_spoof_video_streams">Adds options to spoof the client video streams to fix playback.</string>
     <string name="patch_name_spoof_warp_unlimited_ui">Spoof WARP+ Unlimited UI</string>
     <string name="patch_desc_spoof_warp_unlimited_ui">Forces WarpPlusState to UNLIMITED on every AccountData instance in the 1.1.1.1 user interface.</string>
     <string name="patch_name_start_feed_videos_with_sound">Start feed videos with sound</string>

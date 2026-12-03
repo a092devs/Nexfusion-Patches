@@ -25,11 +25,11 @@ android {
 
     defaultConfig {
         applicationId = "io.github.a092devs.nexfusion"
-        versionCode = 162
+        versionCode = 163
         val patchVersion = Properties().apply {
             rootProject.file("morphe-patches/gradle.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
         }["version"]
-        versionName = "5.1.24"
+        versionName = "5.1.25"
         buildConfigField("String", "PATCH_VERSION", "\"$patchVersion\"")
     }
     packaging {
@@ -216,7 +216,7 @@ abstract class CopyResourcesTask @Inject constructor() : DefaultTask() {
             "morphe_sb_skip_sponsor_button.xml",
             "morphe_ic_video_delay.xml",
         )
-        val validPrefixes = listOf("drawable", "layout", "xml", "menu")
+        val validPrefixes = listOf("drawable", "layout", "xml", "menu", "raw")
 
         baseDir.walkTopDown().forEach { dir ->
             if (dir.isDirectory) {
@@ -228,7 +228,13 @@ abstract class CopyResourcesTask @Inject constructor() : DefaultTask() {
                         val targetDir = File(outputDir, leaf)
                         dir.listFiles()?.filter { it.isFile }?.forEach { file ->
                             if (!excludes.contains(file.name)) {
-                                file.copyTo(File(targetDir, file.name), overwrite = true)
+                                val targetName = if (leaf == "raw") {
+                                    val base = file.nameWithoutExtension.replace('-', '_').replace('.', '_')
+                                    if (file.extension.isNotEmpty()) "$base.${file.extension}" else base
+                                } else {
+                                    file.name
+                                }
+                                file.copyTo(File(targetDir, targetName), overwrite = true)
                             }
                         }
                     }
