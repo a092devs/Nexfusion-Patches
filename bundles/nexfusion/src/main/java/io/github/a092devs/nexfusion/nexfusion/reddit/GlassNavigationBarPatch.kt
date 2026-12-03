@@ -261,12 +261,6 @@ val GlassNavigationBar = patch(
         homeTopBarMember != null &&
         screenAttach != null &&
         screenDetach != null
-    if (searchButtonSupported) {
-        runCatching {
-            val method = ExtGlassNav::class.java.getDeclaredMethod("isSearchButtonSupported")
-            XposedBridge.hookMethod(method, XC_MethodReplacement.returnConstant(true))
-        }
-    }
 
     // Side rail
     SideNavRailContentFingerprint.memberOrNull?.let { sideRailMember ->
@@ -532,67 +526,73 @@ val GlassNavigationBar = patch(
     }
     // Search button hooks (2026.47.0+)
     if (searchButtonSupported) {
-        XposedBridge.hookMethod(
-            screenAttach!!,
-            object : XC_MethodHook() {
-                override fun beforeHookedMethod(param: MethodHookParam) {
-                    ExtGlassNav.onScreenAttached(param.thisObject, param.args[0] as? View)
-                }
-            },
-        )
-        XposedBridge.hookMethod(
-            screenDetach!!,
-            object : XC_MethodHook() {
-                override fun beforeHookedMethod(param: MethodHookParam) {
-                    ExtGlassNav.onScreenDetached(param.thisObject, param.args[0] as? View)
-                }
-            },
-        )
-        val menuInvoke = ::homeMenuInvokeMethodRef.member
-        val searchFieldMethod = ::homeSearchFieldMethodRef.method
-        val avatarMember = ::homeAvatarMethodRef.member
-        val modifierClass = drawWithContentMethod.parameterTypes[0]
-        XposedBridge.hookMethod(
-            homeTopBarMember!!,
-            scopedHook(menuInvoke) {
-                before { param ->
-                    val rawMod = param.args.getOrNull(0) ?: return@before
-                    if (modifierClass.isInstance(rawMod)) {
-                        param.args[0] = unwrapModifier(ExtGlassNav.getTopBarButtonModifier(bridge.wrapModifier(rawMod)))
+        runCatching {
+            val menuInvoke = ::homeMenuInvokeMethodRef.member
+            val searchFieldMethod = ::homeSearchFieldMethodRef.method
+            val avatarMember = ::homeAvatarMethodRef.member
+            val modifierClass = drawWithContentMethod.parameterTypes[0]
+            XposedBridge.hookMethod(
+                screenAttach!!,
+                object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam) {
+                        ExtGlassNav.onScreenAttached(param.thisObject, param.args[0] as? View)
                     }
-                }
-            },
-        )
-        val fieldParams = searchFieldMethod.parameterTypes
-        val clickIdx = fieldParams.indexOfFirst { it == Function0::class.java }
-        val modIdx = fieldParams.indexOfFirst { it == modifierClass }
-        XposedBridge.hookMethod(
-            homeTopBarMember,
-            scopedHook(searchFieldMethod) {
-                before { param ->
-                    if (clickIdx >= 0) {
-                        val fn = param.args[clickIdx] as? () -> Any?
-                        if (fn != null) {
-                            param.args[clickIdx] = ExtGlassNav.getSearchFieldClick(fn)
+                },
+            )
+            XposedBridge.hookMethod(
+                screenDetach!!,
+                object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam) {
+                        ExtGlassNav.onScreenDetached(param.thisObject, param.args[0] as? View)
+                    }
+                },
+            )
+            XposedBridge.hookMethod(
+                homeTopBarMember!!,
+                scopedHook(menuInvoke) {
+                    before { param ->
+                        val rawMod = param.args.getOrNull(0) ?: return@before
+                        if (modifierClass.isInstance(rawMod)) {
+                            param.args[0] = unwrapModifier(ExtGlassNav.getTopBarButtonModifier(bridge.wrapModifier(rawMod)))
                         }
                     }
-                    if (modIdx >= 0) {
-                        val rawMod = param.args[modIdx]
-                        if (rawMod != null) {
-                            param.args[modIdx] = unwrapModifier(ExtGlassNav.getSearchFieldModifier(bridge.wrapModifier(rawMod)))
+                },
+            )
+            val fieldParams = searchFieldMethod.parameterTypes
+            val clickIdx = fieldParams.indexOfFirst { it == Function0::class.java }
+            val modIdx = fieldParams.indexOfFirst { it == modifierClass }
+            XposedBridge.hookMethod(
+                homeTopBarMember,
+                scopedHook(searchFieldMethod) {
+                    before { param ->
+                        if (clickIdx >= 0) {
+                            val fn = param.args[clickIdx] as? () -> Any?
+                            if (fn != null) {
+                                param.args[clickIdx] = ExtGlassNav.getSearchFieldClick(fn)
+                            }
+                        }
+                        if (modIdx >= 0) {
+                            val rawMod = param.args[modIdx]
+                            if (rawMod != null) {
+                                param.args[modIdx] = unwrapModifier(ExtGlassNav.getSearchFieldModifier(bridge.wrapModifier(rawMod)))
+                            }
                         }
                     }
-                }
-            },
-        )
-        XposedBridge.hookMethod(
-            homeTopBarMember,
-            scopedHook(avatarMember) {
-                before { param ->
-                    val rawMod = param.args[2] ?: return@before
-                    param.args[2] = unwrapModifier(ExtGlassNav.getTopBarButtonModifier(bridge.wrapModifier(rawMod)))
-                }
-            },
-        )
+                },
+            )
+            XposedBridge.hookMethod(
+                homeTopBarMember,
+                scopedHook(avatarMember) {
+                    before { param ->
+                        val rawMod = param.args[2] ?: return@before
+                        param.args[2] = unwrapModifier(ExtGlassNav.getTopBarButtonModifier(bridge.wrapModifier(rawMod)))
+                    }
+                },
+            )
+            val supportedMethod = ExtGlassNav::class.java.getDeclaredMethod("isSearchButtonSupported")
+            XposedBridge.hookMethod(supportedMethod, XC_MethodReplacement.returnConstant(true))
+        }.onFailure {
+            PatcherLog.info(it) { "NexFusion: GlassNavigationBar optional search button hooks skipped" }
+        }
     }
 }

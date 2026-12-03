@@ -10,6 +10,7 @@ import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.general.contextua
 import io.github.a092devs.nexfusion.morphe.youtube.misc.litho.filter.LithoFilter
 import io.github.a092devs.nexfusion.morphe.youtube.misc.proto.elementProtoParserHookPatch
 import io.github.a092devs.nexfusion.morphe.youtube.video.information.VideoInformationPatch
+import io.github.a092devs.nexfusion.PatcherLog
 import io.github.a092devs.nexfusion.patch
 import io.github.a092devs.nexfusion.scopedHook
 import org.luckypray.dexkit.wrap.DexMethod
@@ -74,16 +75,20 @@ val flyoutPatch = patch(
         }
     })
 
-    ContextualMenuItemBuilderFingerprint.hookMethod(scopedHook(::contextualMenuItemTextFingerprint.member) {
-        val textViewField = ::contextualMenuItemTextViewField.field
-        after {
-            val textView = textViewField.get(outerParam.thisObject) as TextView?
+    runCatching {
+        ContextualMenuItemBuilderFingerprint.hookMethod(scopedHook(::contextualMenuItemTextFingerprint.member) {
+            val textViewField = ::contextualMenuItemTextViewField.field
+            after {
+                val textView = textViewField.get(outerParam.thisObject) as TextView?
 
-            val messageLite = it.args[0]
-            val enumValue = enumMethodCall(null, enumIntField.get(getSubMessageMethod(messageLite)))
-            FlyoutUtils.setCurrentButtonInfo(enumValue as Enum<*>, textView)
-        }
-    })
+                val messageLite = it.args[0]
+                val enumValue = enumMethodCall(null, enumIntField.get(getSubMessageMethod(messageLite)))
+                FlyoutUtils.setCurrentButtonInfo(enumValue as Enum<*>, textView)
+            }
+        })
+    }.onFailure {
+        PatcherLog.info(it) { "NexFusion: flyoutPatch ContextualMenuItemBuilderFingerprint skipped" }
+    }
 }
 
 private fun wrapMap(map: Map<*, *>): Map<*, *> {

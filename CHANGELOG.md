@@ -7,6 +7,22 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.23
+
+- **Bundle Organization**
+  * Moved **Discord**, **LinkedIn**, **Crunchyroll**, **Instagram**, **Proton VPN**, **1.1.1.1**, and **X** to **NexFusion Extras**.
+  * Updated README to reflect supported app count (`9`).
+- **YouTube Music**
+  * Added the full **Crossfade** patch and **Player → Crossfade** settings screen (crossfade duration, fade curve & preview, skip/auto-advance/seek/pause/resume fade controls) so consecutive tracks crossfade smoothly.
+- **YouTube**
+  * Fixed the **Shorts autoplay** toggle failing during patch application.
+  * Synced `morphe-patches` `dev` fixes for captions startup stability, minimal miniplayer animations and rounded corners, smooth seekbar thumb behavior, original title loading, and Cast initialization.
+- **Reddit**
+  * Fixed **Glass navigation bar** errors on builds missing optional top-bar buttons.
+  * Synced `morphe-patches` `dev` theme and navigation bar updates.
+- **Translations**
+  * Completed missing Simplified Chinese (`zh-rCN`) string entries.
+
 ## 5.1.22
 
 - **Crunchyroll**

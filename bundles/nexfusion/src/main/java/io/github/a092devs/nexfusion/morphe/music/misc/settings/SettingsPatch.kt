@@ -103,7 +103,6 @@ val SettingsHook = patch(
         SwitchPreference("morphe_music_disable_audio_ducking", summary = true),
         SwitchPreference("morphe_music_exclusive_audio_playback"),
         SwitchPreference("morphe_music_background_playback"),
-        SwitchPreference("morphe_crossfade", titleKey = "morphe_music_crossfade_enabled_title"),
         SwitchPreference("morphe_force_original_audio"),
         SwitchPreference("morphe_disable_drc_audio", titleKey = "morphe_disable_drc_audio_stream_title"),
         SwitchPreference("morphe_music_auto_song_version", summary = true),
