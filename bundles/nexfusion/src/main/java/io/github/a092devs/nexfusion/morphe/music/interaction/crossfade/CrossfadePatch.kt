@@ -13,6 +13,7 @@ import app.morphe.extension.music.settings.preference.CrossfadeCurvePreference
 import app.morphe.extension.music.settings.preference.CrossfadeEnabledPreference
 import app.morphe.extension.shared.Logger
 import io.github.a092devs.nexfusion.PatchExecutor
+import io.github.a092devs.nexfusion.PatcherLog
 import io.github.a092devs.nexfusion.compat.XC_MethodHook
 import io.github.a092devs.nexfusion.compat.XposedHelpers
 import io.github.a092devs.nexfusion.morphe.findMethodDirect
@@ -204,14 +205,39 @@ private val sleepTimerSetterMethod = findMethodDirect {
     }
 }
 
+private val exoReleaseImplMethod = findMethodDirect {
+    val implCls = findClass {
+        matcher {
+            interfaces { add { className = EXO_PLAYER_TYPE } }
+            usingStrings("ExoPlayerImpl", "seekTo ignored because an ad is playing")
+        }
+    }.first()
+    implCls.methods.firstOrNull { m ->
+        m.returnType?.name == "void" && m.paramCount == 0 &&
+            (m.name == "release" || m.usingStrings.any { it.contains("Release ") })
+    } ?: implCls.methods.first { m ->
+        m.returnType?.name == "void" && m.paramCount == 0 &&
+            m.invokes.any { it.returnType?.name == "void" && it.paramTypes.map { p -> p.name } == listOf("java.lang.Runnable") }
+    }
+}
+
 private val exoReleaseMethod = findMethodDirect {
+    val implRel = exoReleaseImplMethod(this)
     findMethod {
         matcher {
             declaredClass = EXO_PLAYER_TYPE
+            name = implRel.name
             returnType = "void"
             paramCount = 0
         }
-    }.first { !it.name.contains("init") && it.name != "stop" }
+    }.firstOrNull() ?: implRel
+}
+
+private val exoReleasePostsAnalyticsMethod = findMethodDirect {
+    exoReleaseImplMethod(this).invokes.first { m ->
+        m.returnType?.name == "void" &&
+            m.paramTypes.map { it.name } == listOf("java.lang.Runnable")
+    }
 }
 
 private object CrossfadeRuntimeBridge {
@@ -274,15 +300,26 @@ private val analyticsImplMethod = findMethodDirect {
     val coordName = playNextInQueueMethod(this).className
     val coordCls = findClass { matcher { className = coordName } }.first()
     val exoFieldTypes = exoImpl.fields.map { it.typeName }.toSet()
-    val analyticsType = coordCls.fields
-        .first { !Modifier.isStatic(it.modifiers) && it.typeName != EXO_PLAYER_TYPE && it.typeName in exoFieldTypes }
-        .typeName
-    val implCls = findClass { matcher { className = analyticsType } }.firstOrNull()?.let { cd ->
-        if (Modifier.isInterface(cd.modifiers)) {
-            findClass { matcher { interfaces { add { className = analyticsType } } } }
-                .first { !Modifier.isInterface(it.modifiers) && !Modifier.isAbstract(it.modifiers) }
-        } else cd
-    }!!
+    val implCls = coordCls.fields
+        .asSequence()
+        .filter { f ->
+            !Modifier.isStatic(f.modifiers) &&
+                f.typeName != EXO_PLAYER_TYPE &&
+                f.typeName != "boolean" && f.typeName != "int" && f.typeName != "long" &&
+                f.typeName != "float" && f.typeName != "double" &&
+                !f.typeName.startsWith("java.") &&
+                !f.typeName.startsWith("android.") &&
+                !f.typeName.startsWith("androidx.") &&
+                f.typeName in exoFieldTypes
+        }
+        .mapNotNull { f ->
+            val cd = findClass { matcher { className = f.typeName } }.firstOrNull() ?: return@mapNotNull null
+            if (Modifier.isInterface(cd.modifiers)) {
+                findClass { matcher { interfaces { add { className = f.typeName } } } }
+                    .firstOrNull { !Modifier.isInterface(it.modifiers) && !Modifier.isAbstract(it.modifiers) }
+            } else cd
+        }
+        .first { cd -> cd.fields.any { it.typeName == EXO_PLAYER_TYPE } || cd.methods.size > 10 }
     implCls.methods.first()
 }
 
@@ -296,8 +333,8 @@ private class CrossfadeEnvironment(
     private val medialibCls = with(executor) { ::stopVideoMethod.method }.declaringClass
     private val factoryMethod: Method = with(executor) { ::playerFactoryMethod.method }.apply { isAccessible = true }
     private val factoryCls = factoryMethod.declaringClass
-    private val sharedStateCls: Class<*> = with(executor) { ::sharedStateImplMethod.method }.declaringClass
-    private val analyticsImplCls: Class<*> = with(executor) { ::analyticsImplMethod.method }.declaringClass
+    private val sharedStateCls: Class<*> = with(executor) { ::sharedStateImplMethod.member }.declaringClass
+    private val analyticsImplCls: Class<*> = with(executor) { ::analyticsImplMethod.member }.declaringClass
     private val loadVideoReflect: Method = with(executor) { ::loadVideoMethod.method }.apply { isAccessible = true }
     private val pauseVideoReflect: Method = with(executor) { ::pauseVideoMethod.method }.apply { isAccessible = true }
     private val playNextReflect: Method = with(executor) { ::medialibPlayNextMethod.method }.apply { isAccessible = true }
@@ -366,6 +403,7 @@ private class CrossfadeEnvironment(
     init {
         coordinatorAnalyticsField = coordinatorCls.declaredFields.first { f ->
             !Modifier.isStatic(f.modifiers) &&
+                f.type != Any::class.java &&
                 f.type != exoPlayerCls &&
                 f.type.isAssignableFrom(analyticsImplCls) &&
                 exoImplCls.declaredFields.any { ef -> !Modifier.isStatic(ef.modifiers) && ef.type == f.type }
@@ -373,6 +411,7 @@ private class CrossfadeEnvironment(
 
         coordinatorSharedStateField = coordinatorCls.declaredFields.first { f ->
             !Modifier.isStatic(f.modifiers) &&
+                f.type != Any::class.java &&
                 f.type != coordinatorSessionField.type &&
                 f.type != coordinatorExoField.type &&
                 f.type != coordinatorLoadControlField.type &&
@@ -411,16 +450,27 @@ private class CrossfadeEnvironment(
             .toList()
 
         analyticsPlayerField = allAnalyticsFields.firstOrNull { f ->
-            f.type != Any::class.java && f.type.isInterface
+            f.type != Any::class.java && f.type.isInterface && f.type.isAssignableFrom(exoPlayerCls)
         }?.apply { isAccessible = true }
+            ?: allAnalyticsFields.firstOrNull { f ->
+                f.type != Any::class.java && f.type.isInterface
+            }?.apply { isAccessible = true }
 
         analyticsClockField = allAnalyticsFields.firstOrNull { f ->
             f != analyticsPlayerField &&
                 f.type != Any::class.java &&
                 f.type != List::class.java &&
                 f.type != coordinatorSessionField.type &&
-                (f.type.isInterface || Modifier.isAbstract(f.type.modifiers))
+                (f.type.isInterface || Modifier.isAbstract(f.type.modifiers)) &&
+                exoImplCls.declaredFields.any { ef -> !Modifier.isStatic(ef.modifiers) && ef.type == f.type }
         }?.apply { isAccessible = true }
+            ?: allAnalyticsFields.firstOrNull { f ->
+                f != analyticsPlayerField &&
+                    f.type != Any::class.java &&
+                    f.type != List::class.java &&
+                    f.type != coordinatorSessionField.type &&
+                    (f.type.isInterface || Modifier.isAbstract(f.type.modifiers))
+            }?.apply { isAccessible = true }
 
         exoAnalyticsField = exoImplCls.declaredFields.firstOrNull {
             !Modifier.isStatic(it.modifiers) && it.type == analyticsType
@@ -638,9 +688,12 @@ private class CrossfadeEnvironment(
         if (target == null) return null
         if (coordinatorCls.isInstance(target)) return wrapCoordinator(target)
         val chainType = medialibChainField?.type ?: return target
-        val delegateField = target.javaClass.declaredFields.firstOrNull {
-            !Modifier.isStatic(it.modifiers) && it.type == chainType
-        }?.apply { isAccessible = true } ?: return target
+        val delegateField = generateSequence(target.javaClass as Class<*>?) { it.superclass }
+            .takeWhile { it != Any::class.java }
+            .flatMap { it.declaredFields.asSequence() }
+            .firstOrNull { !Modifier.isStatic(it.modifiers) && it.type == chainType }
+            ?.apply { isAccessible = true }
+            ?: return target
         return CrossfadeRuntimeBridge.wrap(target, delegateAccessCls) { method, _ ->
             when (method.name) {
                 "patch_getDelegate" -> wrapPlayerChainNode(delegateField.get(target))
@@ -752,16 +805,6 @@ val Crossfade = patch(
             }
         }
 
-        runCatching {
-            ::audioVideoToggleMethod.hookMethod {
-                before { param ->
-                    if (CrossfadePatch.shouldBlockVideoToggle(param.thisObject)) {
-                        param.result = null
-                    }
-                }
-            }
-        }
-
         ::pauseVideoMethod.hookMethod {
             before { param ->
                 val wrapped = env.wrapMedialib(param.thisObject) ?: return@before
@@ -792,36 +835,6 @@ val Crossfade = patch(
             }
         }
 
-        runCatching {
-            ::sleepTimerSetterMethod.hookMethod {
-                before { param ->
-                    CrossfadePatch.onSleepTimerStateChanged(param.args[0])
-                }
-            }
-        }
-
-        runCatching {
-            val inCloseSession = ThreadLocal.withInitial { false }
-            ::closeAudioEffectSessionMethod.hookMethod {
-                before { inCloseSession.set(true) }
-                after { inCloseSession.set(false) }
-            }
-            XposedHelpers.findAndHookMethod(
-                ContextWrapper::class.java,
-                "sendBroadcast",
-                Intent::class.java,
-                object : XC_MethodHook() {
-                    override fun beforeHookedMethod(param: MethodHookParam) {
-                        if (inCloseSession.get() != true) return
-                        val ctx = param.thisObject as? Context ?: return
-                        val intent = param.args[0] as? Intent ?: return
-                        CrossfadePatch.closeAudioEffectSession(ctx, intent)
-                        param.result = null
-                    }
-                },
-            )
-        }
-
         listOf("onStart", "onStop", "onDestroy").forEach { lifecycleName ->
             runCatching {
                 XposedHelpers.findAndHookMethod(
@@ -841,8 +854,22 @@ val Crossfade = patch(
             }
         }
 
-        Logger.printInfo { "Crossfade: hooks installed" }
+        runCatching {
+            val inExoRelease = ThreadLocal.withInitial { false }
+            ::exoReleaseImplMethod.hookMethod {
+                before { inExoRelease.set(true) }
+                after { inExoRelease.set(false) }
+            }
+            ::exoReleasePostsAnalyticsMethod.hookMethod {
+                before { param ->
+                    if (inExoRelease.get() != true) return@before
+                    val runnable = param.args.getOrNull(0) as? Runnable ?: return@before
+                    param.args[0] = CrossfadePatch.filterAnalyticsRelease(runnable)
+                }
+            }
+        }
+
     }.onFailure { t ->
-        Logger.printException({ "Crossfade: hook installation failed" }, t)
+        android.util.Log.e("morphe", "Crossfade: hook installation failed", t)
     }
 }

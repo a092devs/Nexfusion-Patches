@@ -9,6 +9,7 @@ import android.preference.PreferenceGroup
 import android.preference.PreferenceManager
 import app.morphe.extension.shared.Logger
 import app.morphe.extension.shared.settings.preference.NoTitlePreferenceCategory
+import app.morphe.extension.shared.settings.preference.ScreenInfoCategory
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceScreenPreference.Sorting
 
 open class PreferenceCategory(
@@ -71,6 +72,7 @@ internal fun screenInfoPreferenceCategory(
     key = key,
     titleKey = null,
     sorting = Sorting.UNSORTED,
+    tag = ScreenInfoCategory::class.java,
     preferences = preferences
 )
 

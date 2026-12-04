@@ -3,18 +3,29 @@ package io.github.a092devs.nexfusion.morphe.youtube.video.quality
 import android.app.Activity
 import android.view.View
 import android.view.Window
+import app.morphe.extension.youtube.patches.components.AdvancedVideoQualityMenuFilter
 import app.morphe.extension.youtube.patches.playback.quality.AdvancedVideoQualityMenuPatch
 import io.github.a092devs.nexfusion.compat.XC_MethodHook
 import io.github.a092devs.nexfusion.compat.XposedBridge
 import io.github.a092devs.nexfusion.createProxy
+import io.github.a092devs.nexfusion.morphe.shared.misc.litho.filter.addLithoFilter
 import io.github.a092devs.nexfusion.morphe.shared.misc.proto.hookElement
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
+import io.github.a092devs.nexfusion.morphe.youtube.misc.commandrouter.CommandRouterHook
+import io.github.a092devs.nexfusion.morphe.youtube.misc.litho.filter.LithoFilter
+import io.github.a092devs.nexfusion.morphe.youtube.misc.playertype.PlayerTypeHook
 import io.github.a092devs.nexfusion.morphe.youtube.misc.proto.elementProtoParserHookPatch
+import io.github.a092devs.nexfusion.morphe.youtube.misc.recyclerviewtree.addRecyclerViewTreeHook
+import io.github.a092devs.nexfusion.morphe.youtube.misc.recyclerviewtree.recyclerViewTreeHook
 import io.github.a092devs.nexfusion.patch
 
 val AdvancedVideoQualityMenu = patch {
     dependsOn(
         elementProtoParserHookPatch,
+        LithoFilter,
+        recyclerViewTreeHook,
+        CommandRouterHook,
+        PlayerTypeHook,
     )
 
     settingsMenuVideoQualityGroup.add(
@@ -55,7 +66,9 @@ val AdvancedVideoQualityMenu = patch {
         }
     }
 
-    hookElement(AdvancedVideoQualityMenuPatch::openQualityMenuOfPlayer)
+    addRecyclerViewTreeHook += AdvancedVideoQualityMenuPatch::onFlyoutMenuCreate
+    addLithoFilter(AdvancedVideoQualityMenuFilter())
+    hookElement(AdvancedVideoQualityMenuPatch::setShortsQuickQualityMenu)
 
     QualityListStyleFingerprint.hookMethod {
         before { param ->

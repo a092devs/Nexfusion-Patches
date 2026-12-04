@@ -362,11 +362,6 @@ val SpoofVideoStreams = patch(
                 ),
                 ListPreference("morphe_spoof_video_streams_client_type"),
                 NonInteractivePreference(
-                    key = "morphe_spoof_video_streams_sign_in_android_vr_about",
-                    tag = app.morphe.extension.music.settings.preference.SpoofVideoStreamsSignInPreference::class.java,
-                    selectable = true,
-                ),
-                NonInteractivePreference(
                     key = "morphe_spoof_video_streams_sign_in_mweb_about",
                     tag = app.morphe.extension.music.settings.preference.SpoofVideoStreamsWebsiteSignInPreference::class.java,
                     selectable = true,
@@ -385,7 +380,6 @@ val SpoofVideoStreams = patch(
     )
 
     setExtensionIsPatchIncluded(SharedSpoofVideoStreamsPatch::class.java)
-    setExtensionIsPatchIncluded(SpoofVideoStreamsPatch::class.java)
 
     MusicActivityOnCreateFingerprint.hookMethod {
         before {
@@ -440,12 +434,19 @@ val SpoofVideoStreams = patch(
             it.type == videoDetailsClass
         }?.apply { isAccessible = true }
 
-        val protoBaseClass = playerProtoClass.superclass
-        val parseFromMethod = protoBaseClass.getDeclaredMethod(
-            "parseFrom",
-            protoBaseClass,
-            ByteArray::class.java
-        ).apply { isAccessible = true }
+        var protoBaseClass: Class<*>? = playerProtoClass.superclass
+        var foundParseFrom: java.lang.reflect.Method? = null
+        while (protoBaseClass != null && foundParseFrom == null) {
+            foundParseFrom = protoBaseClass.declaredMethods.firstOrNull { m ->
+                m.name == "parseFrom" &&
+                    m.parameterCount == 2 &&
+                    m.parameterTypes[0].isAssignableFrom(playerProtoClass) &&
+                    m.parameterTypes[1] == ByteArray::class.java
+            }
+            if (foundParseFrom == null) protoBaseClass = protoBaseClass.superclass
+        }
+        val parseFromMethod = foundParseFrom?.apply { isAccessible = true }
+            ?: error("parseFrom(proto, byte[]) not found on ${playerProtoClass.name}")
         val toByteArrayMethod = playerConfigClass.getMethod("toByteArray")
 
         CreateStreamingDataFingerprint.hookMethod {
@@ -598,7 +599,8 @@ val SpoofVideoStreams = patch(
     runCatching {
         HlsCurrentTimeFingerprint.hookMethod {
             after { param ->
-                param.result = SharedSpoofVideoStreamsPatch.fixHLSCurrentTime(param.result as Boolean)
+                val current = param.result as? Boolean ?: return@after
+                param.result = SharedSpoofVideoStreamsPatch.fixHLSCurrentTime(current)
             }
         }
     }

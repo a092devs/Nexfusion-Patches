@@ -7,6 +7,19 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.26
+
+- **YouTube Music**
+  * **Crossfade**: Fixed crossfade player chain resolution, stream spoofing initialization, and hook stability so dual-player crossfade works reliably, and moved the Crossfade info items into the toolbar info dialog to remove the blank gap in settings.
+  * **Smart loudness control**: Added **Smart loudness control** to adjust loudness normalization targets from the player menu and boost quiet tracks.
+  * **No automatic mix**: Added **No automatic mix** to prevent YouTube Music from automatically starting mixes.
+  * **Layout & settings**: Added **Hide Ask for Music shelf** under layout components and a **Settings search bar** toggle.
+- **YouTube**
+  * **Fix image gradient edges**: Added **Fix image gradient edges** and a **Settings search bar** toggle.
+  * **Video quality & layout**: Updated **Advanced video quality menu** and replaced **Hide members-only chip** with **Hide members-only videos**.
+- **Upstream Sync**
+  * Synced Morphe patches and extension libraries (`v2.5.0` / `v2.3.3`).
+
 ## 5.1.25
 
 - **YouTube Music**

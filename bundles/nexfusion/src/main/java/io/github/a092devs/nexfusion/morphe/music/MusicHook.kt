@@ -9,6 +9,8 @@ import io.github.a092devs.nexfusion.morphe.music.ad.HideAds
 import io.github.a092devs.nexfusion.morphe.music.audio.exclusiveaudio.EnableExclusiveAudioPlayback
 import io.github.a092devs.nexfusion.morphe.music.interaction.dialog.RemoveViewerDiscretionDialog
 import io.github.a092devs.nexfusion.morphe.music.interaction.crossfade.Crossfade
+import io.github.a092devs.nexfusion.morphe.music.interaction.automaticmix.NoAutomaticMix
+import io.github.a092devs.nexfusion.morphe.music.video.audio.loudness.SmartLoudness
 import io.github.a092devs.nexfusion.morphe.music.misc.spoof.SpoofVideoStreams
 import io.github.a092devs.nexfusion.morphe.music.interaction.dislikeredirection.DisableDislikeRedirection
 import io.github.a092devs.nexfusion.morphe.music.interaction.downloads.Downloads
@@ -291,6 +293,7 @@ val YTMusicPatches = arrayOf(
     ExtensionHook,
     MediaSessionHook,
     MusicVideoInformation,
+    SpoofVideoStreams,
     BackgroundPlayback,
     HideUpgradeButton,
     NavigationBar,
@@ -327,7 +330,8 @@ val YTMusicPatches = arrayOf(
     ReturnYouTubeDislike,
     DisableAudioDucking,
     Crossfade,
-    SpoofVideoStreams,
+    NoAutomaticMix,
+    SmartLoudness,
     MediaNotificationControls,
     DisableSwipeToChangeTrack,
     Downloads,

@@ -29,6 +29,7 @@ import io.github.a092devs.nexfusion.morphe.youtube.layout.dearrow.deArrowPatch
 import io.github.a092devs.nexfusion.morphe.youtube.layout.sponsorblock.SponsorBlock
 import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.ambientmode.AmbientMode
 import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.general.HideLayoutComponents
+import io.github.a092devs.nexfusion.morphe.youtube.misc.fix.imagegradient.FixImageGradientEdges
 import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.shorts.HideShortsComponents
 import io.github.a092devs.nexfusion.morphe.youtube.layout.shortsautoplay.ShortsAutoplay
 import io.github.a092devs.nexfusion.morphe.youtube.layout.shortsincognito.EnableShortsIncognitoScrolling
@@ -506,6 +507,7 @@ val YouTubePatches = arrayOf(
     disableChapterSkipDoubleTapPatch,
     VideoQuality,
     HideLayoutComponents,
+    FixImageGradientEdges,
     HideVideoActionButtons,
     PlaybackSpeed,
     AutoCaptions,
