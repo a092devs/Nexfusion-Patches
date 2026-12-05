@@ -7,6 +7,11 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.28
+
+- **Google Photos**
+  * **Spoof features**: Improved Pixel spoofing compatibility on newer Android and ColorOS builds.
+
 ## 5.1.27
 
 - **YouTube Music**
