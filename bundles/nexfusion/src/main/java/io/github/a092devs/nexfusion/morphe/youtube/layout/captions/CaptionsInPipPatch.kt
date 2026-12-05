@@ -3,7 +3,7 @@ package io.github.a092devs.nexfusion.morphe.youtube.layout.captions
 import android.content.Context
 
 import app.morphe.extension.shared.Logger
-import app.morphe.extension.youtube.patches.CaptionsInPipPatch
+import app.morphe.extension.youtube.patches.captions.CaptionsInPipPatch
 import io.github.a092devs.nexfusion.FindMethodFunc
 import io.github.a092devs.nexfusion.PatchExecutor
 import io.github.a092devs.nexfusion.PatcherLog

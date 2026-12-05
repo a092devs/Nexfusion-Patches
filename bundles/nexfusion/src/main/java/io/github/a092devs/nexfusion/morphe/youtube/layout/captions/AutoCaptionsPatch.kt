@@ -1,6 +1,6 @@
 package io.github.a092devs.nexfusion.morphe.youtube.layout.captions
 
-import app.morphe.extension.youtube.patches.AutoCaptionsPatch
+import app.morphe.extension.youtube.patches.captions.AutoCaptionsPatch
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference
 import io.github.a092devs.nexfusion.morphe.youtube.insertLiteralOverride
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.VersionCheck

@@ -25,11 +25,11 @@ android {
 
     defaultConfig {
         applicationId = "io.github.a092devs.nexfusion"
-        versionCode = 166
+        versionCode = 167
         val patchVersion = Properties().apply {
             rootProject.file("morphe-patches/gradle.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
         }["version"]
-        versionName = "5.1.28"
+        versionName = "5.1.29"
         buildConfigField("String", "PATCH_VERSION", "\"$patchVersion\"")
     }
     packaging {
@@ -99,6 +99,7 @@ dependencies {
     implementation(libs.collections4)
     implementation(libs.lang3)
     implementation(libs.hiddenapi)
+    implementation(files("libs/libass-jni-0.1.2.aar"))
     implementation("io.github.fastfilter.fastfilter_java:fastfilter:1.0.5")
 }
 

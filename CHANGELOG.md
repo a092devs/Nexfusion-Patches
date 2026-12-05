@@ -7,6 +7,11 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.29
+
+- **YouTube, YouTube Music & Reddit**
+  * Merged upstream Morphe `dev` improvements (caption/libass support, miniplayer & playback fixes, Smart Downloads, and Reddit navigation/layout updates) with Chinese translations.
+
 ## 5.1.28
 
 - **Google Photos**
