@@ -55,7 +55,12 @@ internal object ApplyNormalizedVolumeFingerprint : Fingerprint(
     ),
 )
 
+internal object ExoPlayerImplFingerprint : Fingerprint(
+    strings = listOf("ExoPlayerImpl", "seekTo ignored because an ad is playing"),
+)
+
 internal object ExoPlayerRenderersFingerprint : Fingerprint(
+    classFingerprint = ExoPlayerImplFingerprint,
     name = "<init>",
     filters = listOf(
         methodCall(
@@ -281,30 +286,31 @@ val SmartLoudness = patch(
     }
 
     runCatching {
-        val playMethod = AudioTrack::class.java.getDeclaredMethod("play")
-        AudioSinkPlayFingerprint.hookMethod(
-            scopedHook(playMethod) {
-                before { param ->
-                    (param.thisObject as? AudioTrack)?.let { SmartLoudnessPatch.startAudioTrack(it) }
-                }
-            },
-        )
-        val stopMethod = AudioTrack::class.java.getDeclaredMethod("stop")
-        AudioSinkStopFingerprint.hookMethod(
-            scopedHook(stopMethod) {
-                before { param ->
-                    (param.thisObject as? AudioTrack)?.let { SmartLoudnessPatch.stopAudioTrack(it) }
-                }
-            },
-        )
-        XposedHelpers.findAndHookMethod(
-            AudioTrack::class.java,
-            "release",
-            object : XC_MethodHook() {
-                override fun beforeHookedMethod(param: MethodHookParam) {
-                    (param.thisObject as? AudioTrack)?.let { SmartLoudnessPatch.releaseAudioTrack(it) }
-                }
-            },
-        )
+        val sinkCls = AudioSinkPlayFingerprint.method.declaringClass
+        val outputField = sinkCls.declaredFields.first { f ->
+            !Modifier.isStatic(f.modifiers) &&
+                !f.type.isPrimitive &&
+                f.type != Any::class.java &&
+                f.type.declaredFields.any { !Modifier.isStatic(it.modifiers) && it.type == AudioTrack::class.java }
+        }.apply { isAccessible = true }
+        val trackField = outputField.type.declaredFields.first {
+            !Modifier.isStatic(it.modifiers) && it.type == AudioTrack::class.java
+        }.apply { isAccessible = true }
+
+        fun extractTrack(sink: Any?): AudioTrack? {
+            val output = sink?.let { outputField.get(it) } ?: return null
+            return trackField.get(output) as? AudioTrack
+        }
+
+        AudioSinkPlayFingerprint.hookMethod {
+            after { param ->
+                extractTrack(param.thisObject)?.let { SmartLoudnessPatch.startAudioTrack(it) }
+            }
+        }
+        AudioSinkStopFingerprint.hookMethod {
+            before { param ->
+                extractTrack(param.thisObject)?.let { SmartLoudnessPatch.stopAudioTrack(it) }
+            }
+        }
     }
 }

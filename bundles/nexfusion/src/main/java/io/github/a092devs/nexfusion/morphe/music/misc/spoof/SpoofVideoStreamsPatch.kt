@@ -209,14 +209,30 @@ private val cronetUrlRequestHttpMethodField = findFieldDirect {
     ).instructionMatches.first().instruction.fieldRef!!
 }
 
-private object PriorityDataSourceOpenFingerprint : Fingerprint(
-    returnType = "J",
-    parameters = listOf("L"),
-    filters = listOf(
-        string("DataSpec"),
-        methodCall(name = "open", returnType = "J")
-    )
-)
+private val priorityDataSourceOpenMethod = findMethodDirect {
+    val tooLowCtor = priorityTooLowExceptionCtor()
+    val proceedOrThrow = findMethod {
+        matcher {
+            returnType = "void"
+            paramTypes("int")
+            addInvoke {
+                declaredClass = tooLowCtor.declaredClassName
+                name = "<init>"
+            }
+        }
+    }.first()
+    findMethod {
+        matcher {
+            returnType = "long"
+            paramCount = 1
+            addInvoke {
+                declaredClass = proceedOrThrow.declaredClassName
+                name = proceedOrThrow.name
+                paramTypes("int")
+            }
+        }
+    }.first()
+}
 
 private object CronetDataSourceReadFingerprint : Fingerprint(
     returnType = "I",
@@ -399,6 +415,7 @@ val SpoofVideoStreams = patch(
     }
 
     runCatching {
+        classLoader.loadClass("com.google.android.libraries.youtube.media.interfaces.OnesieResponseSelector\$CppProxy")
         OnesieResponseCompatibilityFingerprint.hookMethod {
             before {
                 val arg = it.args.firstOrNull() as? String
@@ -412,7 +429,6 @@ val SpoofVideoStreams = patch(
     // Replace streaming data & player config in CreateStreamingData.<init>.
     runCatching {
         val getStreamingField = ::createStreamingDataGetField.field.apply { isAccessible = true }
-        val setStreamingField = ::createStreamingDataSetField.field.apply { isAccessible = true }
         val videoDetailsFieldOnThis = ::createStreamingDataVideoDetailsField.field.apply { isAccessible = true }
         val playerConfigField = ::createStreamingDataPlayerConfigField.field.apply { isAccessible = true }
         val mediaCommonConfigField = ::abrStateMediaCommonConfigField.field.apply { isAccessible = true }
@@ -425,7 +441,11 @@ val SpoofVideoStreams = patch(
         val playerConfigDefault = playerConfigClass.getDeclaredField("a").apply { isAccessible = true }.get(null)
 
         val videoDetailsClass = videoDetailsFieldOnThis.type
-        val videoIdFieldOnDetails = videoDetailsClass.getDeclaredField("c").apply { isAccessible = true }
+        val videoIdFieldOnDetails = (videoDetailsClass.declaredFields.firstOrNull {
+            it.name == "c" && it.type == String::class.java
+        } ?: videoDetailsClass.declaredFields.first {
+            !Modifier.isStatic(it.modifiers) && it.type == String::class.java
+        }).apply { isAccessible = true }
         val videoLengthField = videoDetailsClass.declaredFields.singleOrNull { it.type == Long::class.javaPrimitiveType }?.apply {
             isAccessible = true
         }
@@ -450,18 +470,16 @@ val SpoofVideoStreams = patch(
         val toByteArrayMethod = playerConfigClass.getMethod("toByteArray")
 
         CreateStreamingDataFingerprint.hookMethod {
-            after { param ->
-                if (!SharedSpoofVideoStreamsPatch.isSpoofingEnabled()) return@after
-                val playerProto = param.args.firstOrNull() ?: return@after
-                val videoDetails = videoDetailsFieldOnProto?.get(playerProto)
-                    ?: videoDetailsFieldOnThis.get(param.thisObject)
-                    ?: return@after
-                val videoId = videoIdFieldOnDetails.get(videoDetails) as? String ?: return@after
+            before { param ->
+                if (!SharedSpoofVideoStreamsPatch.isSpoofingEnabled()) return@before
+                val playerProto = param.args.firstOrNull() ?: return@before
+                val videoDetails = videoDetailsFieldOnProto?.get(playerProto) ?: return@before
+                val videoId = videoIdFieldOnDetails.get(videoDetails) as? String ?: return@before
 
-                val bytes = SharedSpoofVideoStreamsPatch.getStreamingData(videoId, playerProto) ?: return@after
-                val parsedProto = parseFromMethod.invoke(null, playerProtoDefault, bytes) ?: return@after
-                val newStreamingData = getStreamingField.get(parsedProto) ?: return@after
-                setStreamingField.set(param.thisObject, newStreamingData)
+                val bytes = SharedSpoofVideoStreamsPatch.getStreamingData(videoId, playerProto) ?: return@before
+                val parsedProto = parseFromMethod.invoke(null, playerProtoDefault, bytes) ?: return@before
+                val newStreamingData = getStreamingField.get(parsedProto) ?: return@before
+                getStreamingField.set(playerProto, newStreamingData)
 
                 if (videoLengthField != null) {
                     val len = SharedSpoofVideoStreamsPatch.getVideoLengthSeconds(videoId)
@@ -472,8 +490,8 @@ val SpoofVideoStreams = patch(
 
                 val origConfig = playerConfigField.get(playerProto)
                 val origConfigBytes = origConfig?.let { toByteArrayMethod.invoke(it) as? ByteArray }
-                val newConfigBytes = SharedSpoofVideoStreamsPatch.getPlayerConfig(videoId, origConfigBytes) ?: return@after
-                val parsedNewConfig = parseFromMethod.invoke(null, playerConfigDefault, newConfigBytes) ?: return@after
+                val newConfigBytes = SharedSpoofVideoStreamsPatch.getPlayerConfig(videoId, origConfigBytes) ?: return@before
+                val parsedNewConfig = parseFromMethod.invoke(null, playerConfigDefault, newConfigBytes) ?: return@before
 
                 if (SharedSpoofVideoStreamsPatch.hasAndroidMedia(videoId)) {
                     playerConfigField.set(playerProto, parsedNewConfig)
@@ -481,7 +499,7 @@ val SpoofVideoStreams = patch(
                     val newCommon = mediaCommonConfigField.get(parsedNewConfig)
                     val newUstreamer = newCommon?.let { ustreamerConfigField.get(it) }
                     if (newUstreamer != null) {
-                        val origCopy = parseFromMethod.invoke(null, playerConfigDefault, origConfigBytes) ?: return@after
+                        val origCopy = parseFromMethod.invoke(null, playerConfigDefault, origConfigBytes) ?: return@before
                         val origCommon = mediaCommonConfigField.get(origCopy)
                         if (origCommon != null) {
                             ustreamerConfigField.set(origCommon, newUstreamer)
@@ -540,7 +558,7 @@ val SpoofVideoStreams = patch(
     }
 
     runCatching {
-        PriorityDataSourceOpenFingerprint.hookMethod {
+        ::priorityDataSourceOpenMethod.hookMethod {
             after { SharedSpoofVideoStreamsPatch.onPriorityDataSourceOpen() }
         }
     }

@@ -34,13 +34,8 @@ val SpoofFeaturesPatch = patch(
     }
 
     val featuresToEnable = setOf(
-        "com.google.android.feature.PIXEL_EXPERIENCE",
-        "com.google.android.feature.GOOGLE_BUILD",
-        "com.google.android.feature.GOOGLE_EXPERIENCE",
         "com.google.android.apps.photos.NEXUS_PRELOAD",
         "com.google.android.apps.photos.nexus_preload",
-        "com.google.android.apps.photos.PIXEL_PRELOAD",
-        "com.google.android.apps.photos.PIXEL_2016_PRELOAD",
     )
 
     val featuresToDisable = setOf(
@@ -48,6 +43,11 @@ val SpoofFeaturesPatch = patch(
         "com.google.android.apps.photos.PIXEL_2018_PRELOAD",
         "com.google.android.apps.photos.PIXEL_2019_MIDYEAR_PRELOAD",
         "com.google.android.apps.photos.PIXEL_2019_PRELOAD",
+        "com.google.android.feature.PIXEL_EXPERIENCE",
+        "com.google.android.feature.PIXEL_2017_EXPERIENCE",
+        "com.google.android.feature.PIXEL_2018_EXPERIENCE",
+        "com.google.android.feature.PIXEL_2019_MIDYEAR_EXPERIENCE",
+        "com.google.android.feature.PIXEL_2019_EXPERIENCE",
         "com.google.android.feature.PIXEL_2020_MIDYEAR_EXPERIENCE",
         "com.google.android.feature.PIXEL_2020_EXPERIENCE",
         "com.google.android.feature.PIXEL_2021_MIDYEAR_EXPERIENCE",

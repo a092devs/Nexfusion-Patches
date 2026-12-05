@@ -7,6 +7,14 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.27
+
+- **YouTube Music**
+  * **Smart loudness control**: Fixed an app crash when starting song playback.
+  * **Spoof video streams**: Improved stream and player config spoofing reliability during playback.
+- **Google Photos**
+  * **Spoof features**: Updated Pixel XL device spoofing so unlimited original-quality backup works properly on newer Google Photos versions.
+
 ## 5.1.26
 
 - **YouTube Music**
