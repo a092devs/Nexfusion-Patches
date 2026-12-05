@@ -7,6 +7,12 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.30
+
+- Reduced bundle size to ~21.7 MB by trimming native subtitle binaries and keeping the top 40 languages.
+- Synced latest YouTube & YouTube Music updates (SoundProof artist whitelist, community post options, feed refresh, playback, and glass menu fixes).
+- Improved Google Photos Pixel spoofing on Android 16/17.
+
 ## 5.1.29
 
 - **YouTube, YouTube Music & Reddit**

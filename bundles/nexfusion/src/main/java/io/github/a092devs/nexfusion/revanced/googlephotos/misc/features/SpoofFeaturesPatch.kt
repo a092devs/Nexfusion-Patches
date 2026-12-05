@@ -27,42 +27,64 @@ val SpoofFeaturesPatch = patch(
         "DISPLAY" to "QP1A.191005.007.A3",
         "TAGS" to "release-keys",
         "TYPE" to "user",
-        "FINGERPRINT" to "google/marlin/marlin:10/QP1A.191005.007.A3/5972272:user/release-keys"
+        "FINGERPRINT" to "google/marlin/marlin:10/QP1A.191005.007.A3/5972272:user/release-keys",
+        "BRAND_FOR_ATTESTATION" to "google",
+        "MANUFACTURER_FOR_ATTESTATION" to "Google",
+        "DEVICE_FOR_ATTESTATION" to "marlin",
+        "PRODUCT_FOR_ATTESTATION" to "marlin",
+        "MODEL_FOR_ATTESTATION" to "Pixel XL",
     )
 
     val buildClazz = Build::class.java
-    val unsafe = runCatching {
-        val uClass = Class.forName("sun.misc.Unsafe")
-        val f = uClass.getDeclaredField("theUnsafe").apply { isAccessible = true }
-        f.get(null)
-    }.getOrNull()
-    val staticFieldBase = unsafe?.let {
-        runCatching { it.javaClass.getMethod("staticFieldBase", java.lang.reflect.Field::class.java) }.getOrNull()
-    }
-    val staticFieldOffset = unsafe?.let {
-        runCatching { it.javaClass.getMethod("staticFieldOffset", java.lang.reflect.Field::class.java) }.getOrNull()
-    }
-    val putObject = unsafe?.let {
-        runCatching { it.javaClass.getMethod("putObject", Any::class.java, Long::class.javaPrimitiveType, Any::class.java) }.getOrNull()
-    }
+    val unsafeEntries = listOfNotNull(
+        runCatching {
+            val uClass = Class.forName("sun.misc.Unsafe")
+            val f = uClass.getDeclaredField("theUnsafe").apply { isAccessible = true }
+            val inst = f.get(null)!!
+            Triple(
+                inst,
+                uClass.getMethod("staticFieldBase", java.lang.reflect.Field::class.java),
+                uClass.getMethod("staticFieldOffset", java.lang.reflect.Field::class.java) to
+                    uClass.getMethod("putObject", Any::class.java, Long::class.javaPrimitiveType, Any::class.java),
+            )
+        }.getOrNull(),
+        runCatching {
+            val uClass = Class.forName("jdk.internal.misc.Unsafe")
+            val inst = runCatching {
+                uClass.getDeclaredField("theUnsafe").apply { isAccessible = true }.get(null)
+            }.getOrElse {
+                uClass.getMethod("getUnsafe").invoke(null)
+            }!!
+            Triple(
+                inst,
+                uClass.getMethod("staticFieldBase", java.lang.reflect.Field::class.java),
+                uClass.getMethod("staticFieldOffset", java.lang.reflect.Field::class.java) to
+                    uClass.getMethod("putReference", Any::class.java, Long::class.javaPrimitiveType, Any::class.java),
+            )
+        }.getOrNull(),
+    )
 
     var buildSpoofCount = 0
     for ((k, v) in buildInfo) {
+        val field = runCatching { buildClazz.getDeclaredField(k).apply { isAccessible = true } }.getOrNull() ?: continue
         val ok = runCatching {
             XposedHelpers.setStaticObjectField(buildClazz, k, v)
             true
         }.getOrElse {
             // Android 15-17 ART boot image marks Build static final fields read-only to Field.set;
-            // fall back to Unsafe.putObject on the static field base + offset.
-            runCatching {
-                val field = buildClazz.getDeclaredField(k).apply { isAccessible = true }
-                val base = staticFieldBase!!.invoke(unsafe, field)
-                val offset = staticFieldOffset!!.invoke(unsafe, field) as Long
-                putObject!!.invoke(unsafe, base, offset, v)
-                true
-            }.onFailure { err ->
-                PatcherLog.info(err) { "NexFusion Photos: failed to set Build.$k" }
-            }.getOrDefault(false)
+            // fall back to Unsafe.putObject / putReference on the static field base + offset.
+            unsafeEntries.any { (unsafeInst, baseM, offsetAndPut) ->
+                runCatching {
+                    val base = baseM.invoke(unsafeInst, field)
+                    val offset = offsetAndPut.first.invoke(unsafeInst, field) as Long
+                    offsetAndPut.second.invoke(unsafeInst, base, offset, v)
+                    true
+                }.getOrDefault(false)
+            }.also { succeeded ->
+                if (!succeeded) {
+                    PatcherLog.info(it) { "NexFusion Photos: failed to set Build.$k" }
+                }
+            }
         }
         if (ok) buildSpoofCount++
     }
@@ -96,6 +118,16 @@ val SpoofFeaturesPatch = patch(
             "ro.product.odm.device" to "marlin",
             "ro.product.odm.name" to "marlin",
             "ro.product.odm.model" to "Pixel XL",
+            "ro.product.product.brand" to "google",
+            "ro.product.product.manufacturer" to "Google",
+            "ro.product.product.device" to "marlin",
+            "ro.product.product.name" to "marlin",
+            "ro.product.product.model" to "Pixel XL",
+            "ro.product.system_ext.brand" to "google",
+            "ro.product.system_ext.manufacturer" to "Google",
+            "ro.product.system_ext.device" to "marlin",
+            "ro.product.system_ext.name" to "marlin",
+            "ro.product.system_ext.model" to "Pixel XL",
             "ro.build.id" to "QP1A.191005.007.A3",
             "ro.build.display.id" to "QP1A.191005.007.A3",
             "ro.build.tags" to "release-keys",
@@ -174,14 +206,23 @@ val SpoofFeaturesPatch = patch(
 
     val hookedPmClasses = Collections.newSetFromMap(WeakHashMap<Class<*>, Boolean>())
     fun hookPmClass(pmClass: Class<*>) {
-        synchronized(hookedPmClasses) {
-            if (!hookedPmClasses.add(pmClass)) return
+        var cur: Class<*>? = pmClass
+        while (cur != null && cur != Any::class.java) {
+            val target = cur
+            val added = synchronized(hookedPmClasses) { hookedPmClasses.add(target) }
+            if (added) {
+                runCatching { XposedBridge.hookAllMethods(target, "hasSystemFeature", hook) }
+                    .onFailure { PatcherLog.info(it) { "NexFusion Photos: hasSystemFeature hook failed on ${target.name}" } }
+                runCatching { XposedBridge.hookAllMethods(target, "getSystemAvailableFeatures", availableFeaturesHook) }
+                    .onFailure { PatcherLog.info(it) { "NexFusion Photos: getSystemAvailableFeatures hook failed on ${target.name}" } }
+            }
+            cur = cur.superclass
         }
-        runCatching { XposedBridge.hookAllMethods(pmClass, "hasSystemFeature", hook) }
-            .onFailure { PatcherLog.info(it) { "NexFusion Photos: hasSystemFeature hook failed on ${pmClass.name}" } }
-        runCatching { XposedBridge.hookAllMethods(pmClass, "getSystemAvailableFeatures", availableFeaturesHook) }
-            .onFailure { PatcherLog.info(it) { "NexFusion Photos: getSystemAvailableFeatures hook failed on ${pmClass.name}" } }
     }
+
+    runCatching {
+        hookPmClass(appContext.packageManager.javaClass)
+    }.onFailure { PatcherLog.info(it) { "NexFusion Photos: appContext.packageManager hook failed" } }
 
     runCatching {
         val apm = classLoader.loadClass("android.app.ApplicationPackageManager")
@@ -191,9 +232,21 @@ val SpoofFeaturesPatch = patch(
     for (oemPm in listOf(
         "android.app.OplusApplicationPackageManager",
         "android.app.OppoApplicationPackageManager",
+        "android.app.MiuiApplicationPackageManager",
+        "miui.app.MiuiApplicationPackageManager",
+        "android.app.HyperApplicationPackageManager",
     )) {
         runCatching {
             XposedHelpers.findClassIfExists(oemPm, classLoader)?.let { hookPmClass(it) }
+        }
+    }
+
+    // Also hook IPackageManager.hasSystemFeature in case Android 17 / ColorOS 17 queries it directly.
+    runCatching {
+        val at = classLoader.loadClass("android.app.ActivityThread")
+        val ipm = at.getMethod("getPackageManager").invoke(null)
+        if (ipm != null) {
+            XposedBridge.hookAllMethods(ipm.javaClass, "hasSystemFeature", hook)
         }
     }
 

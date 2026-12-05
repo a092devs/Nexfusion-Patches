@@ -7,10 +7,12 @@ import io.github.a092devs.nexfusion.morphe.music.misc.mediasession.MediaSessionH
 import io.github.a092devs.nexfusion.morphe.music.misc.mediasession.setMetadataWithSessionHooks
 import io.github.a092devs.nexfusion.morphe.music.misc.settings.PreferenceScreen
 import io.github.a092devs.nexfusion.morphe.music.misc.settings.SettingsHook
+import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.InputType
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.NonInteractivePreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceCategory
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceScreenPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
+import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.TextPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.screenInfoPreferenceCategory
 import io.github.a092devs.nexfusion.patch
 
@@ -36,6 +38,7 @@ val SoundProof = patch(
                     titleKey = "morphe_toast_on_skip_title",
                     summary = true
                 ),
+                TextPreference("morphe_music_soundproof_artist_whitelist", inputType = InputType.TEXT_MULTI_LINE),
                 PreferenceCategory(
                     key = "morphe_music_soundproof_threshold",
                     sorting = PreferenceScreenPreference.Sorting.UNSORTED,

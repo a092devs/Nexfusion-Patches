@@ -5,7 +5,10 @@ import io.github.a092devs.nexfusion.compat.XposedBridge
 import io.github.a092devs.nexfusion.compat.XposedHelpers
 import io.github.a092devs.nexfusion.PatcherLog
 import io.github.a092devs.nexfusion.PatchExecutor
+import io.github.a092devs.nexfusion.morphe.findMethodListDirect
+import org.luckypray.dexkit.query.enums.StringMatchType
 import java.lang.reflect.Field
+import java.lang.reflect.Modifier
 import java.util.concurrent.ConcurrentHashMap
 
 // Ported from jasonwu1994/Gboard-patches (GPL-3.0) and Akshayykadam/PixelBoard (GPL-3.0):
@@ -331,6 +334,33 @@ fun PatchExecutor.enableGboardRoundedKeysPreference() {
     )
 }
 
+private val gboard_flagGetterMethods = findMethodListDirect {
+    val clinit = findMethod {
+        matcher { usingStrings(listOf("enable_clipboard_history"), StringMatchType.Equals) }
+    }.firstOrNull() ?: return@findMethodListDirect emptyList()
+
+    val retTypes = clinit.invokes
+        .map { it.returnTypeName }
+        .filter { it.isNotBlank() && it != "void" && !it.startsWith("java.") }
+        .distinct()
+
+    val flagClasses = retTypes.flatMap { retType ->
+        val retCls = findClass { matcher { className(retType) } }.firstOrNull() ?: return@flatMap emptyList()
+        if (Modifier.isInterface(retCls.modifiers)) {
+            findClass { matcher { interfaces { add(retCls.name) } } }
+        } else {
+            listOf(retCls)
+        }
+    }
+
+    flagClasses.flatMap { cls ->
+        cls.methods.filter { m ->
+            m.name == "g" && m.paramCount == 0 && m.returnTypeName == "java.lang.Object" &&
+                !Modifier.isAbstract(m.modifiers) && !Modifier.isStatic(m.modifiers)
+        }
+    }
+}
+
 /**
  * Registers [entries] and installs the shared value-getter hook on first use. Called from each
  * Gboard patch while it runs, so a disabled patch never contributes its flags.
@@ -368,6 +398,21 @@ fun PatchExecutor.gboardFlagOverrides(vararg entries: Pair<String, FlagOverride>
         runCatching {
             XposedBridge.hookAllMethods(flagClass, "g", hook)
             hooked++
+        }
+    }
+
+    if (hooked == 0) {
+        // Dynamic DexKit fallback for newer Gboard betas/releases (e.g. 18.8.3-beta+) where
+        // the obfuscated Phenotype flag class name is not yet in KNOWN_FLAG_CLASS_NAMES.
+        runCatching {
+            for (dm in ::gboard_flagGetterMethods.dexMethodList) {
+                runCatching {
+                    XposedBridge.hookMethod(dm.getMethodInstance(classLoader), hook)
+                    hooked++
+                }
+            }
+        }.onFailure {
+            PatcherLog.info(it) { "NexFusion: Gboard DexKit flag fallback failed" }
         }
     }
 

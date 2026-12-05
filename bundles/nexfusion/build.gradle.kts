@@ -25,12 +25,29 @@ android {
 
     defaultConfig {
         applicationId = "io.github.a092devs.nexfusion"
-        versionCode = 167
+        versionCode = 168
         val patchVersion = Properties().apply {
             rootProject.file("morphe-patches/gradle.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
         }["version"]
-        versionName = "5.1.29"
+        versionName = "5.1.30"
         buildConfigField("String", "PATCH_VERSION", "\"$patchVersion\"")
+        resourceConfigurations += listOf(
+            "en",
+            "zh-rCN", "zh-rTW",
+            "es-rES", "pt-rBR", "pt-rPT",
+            "hi-rIN", "ar-rSA", "bn-rBD",
+            "ru-rRU", "ja-rJP", "ko-rKR",
+            "fr-rFR", "de-rDE", "in-rID",
+            "tr-rTR", "vi-rVN", "it-rIT",
+            "pl-rPL", "uk-rUA", "th-rTH",
+            "fa-rIR", "nl-rNL", "ms-rMY",
+            "fil-rPH",
+            "ur-rIN", "ta-rIN", "te-rIN",
+            "mr-rIN", "gu-rIN", "kn-rIN",
+            "ml-rIN", "pa-rIN", "ro-rRO",
+            "cs-rCZ", "hu-rHU", "el-rGR",
+            "sv-rSE", "iw-rIL", "az-rAZ",
+        )
     }
     packaging {
         resources {
@@ -99,7 +116,6 @@ dependencies {
     implementation(libs.collections4)
     implementation(libs.lang3)
     implementation(libs.hiddenapi)
-    implementation(files("libs/libass-jni-0.1.2.aar"))
     implementation("io.github.fastfilter.fastfilter_java:fastfilter:1.0.5")
 }
 

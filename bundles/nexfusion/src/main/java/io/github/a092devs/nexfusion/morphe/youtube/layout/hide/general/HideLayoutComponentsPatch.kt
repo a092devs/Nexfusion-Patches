@@ -364,7 +364,15 @@ val HideLayoutComponents = patch(
         SwitchPreference("morphe_hide_album_cards", summary = true),
         SwitchPreference("morphe_hide_artist_cards", summary = true),
         SwitchPreference("morphe_hide_channel_buttons", summary = true),
-        SwitchPreference("morphe_hide_community_posts"),
+        PreferenceScreenPreference(
+            key = "morphe_hide_community_posts_screen",
+            titleKey = "morphe_hide_community_posts_title",
+            preferences = setOf(
+                SwitchPreference("morphe_hide_community_posts_channel", titleKey = "morphe_hide_in_channel_page_title"),
+                SwitchPreference("morphe_hide_community_posts_home", titleKey = "morphe_hide_shorts_home_title"),
+                SwitchPreference("morphe_hide_community_posts_subscriptions", titleKey = "morphe_hide_shorts_subscriptions_title")
+            )
+        ),
         PreferenceScreenPreference(
             key = "morphe_post_buttons_screen",
             sorting = Sorting.UNSORTED,
