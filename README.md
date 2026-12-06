@@ -107,8 +107,10 @@ A `.nxb` file is a signed APK container loaded directly into process memory by N
 
 ### Curated Distributions
 
-- **`nexfusion`:** Streaming core patches for YouTube, YouTube Music, and Google Photos cloud storage spoofing.
-- **`nexfusion` (`NexFusion Patches`):** Unified community runtime distribution covering **9 supported application targets** in a single `.nxb` package. (Discord, LinkedIn, Crunchyroll, Instagram, Proton VPN, 1.1.1.1, and X have moved to [NexFusion-Extras](https://github.com/a092devs/NexFusion-Extras).)
+- **`Nexfusion-Patches`:** Unified community runtime patch distribution covering **9 supported application targets**:
+  - 🎥 **Video & Audio:** YouTube, YouTube Music, Spotify
+  - 💬 **Social Networks:** Reddit
+  - 🛠️ **System, Productivity & Utilities:** Google Photos, Gboard, Gmail, Google App (Discover), Google Maps
 
 ---
 
@@ -144,7 +146,7 @@ A `.nxb` file is a signed APK container loaded directly into process memory by N
 |---|---|---|
 | **Google Photos** | `com.google.android.apps.photos` | Device spoofing for unlimited original-quality Google Photos cloud storage backup, DCIM folder backup control. |
 | **Google Maps** | `com.google.android.apps.maps` | Sponsored pin and search ad suppression, high refresh rate unlock (90/120 Hz), telemetry blocking, hide AI clutter, AMOLED black theme. |
-| **Gboard** | `com.google.android.inputmethod.latin` | Rounded keycap styling and expressive UI borders; Google Sans Flex typography & GM3 Expressive styling; proactive post-correction undo controls; Quick & Magic Emoji (Emojify); expanded AI writing tools (proofread across apps, streaming UI, inline replace button); spellchecker chips UI; scan text OCR; screenshot chips & clipboard paste suggestions; spacebar cursor trackpad gesture control. Verified targets: 18.5.6, 18.5.4, 18.5.3, 18.4.1. |
+| **Gboard** | `com.google.android.inputmethod.latin` | NexFusion settings, new toolbar menu, key shapes, cursor trackpad, close button on suggestions, grammar check, Bluetooth mic, modern haptics, clipboard enhancements, top toolbar item count, remove translate limit, force incognito mode, disable Phenotype sync, bypass signature check. |
 | **Gmail** | `com.google.android.gm` | Suppress sponsored promotional and advertising cards in personal inboxes. |
 | **Google App (Discover)** | `com.google.android.googlequicksearchbox` | Filter sponsored cards, shopping ads, and promotional content in the Discover feed. |
 
