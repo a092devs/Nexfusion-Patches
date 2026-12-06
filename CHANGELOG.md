@@ -7,6 +7,13 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.34
+
+- **YouTube Music**
+  * Fixed **Crossfade** volume curve not fading outgoing and incoming tracks when transitioning
+- **Google Photos**
+  * Rebuilt device spoofing and DCIM backup folder control
+
 ## 5.1.33
 
 - **YouTube**

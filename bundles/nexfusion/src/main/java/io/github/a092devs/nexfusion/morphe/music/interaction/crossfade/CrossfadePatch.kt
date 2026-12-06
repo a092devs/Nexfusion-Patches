@@ -181,6 +181,36 @@ private val playerFactoryMethod = findMethodDirect {
     }.first()
 }
 
+private val playerSetVolumeDexMethod = findMethodDirect {
+    val exoCls = findClass {
+        matcher { className = EXO_PLAYER_TYPE }
+    }.first()
+    val playerIfaceName = exoCls.interfaces.firstOrNull()?.name ?: EXO_PLAYER_TYPE
+    val exoImplName = exoPlayerImplSeekToMethod(this).className
+    val candidates = findMethod {
+        matcher {
+            declaredClass = exoImplName
+            returnType = "void"
+            paramTypes("float")
+        }
+    }
+    val ifaceCandidates = findMethod {
+        matcher {
+            declaredClass = playerIfaceName
+            returnType = "void"
+            paramTypes("float")
+        }
+    }
+    val ifaceNames = ifaceCandidates.map { it.name }.toSet()
+    val matching = candidates.filter { it.name in ifaceNames }
+    matching.firstOrNull { m -> m.name == "setVolume" }
+        ?: matching.firstOrNull { m ->
+            // setPlaybackSpeed constructs PlaybackParameters; setVolume does not.
+            m.invokes.none { inv -> inv.declaredClassName.contains("PlaybackParameters") }
+        }
+        ?: ifaceCandidates.first()
+}
+
 private val sleepTimerSetterMethod = findMethodDirect {
     val enumCls = findClass {
         matcher {
@@ -389,13 +419,30 @@ private class CrossfadeEnvironment(
     private val coordinatorVolumeField: Field?
     private val medialibChainField: Field?
 
+    private val playerInterfaceCls = exoPlayerCls.interfaces.firstOrNull()
     private val getPlaybackStateMethod = findExoMethod("getPlaybackState")
     private val getCurrentPosMethod = findExoMethod("getCurrentPosition")
     private val getDurationMethod = findExoMethod("getDuration")
     private val setVolumeMethod = findExoMethod("setVolume", Float::class.javaPrimitiveType!!)
+        ?: runCatching {
+            val dm = with(executor) { ::playerSetVolumeDexMethod.method }
+            exoPlayerCls.getMethod(dm.name, Float::class.javaPrimitiveType!!).apply { isAccessible = true }
+        }.getOrNull()
+        ?: playerInterfaceCls?.methods?.firstOrNull {
+            it.returnType == Void.TYPE && it.parameterCount == 1 && it.parameterTypes[0] == Float::class.javaPrimitiveType
+        }?.apply { isAccessible = true }
     private val setPlayWhenReadyMethod = findExoMethod("setPlayWhenReady", Boolean::class.javaPrimitiveType!!)
+        ?: playerInterfaceCls?.methods?.firstOrNull {
+            it.returnType == Void.TYPE && it.parameterCount == 1 && it.parameterTypes[0] == Boolean::class.javaPrimitiveType
+        }?.apply { isAccessible = true }
     private val setVideoSurfaceMethod = findExoMethod("setVideoSurface", Surface::class.java)
+        ?: playerInterfaceCls?.methods?.firstOrNull {
+            it.returnType == Void.TYPE && it.parameterCount == 1 && it.parameterTypes[0] == Surface::class.java
+        }?.apply { isAccessible = true }
     private val seekToMethod = findExoMethod("seekTo", Long::class.javaPrimitiveType!!)
+        ?: playerInterfaceCls?.methods?.firstOrNull {
+            it.returnType == Void.TYPE && it.parameterCount == 1 && it.parameterTypes[0] == Long::class.javaPrimitiveType
+        }?.apply { isAccessible = true }
 
     private fun findExoMethod(name: String, vararg params: Class<*>): Method? =
         runCatching { exoPlayerCls.getMethod(name, *params).apply { isAccessible = true } }.getOrNull()
