@@ -7,6 +7,10 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.32
+
+- **Gboard**: Restored AI Writing Tools, Rambler & Advanced Voice Typing, Scan text (OCR), Sign-to-Text, Rounded keycaps, Google Sans Flex, Smart Compose, Spell checker chips, Emoji & Undo controls, Extended clipboard, Split keyboard, Quick insert, Keypress haptics, and more, with all duplicate options removed.
+
 ## 5.1.31
 
 - **YouTube & YouTube Music**: Fixed navigation bar spacing after closing comments and the player, wide search bar button visibility with auto feed refresh disabled, empty feed gaps from hidden elements, stream spoofing, and animated artwork support.
