@@ -7,6 +7,8 @@ import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterWithin
 import io.github.a092devs.nexfusion.morphe.Opcode
 import io.github.a092devs.nexfusion.morphe.ResourceType
 import io.github.a092devs.nexfusion.morphe.accessFlags
+import io.github.a092devs.nexfusion.morphe.anyInstruction
+import io.github.a092devs.nexfusion.morphe.checkCast
 import io.github.a092devs.nexfusion.morphe.fieldAccess
 import io.github.a092devs.nexfusion.morphe.findFieldDirect
 import io.github.a092devs.nexfusion.morphe.findFieldFromToString
@@ -214,6 +216,25 @@ internal object QualityListStyleFingerprint : Fingerprint(
     )
 )
 
+internal val QualityMenuControllerStyleField = findFieldDirect {
+    val cls = QualityListStyleFingerprint().declaredClass!!
+    val ctor = cls.findMethod { matcher { name = "<init>" } }.single()
+    ctor.usingFields.first {
+        it.field.declaredClassName == cls.name && it.field.typeName == "int"
+    }.field
+}
+
+internal val QualityMenuStyleCheckMethod = findMethodDirect {
+    val cls = QualityListStyleFingerprint().declaredClass!!
+    cls.findMethod {
+        matcher {
+            modifiers = java.lang.reflect.Modifier.STATIC
+            returnType = "boolean"
+            paramTypes("int", "boolean")
+        }
+    }.single()
+}
+
 internal object SheetWindowLayoutFingerprint : Fingerprint(
     returnType = "V",
     parameters = listOf(),
@@ -222,5 +243,205 @@ internal object SheetWindowLayoutFingerprint : Fingerprint(
         methodCall(definingClass = "Landroid/content/res/TypedArray;", name = "getDimension"),
         methodCall(definingClass = "Landroid/view/Window;", name = "setLayout"),
         methodCall(definingClass = "Landroid/view/Window;", name = "setBackgroundDrawable")
+    )
+)
+
+internal object VideoQualitySettingEnumFingerprint : Fingerprint(
+    name = "<clinit>",
+    filters = listOf(
+        string("VIDEO_QUALITY_SETTING_ADVANCED_MENU"),
+        fieldAccess(
+            opcode = Opcode.SPUT_OBJECT,
+            definingClass = "this",
+            location = MatchAfterWithin(5)
+        )
+    )
+)
+
+internal val VideoQualityAdvancedMenuField = findFieldDirect {
+    VideoQualitySettingEnumFingerprint.instructionMatches.last().instruction.fieldRef!!
+}
+
+internal val VideoQualitySettingMethod = findMethodDirect {
+    val settingType = "L${VideoQualityAdvancedMenuField(this).declaredClassName.replace('.', '/')};"
+    Fingerprint(
+        accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+        returnType = settingType,
+        parameters = listOf("Ljava/lang/String;"),
+        filters = listOf(
+            methodCall(
+                definingClass = "Ljava/util/Map;",
+                name = "get"
+            ),
+            checkCast(settingType)
+        )
+    )()
+}
+
+internal object LastSelectedVideoQualityConstructorFingerprint : Fingerprint(
+    name = "<init>",
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.CONSTRUCTOR),
+    parameters = listOf("L", "I", "L"),
+    filters = listOf(
+        fieldAccess(
+            opcode = Opcode.IPUT_WIDE,
+            definingClass = "this",
+            type = "J"
+        ),
+        fieldAccess(
+            opcode = Opcode.IPUT_OBJECT,
+            definingClass = "this",
+            type = "Ljava/lang/String;"
+        ),
+        string("last_playback_start_timestamp"),
+        fieldAccess(
+            opcode = Opcode.IPUT_WIDE,
+            definingClass = "this",
+            type = "J"
+        ),
+        fieldAccess(
+            opcode = Opcode.IPUT,
+            definingClass = "this",
+            type = "I"
+        ),
+        fieldAccess(
+            opcode = Opcode.IPUT,
+            definingClass = "this",
+            type = "I"
+        )
+    )
+)
+
+internal val LastSelectedSelectedTimeField = findFieldDirect {
+    LastSelectedVideoQualityConstructorFingerprint.instructionMatches[0].instruction.fieldRef!!
+}
+
+internal val LastSelectedVideoIdField = findFieldDirect {
+    LastSelectedVideoQualityConstructorFingerprint.instructionMatches[1].instruction.fieldRef!!
+}
+
+internal val LastSelectedPlaybackStartTimeField = findFieldDirect {
+    LastSelectedVideoQualityConstructorFingerprint.instructionMatches[3].instruction.fieldRef!!
+}
+
+internal val LastSelectedResolutionField = findFieldDirect {
+    LastSelectedVideoQualityConstructorFingerprint.instructionMatches[4].instruction.fieldRef!!
+}
+
+internal val LastSelectedDirectionField = findFieldDirect {
+    LastSelectedVideoQualityConstructorFingerprint.instructionMatches[5].instruction.fieldRef!!
+}
+
+private fun videoQualityConstraintFingerprint(
+    lastSelectedType: String,
+    settingDefiningClass: String,
+    settingMethodName: String,
+) = Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    parameters = listOf("Z", "L", "Ljava/lang/String;", "L"),
+    filters = listOf(
+        methodCall(returnType = lastSelectedType),
+        methodCall(
+            definingClass = settingDefiningClass,
+            name = settingMethodName
+        )
+    )
+)
+
+internal val VideoQualityConstraintMethod = findMethodDirect {
+    val lastSelectedType = "L${LastSelectedResolutionField(this).declaredClassName.replace('.', '/')};"
+    val setting = VideoQualitySettingMethod(this)
+    val settingClass = "L${setting.declaredClassName.replace('.', '/')};"
+    videoQualityConstraintFingerprint(lastSelectedType, settingClass, setting.name)()
+}
+
+internal val VideoQualityConstraintGetLastSelectedMethod = findMethodDirect {
+    val lastSelectedType = "L${LastSelectedResolutionField(this).declaredClassName.replace('.', '/')};"
+    val setting = VideoQualitySettingMethod(this)
+    val settingClass = "L${setting.declaredClassName.replace('.', '/')};"
+    videoQualityConstraintFingerprint(lastSelectedType, settingClass, setting.name)
+        .instructionMatches[0].instruction.methodRef!!
+}
+
+internal object MorpheVideoIdParentFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "[L",
+    parameters = listOf("L"),
+    filters = listOf(
+        literal(524288L)
+    )
+)
+
+internal object MorpheVideoIdFingerprint : Fingerprint(
+    classFingerprint = MorpheVideoIdParentFingerprint,
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = listOf("L"),
+    filters = listOf(
+        methodCall(opcode = Opcode.INVOKE_INTERFACE, returnType = "Ljava/lang/String;"),
+        opcode(Opcode.MOVE_RESULT_OBJECT, location = MatchAfterImmediately()),
+        anyInstruction(
+            methodCall(definingClass = "Ljava/util/Map;", name = "put"),
+            methodCall(
+                opcode = Opcode.INVOKE_VIRTUAL,
+                returnType = "V",
+                parameters = listOf("Ljava/lang/String;", "L")
+            ),
+            location = MatchAfterWithin(6)
+        ),
+        opcode(Opcode.RETURN_VOID, location = MatchAfterImmediately())
+    )
+)
+
+internal val PlayingVideoCpnMethod = findMethodDirect {
+    MorpheVideoIdFingerprint()
+}
+
+internal val PlayingVideoCpnField = findFieldDirect {
+    val vidMethod = PlayingVideoCpnMethod(this)
+    val defClass = "L${vidMethod.declaredClassName.replace('.', '/')};"
+    val paramType = "L${vidMethod.paramTypeNames.first().replace('.', '/')};"
+    Fingerprint(
+        definingClass = defClass,
+        name = vidMethod.name,
+        returnType = "V",
+        parameters = listOf(paramType),
+        filters = listOf(
+            fieldAccess(
+                opcode = Opcode.IGET_OBJECT,
+                definingClass = paramType,
+                type = "Ljava/lang/String;"
+            ),
+            fieldAccess(
+                opcode = Opcode.IPUT_OBJECT,
+                definingClass = "this",
+                type = "Ljava/lang/String;",
+                location = MatchAfterImmediately()
+            )
+        )
+    ).instructionMatches[1].instruction.fieldRef!!
+}
+
+internal object PlaybackControllerSetVideoFormatsFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.FINAL),
+    returnType = "Z",
+    parameters = listOf("Z"),
+    filters = listOf(
+        fieldAccess(
+            opcode = Opcode.IGET_OBJECT,
+            definingClass = "this",
+            type = "Lcom/google/android/libraries/youtube/media/interfaces/PlaybackController;"
+        ),
+        opcode(Opcode.IF_NEZ, location = MatchAfterImmediately()),
+        opcode(Opcode.IF_EQZ, location = MatchAfterWithin(3)),
+        opcode(Opcode.SGET_OBJECT, location = MatchAfterImmediately())
+    )
+)
+
+internal object AsyncMediaFetchControllerSetVideoFormatsFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf("L", "Z"),
+    filters = listOf(
+        literal(45779716L)
     )
 )

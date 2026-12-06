@@ -18,6 +18,7 @@ import io.github.a092devs.nexfusion.morphe.youtube.misc.proto.elementProtoParser
 import io.github.a092devs.nexfusion.morphe.youtube.misc.recyclerviewtree.addRecyclerViewTreeHook
 import io.github.a092devs.nexfusion.morphe.youtube.misc.recyclerviewtree.recyclerViewTreeHook
 import io.github.a092devs.nexfusion.patch
+import io.github.a092devs.nexfusion.scopedHook
 
 val AdvancedVideoQualityMenu = patch {
     dependsOn(
@@ -70,11 +71,35 @@ val AdvancedVideoQualityMenu = patch {
     addLithoFilter(AdvancedVideoQualityMenuFilter())
     hookElement(AdvancedVideoQualityMenuPatch::setShortsQuickQualityMenu)
 
+    val controllerStyleField = ::QualityMenuControllerStyleField.field.apply {
+        isAccessible = true
+    }
+    val currentStyleController = ThreadLocal<Any?>()
     QualityListStyleFingerprint.hookMethod {
         before { param ->
-            param.args[1] = AdvancedVideoQualityMenuPatch.getQualityListStyle(param.args[1] as Int)
+            currentStyleController.set(param.thisObject)
+            val currentStyle = controllerStyleField.getInt(param.thisObject)
+            val newStyle = AdvancedVideoQualityMenuPatch.getQualityListStyle(currentStyle)
+            if (newStyle != currentStyle) {
+                controllerStyleField.setInt(param.thisObject, newStyle)
+            }
+        }
+        after {
+            currentStyleController.remove()
         }
     }
+    QualityListStyleFingerprint.hookMethod(scopedHook(::QualityMenuStyleCheckMethod.member) {
+        before { param ->
+            val currentStyle = param.args[0] as Int
+            val newStyle = AdvancedVideoQualityMenuPatch.getQualityListStyle(currentStyle)
+            if (newStyle != currentStyle) {
+                param.args[0] = newStyle
+                currentStyleController.get()?.let { controller ->
+                    controllerStyleField.setInt(controller, newStyle)
+                }
+            }
+        }
+    })
 
     QualityListMenuViewFingerprint.hookMethod {
         after { param ->

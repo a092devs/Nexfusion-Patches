@@ -7,6 +7,20 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.33
+
+- **YouTube**
+  * Fixed **Remember video quality** not saving/applying manual quality switches
+  * Fixed max/default quality fallback (picks highest available instead of dropping to `720p`)
+  * Fixed `Quality` label in the Settings menu showing outdated quality after switching
+  * Fixed black background on glass quality/flyout submenus
+  * Added **Shorts ambient mode** setting
+- **YT Music**
+  * Fixed black background on glass flyout submenus
+  * Fixed queue reshuffling when using "Play next" or "Add to queue"
+- **Reddit & Upstream**
+  * Synced Morphe `dev` updates (Reddit `2026.49.0`, Snap feed scrolling, glass nav bar updates, and YT/YTM fixes)
+
 ## 5.1.32
 
 - **Gboard**: Restored AI Writing Tools, Rambler & Advanced Voice Typing, Scan text (OCR), Sign-to-Text, Rounded keycaps, Google Sans Flex, Smart Compose, Spell checker chips, Emoji & Undo controls, Extended clipboard, Split keyboard, Quick insert, Keypress haptics, and more, with all duplicate options removed.

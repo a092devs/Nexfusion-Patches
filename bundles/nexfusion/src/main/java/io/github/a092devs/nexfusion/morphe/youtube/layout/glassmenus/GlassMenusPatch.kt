@@ -1,7 +1,10 @@
 package io.github.a092devs.nexfusion.morphe.youtube.layout.glassmenus
 
 import android.app.Dialog
+import android.graphics.drawable.Drawable
+import android.view.View
 import app.morphe.extension.shared.patches.glassmenus.GlassMenusPatch as GlassMenusExt
+import app.morphe.extension.shared.ui.SheetBottomDialog
 import io.github.a092devs.nexfusion.hookMethod
 import io.github.a092devs.nexfusion.morphe.Fingerprint
 import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterWithin
@@ -13,9 +16,15 @@ import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.NonIn
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceScreenPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceScreenPreference.Sorting
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
+import io.github.a092devs.nexfusion.morphe.youtube.layout.flyout.flyoutPatch
+import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.ambientmode.LithoOnBoundsChangeFingerprint
+import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.ambientmode.LithoOnBoundsChangeLegacyFingerprint
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.VersionCheck
+import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_30_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.PreferenceScreen
 import io.github.a092devs.nexfusion.patch
+import io.github.a092devs.nexfusion.scopedHook
+import org.luckypray.dexkit.wrap.DexMethod
 
 internal object BottomSheetDialogClassFingerprint : Fingerprint(
     returnType = "V",
@@ -39,12 +48,20 @@ internal object DialogFragmentOnStartFingerprint : Fingerprint(
     )
 )
 
+internal object AddToPlaylistCreateViewFingerprint : Fingerprint(
+    returnType = "Landroid/view/View;",
+    filters = listOf(resourceLiteral(ResourceType.LAYOUT, "playlist_add_to_fragment"))
+)
+
 val GlassMenus = patch(
     name = "Glass menus",
     description = "Adds an option to show menus as frosted glass with blurred backgrounds on Android 12+.",
     use = false,
 ) {
-    dependsOn(VersionCheck)
+    dependsOn(
+        VersionCheck,
+        flyoutPatch,
+    )
 
     PreferenceScreen.GENERAL.addPreferences(
         PreferenceScreenPreference(
@@ -83,16 +100,61 @@ val GlassMenus = patch(
     }
 
     runCatching {
-        DialogFragmentOnStartFingerprint.hookMethod {
+        val showMethod = DexMethod("Landroid/app/Dialog;->show()V").toMember()
+        DialogFragmentOnStartFingerprint.hookMethod(scopedHook(showMethod) {
             after { param ->
-                val dialog = runCatching {
-                    param.thisObject.javaClass.getMethod("getDialog").invoke(param.thisObject) as? Dialog
-                }.getOrNull()
-                if (dialog != null) {
-                    GlassMenusExt.onDialogShown(dialog)
+                val dialog = param.thisObject as? Dialog ?: return@after
+                GlassMenusExt.onDialogShown(dialog)
+            }
+        })
+    }
+
+    runCatching {
+        val createSlideDialog = SheetBottomDialog::class.java.methods.firstOrNull {
+            it.name == "createSlideDialog"
+        }
+        if (createSlideDialog != null) {
+            io.github.a092devs.nexfusion.compat.XposedBridge.hookMethod(
+                createSlideDialog,
+                object : io.github.a092devs.nexfusion.compat.XC_MethodHook() {
+                    override fun afterHookedMethod(param: MethodHookParam) {
+                        val dialog = param.result as? Dialog ?: return
+                        GlassMenusExt.onSlideDialog(dialog)
+                    }
                 }
+            )
+        }
+    }
+
+    runCatching {
+        AddToPlaylistCreateViewFingerprint.hookMethod {
+            after { param ->
+                val view = param.result as? View ?: return@after
+                GlassMenusExt.onAddToPlaylistView(view)
             }
         }
+    }
+
+    runCatching {
+        val lithoBoundsChangeFingerprint = if (is_21_30_or_greater) {
+            LithoOnBoundsChangeFingerprint
+        } else {
+            LithoOnBoundsChangeLegacyFingerprint
+        }
+        val activeLithoDrawable = ThreadLocal<Drawable?>()
+        lithoBoundsChangeFingerprint.hookMethod {
+            before { activeLithoDrawable.set(it.thisObject as? Drawable) }
+            after { activeLithoDrawable.remove() }
+        }
+        lithoBoundsChangeFingerprint.hookMethod(
+            scopedHook(DexMethod("Landroid/graphics/Paint;->setColor(I)V").toMember()) {
+                before { param ->
+                    val drawable = activeLithoDrawable.get() ?: return@before
+                    val color = param.args[0] as? Int ?: return@before
+                    GlassMenusExt.onLithoBackgroundColor(drawable, color)
+                }
+            }
+        )
     }
 
     runCatching {

@@ -25,11 +25,11 @@ android {
 
     defaultConfig {
         applicationId = "io.github.a092devs.nexfusion"
-        versionCode = 170
+        versionCode = 171
         val patchVersion = Properties().apply {
             rootProject.file("morphe-patches/gradle.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
         }["version"]
-        versionName = "5.1.32"
+        versionName = "5.1.33"
         buildConfigField("String", "PATCH_VERSION", "\"$patchVersion\"")
         resourceConfigurations += listOf(
             "en",
@@ -101,6 +101,8 @@ tasks.withType<JavaCompile>().configureEach {
         "**/OAuth2Preference.java",
         "**/SpoofVideoStreamsSignInPreference.java",
         "**/SpoofSignaturePatch.java",
+        "**/settings/assistant/**",
+        "**/SettingsAssistantPatch.java",
     )
 }
 

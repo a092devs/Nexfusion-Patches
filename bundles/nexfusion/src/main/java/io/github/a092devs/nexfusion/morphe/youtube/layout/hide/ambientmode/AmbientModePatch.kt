@@ -347,6 +347,7 @@ val AmbientMode = patch(
                     tag = SeekBarPreference::class.java,
                     selectable = true,
                 ),
+                SwitchPreference("morphe_shorts_ambient_mode", summary = true),
                 SwitchPreference("morphe_bypass_ambient_mode_restrictions", summary = true),
                 SwitchPreference("morphe_disable_ambient_mode"),
                 SwitchPreference("morphe_disable_fullscreen_ambient_mode"),
@@ -380,6 +381,10 @@ val AmbientMode = patch(
     }
 
     videoTimeHooks.add { AmbientLightController.setVideoTime(it) }
+
+    runCatching {
+        app.morphe.extension.youtube.ambientlight.ShortsAmbientColors.initialize()
+    }
 
     runCatching {
         val activeFeedbackDrawable = ThreadLocal<Drawable?>()
