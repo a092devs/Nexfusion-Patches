@@ -6,14 +6,7 @@ import io.github.a092devs.nexfusion.morphe.Fingerprint
 import io.github.a092devs.nexfusion.patch
 import io.github.a092devs.nexfusion.setObjectField
 
-// Ported from MorpheApp/morphe-patches (GPL-3.0),
-// patches/src/main/kotlin/app/morphe/patches/reddit/ad/HideAdsPatch.kt.
-//
-// Morphe rewrites the listing constructors at build time. The same anchors are hooked here at
-// runtime: old ads are dropped from the Listing's children, the newer AdPostSection is built
-// empty, comment ad loaders return immediately and the ad-state constructor is marked complete
-// so Reddit does not draw its placeholders. Each hook is installed independently so a build that
-// moved one anchor keeps the others.
+// Ported from MorpheApp/morphe-patches (GPL-3.0).
 
 private fun versionAtLeast(versionName: String, target: String): Boolean {
     fun parse(version: String) = version.substringBefore('-').split('.')

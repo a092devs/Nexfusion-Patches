@@ -7,6 +7,11 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.31
+
+- **YouTube & YouTube Music**: Fixed navigation bar spacing after closing comments and the player, wide search bar button visibility with auto feed refresh disabled, empty feed gaps from hidden elements, stream spoofing, and animated artwork support.
+- **Gboard**: Rebuilt Gboard customization support and removed duplicate options.
+
 ## 5.1.30
 
 - Reduced bundle size to ~21.7 MB by trimming native subtitle binaries and keeping the top 40 languages.

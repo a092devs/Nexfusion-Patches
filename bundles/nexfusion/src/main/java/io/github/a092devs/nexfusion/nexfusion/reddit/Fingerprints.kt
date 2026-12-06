@@ -17,12 +17,7 @@ import io.github.a092devs.nexfusion.morphe.ResourceType
 import io.github.a092devs.nexfusion.morphe.resourceLiteral
 import io.github.a092devs.nexfusion.morphe.string
 
-// Ported from jkennethcarino/adobo (GPL-3.0),
-// patches/src/main/kotlin/dev/jkcarino/adobo/patches/reddit/ (Reddit 2026.38.0).
-//
-// Adobo resolves these matchers against the exact APK at build time and rewrites the bytecode.
-// The same matchers run here as DexKit queries at patch time on the device, and the patch files
-// in this package install runtime hooks with the same results.
+// Ported from jkennethcarino/adobo (GPL-3.0).
 
 /** Class anchor for Reddit's `Link` model, matched by its `toString()` prefix. */
 internal object LinkToStringFingerprint : Fingerprint(

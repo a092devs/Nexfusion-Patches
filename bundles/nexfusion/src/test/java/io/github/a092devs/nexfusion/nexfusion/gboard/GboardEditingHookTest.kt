@@ -9,26 +9,29 @@ import kotlin.test.assertTrue
 class GboardEditingHookTest {
 
     @Test
-    fun `test GboardPatches registration contains new ported patches`() {
-        val patchNames = GboardPatches.map { it.name }.toSet()
-        assertTrue(patchNames.contains("Keypress vibration intensity control"))
-        assertTrue(patchNames.contains("Split keyboard on all devices"))
-        assertTrue(patchNames.contains("Terminal paste & auto select-all"))
-        assertTrue(patchNames.contains("G Logo on Spacebar"))
-        assertTrue(patchNames.contains("Developer options & internal flags"))
-        assertTrue(patchNames.contains("Backup & Restore settings"))
+    fun `test GboardPatches registration contains GLYPHCHEMY ported patches without duplicates`() {
+        val names = GboardPatches.map { it.name }
+        assertEquals(names.size, names.toSet().size, "Gboard patch names must not duplicate")
+        val patchNames = names.toSet()
+        assertTrue(patchNames.contains("NexFusion settings"))
+        assertTrue(patchNames.contains("New toolbar menu"))
+        assertTrue(patchNames.contains("Key shapes"))
+        assertTrue(patchNames.contains("Cursor trackpad"))
+        assertTrue(patchNames.contains("Modern haptics"))
+        assertTrue(patchNames.contains("Clipboard enhancements"))
+        assertTrue(patchNames.contains("Remove Translate Limit"))
+        assertTrue(patchNames.contains("Force incognito mode"))
     }
 
     @Test
     fun `test patch descriptions and states`() {
-        assertNotNull(GboardKeypressHaptics.description)
-        assertNotNull(GboardSplitKeyboard.description)
-        assertNotNull(GboardTerminalPasteAndSelectAll.description)
-        assertNotNull(GboardSpacebarLogo.description)
-        assertNotNull(GboardDeveloperOptions.description)
-        assertNotNull(GboardBackupRestore.description)
+        assertNotNull(GboardModernHaptics.description)
+        assertNotNull(GboardClipboardEnhancements.description)
+        assertNotNull(GboardTranslateLimit.description)
+        assertNotNull(GboardForceIncognito.description)
 
-        assertFalse(GboardKeypressHaptics.use)
-        assertFalse(GboardTerminalPasteAndSelectAll.use)
+        assertFalse(GboardModernHaptics.use)
+        assertFalse(GboardForceIncognito.use)
+        assertFalse(GboardDisablePhenotypeSync.use)
     }
 }

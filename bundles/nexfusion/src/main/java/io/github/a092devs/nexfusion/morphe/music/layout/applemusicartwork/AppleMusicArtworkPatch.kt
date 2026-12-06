@@ -1,7 +1,7 @@
 package io.github.a092devs.nexfusion.morphe.music.layout.applemusicartwork
 
 import android.widget.ImageView
-import app.morphe.extension.music.patches.applemusicartwork.AppleMusicArtworkPatch
+import app.morphe.extension.music.patches.animatedartwork.AnimatedArtworkPatch
 import app.morphe.extension.shared.Logger
 import app.morphe.extension.shared.ResourceType as ExtResourceType
 import app.morphe.extension.shared.ResourceUtils
@@ -19,7 +19,11 @@ import io.github.a092devs.nexfusion.morphe.music.misc.mediasession.setPlaybackSt
 import io.github.a092devs.nexfusion.morphe.music.misc.settings.PreferenceScreen
 import io.github.a092devs.nexfusion.morphe.music.misc.settings.SettingsHook
 import io.github.a092devs.nexfusion.morphe.resourceLiteral
+import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference
+import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.NonInteractivePreference
+import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceScreenPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
+import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.screenInfoPreferenceCategory
 import io.github.a092devs.nexfusion.patch
 
 private const val AUTO_CROP_IMAGE_VIEW_CLASS_TYPE =
@@ -49,7 +53,32 @@ val AppleMusicArtwork = patch(
     )
 
     PreferenceScreen.PLAYER.addPreferences(
-        SwitchPreference("morphe_music_apple_music_artwork", summary = true)
+        PreferenceScreenPreference(
+            key = "morphe_music_animated_artwork_screen",
+            sorting = PreferenceScreenPreference.Sorting.UNSORTED,
+            preferences = setOf(
+                SwitchPreference("morphe_music_apple_music_artwork", summary = true),
+                SwitchPreference("morphe_music_spotify_canvas", summary = true),
+                NonInteractivePreference(
+                    key = "morphe_music_animated_artwork_spotify_token",
+                    tag = app.morphe.extension.music.settings.preference.SpotifyTokenPreference::class.java,
+                    selectable = true,
+                    dependency = "morphe_music_spotify_canvas"
+                ),
+                ListPreference("morphe_music_animated_artwork_priority"),
+                screenInfoPreferenceCategory(
+                    key = "morphe_music_animated_artwork_about_category",
+                    preferences = setOf(
+                        NonInteractivePreference(
+                            key = "morphe_music_animated_artwork_about",
+                            titleKey = null,
+                            summaryKey = "morphe_music_animated_artwork_about_summary",
+                            selectable = false
+                        )
+                    )
+                )
+            )
+        )
     )
 
     try {
@@ -58,14 +87,14 @@ val AppleMusicArtwork = patch(
         PlayerThumbnailFingerprint.hookMethod {
             after { param ->
                 (thumbField.get(param.thisObject) as? ImageView)?.let {
-                    AppleMusicArtworkPatch.setPlayerThumbnail(it)
+                    AnimatedArtworkPatch.setPlayerThumbnail(it)
                 }
             }
         }
     } catch (t: Throwable) {
-        Logger.printException({ "AppleMusicArtwork: PlayerThumbnail hook failed" }, t)
+        Logger.printException({ "AnimatedArtwork: PlayerThumbnail hook failed" }, t)
     }
 
-    setMetadataHooks.add { AppleMusicArtworkPatch.onSetMetadata(it) }
-    setPlaybackStateHooks.add { AppleMusicArtworkPatch.onSetPlaybackState(it) }
+    setMetadataHooks.add { AnimatedArtworkPatch.onSetMetadata(it) }
+    setPlaybackStateHooks.add { AnimatedArtworkPatch.onSetPlaybackState(it) }
 }
