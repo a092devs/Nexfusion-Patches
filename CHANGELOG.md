@@ -7,6 +7,16 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.36
+
+- **YouTube Music**
+  * Fixed **Downloads** command handling so tapping Download starts downloads properly
+  * Added fallback stream and policy handling for declined or disabled offline tracks
+- **YouTube**
+  * Added **In-app downloads** support (including 4K option, audio language/quality info, export folder setting, and offline video/policy hooks)
+- **Reddit**
+  * Added **Download location** patch to customize download folders and file names for images, galleries, and videos
+
 ## 5.1.35
 
 - **YouTube Music**

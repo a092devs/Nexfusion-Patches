@@ -504,6 +504,170 @@ val DownloadAllFromGallery = patch(
 ) {
 }
 
+val DownloadLocation = patch(
+    name = "Download location",
+    description = "Adds options to choose the folder and file name of downloaded images and videos, " +
+        "which can use the subreddit, author, post id, index and account, and can be set per account.",
+    use = false,
+) {
+    runCatching {
+        val linkClass = classLoader.loadClass("com.reddit.domain.model.Link")
+        XposedBridge.hookAllConstructors(
+            linkClass,
+            object : io.github.a092devs.nexfusion.compat.XC_MethodHook() {
+                override fun afterHookedMethod(param: MethodHookParam) {
+                    val link = param.thisObject as? com.reddit.domain.model.Link ?: return
+                    app.morphe.extension.reddit.patches.DownloadLocationPatch.onLinkCreated(link)
+                }
+            },
+        )
+    }.onFailure { PatcherLog.error(it) { "Reddit: DownloadLocation Link hook failed" } }
+
+    runCatching {
+        val imageUseCaseClass = classLoader.loadClass("com.reddit.domain.media.usecase.RedditDownloadMediaUseCase\$downloadMediaFile\$2")
+        val ifaceClass = app.morphe.extension.reddit.patches.DownloadLocationPatch.ImageDownloadParams::class.java
+        val linkModelToStringFp = io.github.a092devs.nexfusion.morphe.Fingerprint(
+            name = "toString",
+            returnType = "Ljava/lang/String;",
+            parameters = listOf(),
+            strings = listOf(", author=", "LinkDownloadModel(subreddit="),
+        )
+        val linkModelClassName = runCatching { linkModelToStringFp.method.declaringClass.name }.getOrNull()
+        XposedBridge.hookAllMethods(
+            imageUseCaseClass,
+            "invokeSuspend",
+            object : io.github.a092devs.nexfusion.compat.XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    val obj = param.thisObject ?: return
+                    val paramsField = obj.javaClass.declaredFields.firstOrNull { it.name == "\$params" }
+                        ?.apply { isAccessible = true } ?: return
+                    val paramsObj = paramsField.get(obj) ?: return
+                    val url = paramsObj.javaClass.declaredFields.firstOrNull { it.type == String::class.java }
+                        ?.apply { isAccessible = true }?.get(paramsObj) as? String ?: return
+                    val modelObj = paramsObj.javaClass.declaredFields.firstOrNull { f ->
+                        !f.type.isPrimitive && f.type != String::class.java &&
+                            (linkModelClassName == null || f.type.name == linkModelClassName)
+                    }?.apply { isAccessible = true }?.get(paramsObj)
+                    val stringFields = modelObj?.javaClass?.declaredFields
+                        ?.filter { it.type == String::class.java && !java.lang.reflect.Modifier.isStatic(it.modifiers) }
+                        ?.onEach { it.isAccessible = true }
+                        .orEmpty()
+                    val subreddit = stringFields.getOrNull(0)?.get(modelObj) as? String
+                    val author = stringFields.getOrNull(1)?.get(modelObj) as? String
+                    val proxy = java.lang.reflect.Proxy.newProxyInstance(
+                        ifaceClass.classLoader,
+                        arrayOf(ifaceClass),
+                    ) { _, method, _ ->
+                        when (method.name) {
+                            "patch_getUrl" -> url
+                            "patch_getSubreddit" -> subreddit
+                            "patch_getAuthor" -> author
+                            else -> null
+                        }
+                    } as app.morphe.extension.reddit.patches.DownloadLocationPatch.ImageDownloadParams
+                    app.morphe.extension.reddit.patches.DownloadLocationPatch.onImageSave(proxy)
+                }
+            },
+        )
+    }.onFailure { PatcherLog.error(it) { "Reddit: DownloadLocation image hook failed" } }
+
+    val inDownloadVideo = ThreadLocal<Boolean>()
+    val inSaveImage = ThreadLocal<Boolean>()
+    val inSaveGallery = ThreadLocal<Boolean>()
+
+    runCatching {
+        DownloadVideoFingerprint.hookMethod {
+            before { inDownloadVideo.set(true) }
+            after { inDownloadVideo.remove() }
+        }
+        val reqClass = classLoader.loadClass("android.app.DownloadManager\$Request")
+        XposedBridge.hookAllConstructors(
+            reqClass,
+            object : io.github.a092devs.nexfusion.compat.XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    if (inDownloadVideo.get() == true) {
+                        app.morphe.extension.reddit.patches.DownloadLocationPatch.onVideoDownload(param.args.getOrNull(0) as? android.net.Uri)
+                    }
+                }
+            },
+        )
+        XposedBridge.hookAllMethods(
+            reqClass,
+            "setDestinationInExternalPublicDir",
+            object : io.github.a092devs.nexfusion.compat.XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    if (inDownloadVideo.get() == true) {
+                        val req = param.thisObject as? android.app.DownloadManager.Request ?: return
+                        val dir = param.args.getOrNull(0) as? String ?: return
+                        val sub = param.args.getOrNull(1) as? String ?: return
+                        param.result = app.morphe.extension.reddit.patches.DownloadLocationPatch.setDestinationInExternalPublicDir(req, dir, sub)
+                    }
+                }
+            },
+        )
+        val dmClass = classLoader.loadClass("android.app.DownloadManager")
+        XposedBridge.hookAllMethods(
+            dmClass,
+            "enqueue",
+            object : io.github.a092devs.nexfusion.compat.XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    if (inDownloadVideo.get() == true) {
+                        val dm = param.thisObject as? android.app.DownloadManager ?: return
+                        val req = param.args.getOrNull(0) as? android.app.DownloadManager.Request ?: return
+                        param.result = app.morphe.extension.reddit.patches.DownloadLocationPatch.enqueue(dm, req)
+                    }
+                }
+            },
+        )
+    }.onFailure { PatcherLog.error(it) { "Reddit: DownloadLocation video hook failed" } }
+
+    runCatching {
+        val saveImageFp = io.github.a092devs.nexfusion.morphe.Fingerprint(
+            returnType = "Landroid/net/Uri;",
+            parameters = listOf("Landroid/net/Uri;", "Ljava/io/File;", "Ljava/lang/String;"),
+            filters = listOf(
+                io.github.a092devs.nexfusion.morphe.string("relative_path"),
+                io.github.a092devs.nexfusion.morphe.string("datetaken"),
+                io.github.a092devs.nexfusion.morphe.methodCall(definingClass = "Landroid/content/ContentResolver;", name = "insert"),
+            ),
+        )
+        val saveGalleryFp = io.github.a092devs.nexfusion.morphe.Fingerprint(
+            name = "invokeSuspend",
+            filters = listOf(
+                io.github.a092devs.nexfusion.morphe.string("reddit_image_"),
+                io.github.a092devs.nexfusion.morphe.string("datetaken"),
+                io.github.a092devs.nexfusion.morphe.methodCall(definingClass = "Landroid/content/ContentResolver;", name = "insert"),
+            ),
+        )
+        saveImageFp.hookMethod {
+            before { inSaveImage.set(true) }
+            after { inSaveImage.remove() }
+        }
+        saveGalleryFp.hookMethod {
+            before { inSaveGallery.set(true) }
+            after { inSaveGallery.remove() }
+        }
+        val crClass = classLoader.loadClass("android.content.ContentResolver")
+        XposedBridge.hookAllMethods(
+            crClass,
+            "insert",
+            object : io.github.a092devs.nexfusion.compat.XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    if (param.args.size != 2) return
+                    val resolver = param.thisObject as? android.content.ContentResolver ?: return
+                    val uri = param.args[0] as? android.net.Uri ?: return
+                    val values = param.args[1] as? android.content.ContentValues ?: return
+                    if (inSaveImage.get() == true) {
+                        param.result = app.morphe.extension.reddit.patches.DownloadLocationPatch.insertImage(resolver, uri, values)
+                    } else if (inSaveGallery.get() == true) {
+                        param.result = app.morphe.extension.reddit.patches.DownloadLocationPatch.insertSharedImage(resolver, uri, values)
+                    }
+                }
+            },
+        )
+    }.onFailure { PatcherLog.error(it) { "Reddit: DownloadLocation ContentResolver hook failed" } }
+}
+
 val HomeFeedTabs = patch(
     name = "Home feed tabs",
     description = "Enables options to customize or hide home feed tabs like Latest, Popular, and Watch.",
@@ -704,6 +868,7 @@ val RedditPatches = arrayOf(
     PortedSwipeUpForComments,
     PortedFullScreenReply,
     DownloadAllFromGallery,
+    DownloadLocation,
     PortedKeepMediaViewerInSubreddit,
     HomeFeedTabs,
     PortedDisableRefreshOnBack,
