@@ -112,6 +112,8 @@
     <string name="patch_desc_disable_modern_home">Disables the modern home UI on supported Reddit versions.</string>
     <string name="patch_name_disable_playlist_autoplay">Disable playlist autoplay</string>
     <string name="patch_desc_disable_playlist_autoplay">Adds an option to stop a playlist from automatically advancing to the next video.</string>
+    <string name="patch_name_disable_post_history">Disable post history</string>
+    <string name="patch_desc_disable_post_history">Adds an option to stop community posts you open or scroll past from being added to your YouTube history.</string>
     <string name="patch_name_disable_reddit_home_feed_auto_refresh">Disable Reddit home feed auto-refresh</string>
     <string name="patch_desc_disable_reddit_home_feed_auto_refresh">Stops the home feed from refreshing automatically after viewing a post or being away.</string>
     <string name="patch_name_disable_reddit_home_screen_redirect">Disable Reddit home screen redirect</string>

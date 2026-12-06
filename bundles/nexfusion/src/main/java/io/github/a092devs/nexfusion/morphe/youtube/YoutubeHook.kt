@@ -44,6 +44,7 @@ import io.github.a092devs.nexfusion.morphe.youtube.layout.thumbnails.BypassImage
 import io.github.a092devs.nexfusion.morphe.youtube.misc.backgroundplayback.BackgroundPlayback
 import io.github.a092devs.nexfusion.morphe.youtube.misc.commandrouter.CommandRouterHook
 import io.github.a092devs.nexfusion.morphe.youtube.misc.debugging.EnableDebugging
+import io.github.a092devs.nexfusion.morphe.youtube.misc.privacy.DisablePostHistory
 import io.github.a092devs.nexfusion.morphe.youtube.misc.privacy.SanitizeSharingLinks
 import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.SettingsHook
 import io.github.a092devs.nexfusion.morphe.youtube.misc.verticalscroll.FixVerticalScroll
@@ -545,6 +546,7 @@ val YouTubePatches = arrayOf(
     DisablePlayerPopupPanels,
     BypassLinkRedirects,
     OpenLinksExternally,
+    DisablePostHistory,
     // make sure settingsHook at end to build preferences
     SettingsHook,
     FeatureOverride

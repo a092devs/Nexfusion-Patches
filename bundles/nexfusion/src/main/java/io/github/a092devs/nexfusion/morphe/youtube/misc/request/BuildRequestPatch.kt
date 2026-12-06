@@ -41,10 +41,15 @@ internal object BuildRequestFingerprint : Fingerprint(
 )
 
 private val requestHooks = mutableListOf<(url: String, headers: Map<String, String>) -> Unit>()
+private val headerTransformHooks = mutableListOf<(url: String, headers: Map<String, String>) -> Map<String, String>?>()
 private val requestBodyHooks = mutableListOf<(url: String, headers: Map<String, String>, body: ByteArray?) -> Unit>()
 
 internal fun addBuildRequestHook(hook: (url: String, headers: Map<String, String>) -> Unit) {
     requestHooks += hook
+}
+
+internal fun addBuildRequestHeaderTransformHook(hook: (url: String, headers: Map<String, String>) -> Map<String, String>?) {
+    headerTransformHooks += hook
 }
 
 internal fun addBuildRequestBodyHook(hook: (url: String, headers: Map<String, String>, body: ByteArray?) -> Unit) {
@@ -57,11 +62,22 @@ val buildRequestPatch = patch(
 ) {
     BuildRequestFingerprint.hookMethod {
         before { param ->
-            if (requestHooks.isEmpty() && requestBodyHooks.isEmpty()) return@before
+            if (requestHooks.isEmpty() && headerTransformHooks.isEmpty() && requestBodyHooks.isEmpty()) return@before
             val url = param.args.firstOrNull { it is String } as? String ?: return@before
+            val headersIndex = param.args.indexOfFirst { it is Map<*, *> }
+            if (headersIndex < 0) return@before
             @Suppress("UNCHECKED_CAST")
-            val headers = param.args.firstOrNull { it is Map<*, *> } as? Map<String, String> ?: return@before
+            var headers = param.args[headersIndex] as? Map<String, String> ?: return@before
             requestHooks.forEach { it(url, headers) }
+            if (headerTransformHooks.isNotEmpty()) {
+                for (transform in headerTransformHooks) {
+                    val updated = transform(url, headers)
+                    if (updated != null && updated !== headers) {
+                        headers = updated
+                        param.args[headersIndex] = updated
+                    }
+                }
+            }
             if (requestBodyHooks.isNotEmpty()) {
                 val body = param.args.firstOrNull { it is ByteArray } as? ByteArray
                 requestBodyHooks.forEach { it(url, headers, body) }

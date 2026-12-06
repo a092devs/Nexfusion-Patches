@@ -7,6 +7,16 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.35
+
+- **YouTube Music**
+  * Fixed **Downloads** button doing nothing
+  * Improved **AI Lyrics** reliability and error handling
+- **YouTube**
+  * Added **Disable post history** patch
+  * Fixed **Captions** crashes in Shorts menus and on root installs
+  * Applied **Video quality** default quality fallback and matched native Settings section title spacing
+
 ## 5.1.34
 
 - **YouTube Music**

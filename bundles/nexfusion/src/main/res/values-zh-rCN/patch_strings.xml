@@ -112,6 +112,8 @@
     <string name="patch_desc_disable_modern_home">在受支持的 Reddit 版本上禁用新版主页界面。</string>
     <string name="patch_name_disable_playlist_autoplay">禁用播放列表自动播放</string>
     <string name="patch_desc_disable_playlist_autoplay">添加选项，阻止播放列表自动播放下一个视频。</string>
+    <string name="patch_name_disable_post_history">禁用帖子历史记录</string>
+    <string name="patch_desc_disable_post_history">添加选项，防止打开或划过的社区帖子被添加到 YouTube 历史记录中。</string>
     <string name="patch_name_disable_reddit_home_feed_auto_refresh">禁用 Reddit 主页自动刷新</string>
     <string name="patch_desc_disable_reddit_home_feed_auto_refresh">防止查看帖子或切出应用后主页信息流自动刷新。</string>
     <string name="patch_name_disable_reddit_home_screen_redirect">禁用 Reddit 主页跳转</string>
