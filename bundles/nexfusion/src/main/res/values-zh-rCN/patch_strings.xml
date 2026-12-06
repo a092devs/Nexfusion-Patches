@@ -144,8 +144,8 @@
     <string name="patch_desc_downloads">启用下载操作按钮和离线音频缓存。</string>
     <string name="patch_name_emoji_palette_v2_size_slider">新版表情面板与大小滑块</string>
     <string name="patch_desc_emoji_palette_v2_size_slider">启用带有常用/最近标签页的重新设计表情抽屉布局以及表情大小调节滑块。</string>
-    <string name="patch_name_enable_dcim_folders_backup_control">启用 DCIM 文件夹备份控制</string>
-    <string name="patch_desc_enable_dcim_folders_backup_control">禁用相机和其他 DCIM 文件夹的强制始终备份，允许自由控制备份开关。</string>
+    <string name="patch_name_dcim_folder_backup_control">DCIM 文件夹备份控制</string>
+    <string name="patch_desc_dcim_folder_backup_control">禁用相机及其他 DCIM 文件夹的自动备份，以便单独控制每个文件夹的备份。</string>
     <string name="patch_name_enable_debugging">启用调试日志</string>
     <string name="patch_desc_enable_debugging">添加调试选项并支持将 Morphe 日志导出到剪贴板。</string>
     <string name="patch_name_enable_exclusive_audio_playback">启用纯音频播放</string>
@@ -455,8 +455,8 @@
     <string name="patch_desc_split_keyboard_on_all_devices">在手机、折叠屏和平板设备上启用分体键盘布局模式。</string>
     <string name="patch_name_sponsorblock">SponsorBlock 赞助片段跳过</string>
     <string name="patch_desc_sponsorblock">添加选项，启用并配置 SponsorBlock，自动跳过视频中的赞助商推广等片段。</string>
-    <string name="patch_name_spoof_features">伪装设备特性</string>
-    <string name="patch_desc_spoof_features">伪装设备型号以启用 Google Pixel 独占功能，包括无限量相册存储空间。</string>
+    <string name="patch_name_spoof_pixel_features">伪装 Pixel 设备特性</string>
+    <string name="patch_desc_spoof_pixel_features">将设备伪装为 Google Pixel XL 以启用 Pixel 独占功能，包括无限量原始画质备份。</string>
     <string name="patch_name_spoof_video_streams">伪装视频流</string>
     <string name="patch_desc_spoof_video_streams">添加选项，伪装客户端视频流以修复播放及启用淡入淡出等功能。</string>
     <string name="patch_name_spoof_warp_unlimited_ui">伪装 WARP+ 无限流量界面</string>

@@ -8,8 +8,8 @@ import org.luckypray.dexkit.wrap.DexMethod
 import java.lang.reflect.Field
 
 val SpoofFeaturesPatch = patch(
-    name = "Spoof features",
-    description = "Spoofs the device to enable Google Pixel exclusive features, including unlimited storage.",
+    name = "Spoof Pixel features",
+    description = "Spoofs the device as a Google Pixel XL to enable Pixel-exclusive features, including unlimited Original Quality backup.",
 ) {
     val buildInfo = mapOf(
         "BRAND" to "google",

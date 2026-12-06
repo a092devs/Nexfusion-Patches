@@ -144,8 +144,8 @@
     <string name="patch_desc_downloads">Enables download action buttons and offline audio caching.</string>
     <string name="patch_name_emoji_palette_v2_size_slider">Emoji Palette V2 &amp; size slider</string>
     <string name="patch_desc_emoji_palette_v2_size_slider">Enables the redesigned emoji drawer layout with frequent/recent tabs and the emoji size slider.</string>
-    <string name="patch_name_enable_dcim_folders_backup_control">Enable DCIM folders backup control</string>
-    <string name="patch_desc_enable_dcim_folders_backup_control">Disables always on backup for the Camera and other DCIM folders, allowing you to control backup</string>
+    <string name="patch_name_dcim_folder_backup_control">DCIM folder backup control</string>
+    <string name="patch_desc_dcim_folder_backup_control">Disables automatic backup for the Camera and other DCIM folders so each folder can be controlled individually.</string>
     <string name="patch_name_enable_debugging">Enable debugging</string>
     <string name="patch_desc_enable_debugging">Adds options for debugging and exporting Morphe logs to the clipboard.</string>
     <string name="patch_name_enable_exclusive_audio_playback">Enable exclusive audio playback</string>
@@ -455,8 +455,8 @@
     <string name="patch_desc_split_keyboard_on_all_devices">Enables split keyboard layout mode across phones, foldables, and tablets.</string>
     <string name="patch_name_sponsorblock">SponsorBlock</string>
     <string name="patch_desc_sponsorblock">Adds options to enable and configure SponsorBlock, which can skip undesired video segments such as sponsored content.</string>
-    <string name="patch_name_spoof_features">Spoof features</string>
-    <string name="patch_desc_spoof_features">Spoofs the device to enable Google Pixel exclusive features, including unlimited storage.</string>
+    <string name="patch_name_spoof_pixel_features">Spoof Pixel features</string>
+    <string name="patch_desc_spoof_pixel_features">Spoofs the device as a Google Pixel XL to enable Pixel-exclusive features, including unlimited Original Quality backup.</string>
     <string name="patch_name_spoof_video_streams">Spoof video streams</string>
     <string name="patch_desc_spoof_video_streams">Adds options to spoof the client video streams to fix playback.</string>
     <string name="patch_name_spoof_warp_unlimited_ui">Spoof WARP+ Unlimited UI</string>
