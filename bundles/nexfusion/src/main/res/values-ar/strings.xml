@@ -1,0 +1,49 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">NexFusion Patches</string>
+    <string name="bundle_description">مجموعة تصحيحات موحدة مع خطافات بايت كود ديناميكية وتحسينات للميزات للتطبيقات المدعومة.</string>
+
+    <!-- Custom branding name entries for YouTube patches (match upstream) -->
+    <string name="morphe_custom_branding_name_entry_1" translatable="false">YouTube</string>
+    <string name="morphe_custom_branding_name_entry_2" translatable="false">YouTube Morphe</string>
+    <string name="morphe_custom_branding_name_entry_3" translatable="false">YT Morphe</string>
+    <string name="morphe_custom_branding_name_entry_4" translatable="false">YT</string>
+    <string name="morphe_custom_branding_name_entry_5" translatable="false">Custom</string>
+    <string name="morphe_custom_branding_name_title">اسم التطبيق</string>
+
+    <!-- Custom branding icon entries -->
+    <string name="morphe_custom_branding_icon_entry_8">تناظري أصلي</string>
+    <string name="morphe_custom_branding_icon_entry_9">كعكة أصلية</string>
+    <string name="morphe_custom_branding_icon_entry_10">معدني أصلي</string>
+
+    <!-- Custom seekbar thumb scale type entries -->
+    <string name="morphe_custom_seekbar_thumb_scale_type_entry_fit_seekbar" translatable="false">Fit seekbar</string>
+    <string name="morphe_custom_seekbar_thumb_scale_type_entry_original" translatable="false">Original</string>
+
+    <!-- NexFusion Settings branding overrides -->
+    <string name="morphe_settings_title" translatable="false">NexFusion</string>
+    <string name="morphe_settings_name_title">اسم إعدادات NexFusion</string>
+    <string name="morphe_show_menu_icons_title">إظهار أيقونات إعدادات NexFusion</string>
+    <string name="morphe_language_title">لغة NexFusion</string>
+    <string name="morphe_pref_import_export_summary">استيراد / تصدير إعدادات NexFusion</string>
+    <string name="morphe_settings_about_component">التصحيحات المعيارية</string>
+
+    <!-- Player settings strings -->
+    <string name="morphe_reverse_playlist_autoplay_title">عكس التشغيل التلقائي لقائمة التشغيل</string>
+    <string name="morphe_reverse_playlist_autoplay_summary">تشغيل قوائم التشغيل تلقائياً بترتيب عكسي، من آخر فيديو إلى الأول</string>
+    <string name="morphe_restore_old_player_buttons_title">استعادة أزرار المشغل القديمة</string>
+    <string name="morphe_restore_old_player_buttons_summary">استعادة عناصر التحكم الكلاسيكية لأزرار مشغل الفيديو</string>
+    <string name="morphe_disable_playlist_autoplay_title">تعطيل التشغيل التلقائي لقائمة التشغيل</string>
+    <string name="morphe_disable_playlist_autoplay_summary">منع قوائم التشغيل من تشغيل الفيديو التالي تلقائياً</string>
+
+    <!-- Toolbar and navigation button settings strings -->
+    <string name="menu_notifications">الإشعارات</string>
+    <string name="morphe_show_settings_button_type_title">إجراء زر الإعدادات</string>
+    <string name="morphe_show_settings_button_type_summary">عند التفعيل، يؤدي النقر إلى فتح إعدادات Morphe والضغط المطول إلى فتح إعدادات YouTube، عطله للتبديل</string>
+    <string name="morphe_show_toolbar_settings_button_type_title">إجراء زر الإعدادات</string>
+    <string name="morphe_show_toolbar_settings_button_type_summary">عند التفعيل، يؤدي النقر إلى فتح إعدادات Morphe والضغط المطول إلى فتح إعدادات YouTube، عطله للتبديل</string>
+
+    <!-- Fallback titles for Music toggles -->
+    <string name="morphe_music_exclusive_audio_playback_title">تفعيل تشغيل الصوت الحصري</string>
+    <string name="morphe_music_background_playback_title">إزالة قيود التشغيل في الخلفية</string>
+</resources>

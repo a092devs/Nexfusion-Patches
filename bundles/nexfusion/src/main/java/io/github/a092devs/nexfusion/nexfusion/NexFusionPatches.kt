@@ -1,7 +1,6 @@
 package io.github.a092devs.nexfusion.nexfusion
 
 import io.github.a092devs.nexfusion.AppPatchInfo
-import io.github.a092devs.nexfusion.AppTarget
 import io.github.a092devs.nexfusion.Patch
 import io.github.a092devs.nexfusion.PatchBundle
 import io.github.a092devs.nexfusion.morphe.music.YTMusicPatches
@@ -22,17 +21,23 @@ object NexFusionPatches : PatchBundle {
         appName: String,
         packageName: String,
         patches: Array<Patch>,
-        targets: List<AppTarget> = emptyList(),
     ) = AppPatchInfo(
         appName,
         packageName,
         arrayOf(ExtensionContextHook, ExtensionResourceHook, *patches),
-        targets,
     )
 
     override val apps = listOf(
-        morpheApp("YouTube", "com.google.android.youtube", YouTubePatches),
-        morpheApp("YT Music", "com.google.android.apps.youtube.music", YTMusicPatches),
+        morpheApp(
+            appName = "YouTube",
+            packageName = "com.google.android.youtube",
+            patches = YouTubePatches,
+        ),
+        morpheApp(
+            appName = "YT Music",
+            packageName = "com.google.android.apps.youtube.music",
+            patches = YTMusicPatches,
+        ),
         morpheApp("Google Photos", "com.google.android.apps.photos", GooglePhotosPatches),
         AppPatchInfo(
             appName = "Gboard",

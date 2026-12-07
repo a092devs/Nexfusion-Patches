@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="patch_name_filter_discover_ads">Discover ऐड्स फ़िल्टर करें</string>
+    <string name="patch_desc_filter_discover_ads">Google Discover फ़ीड से प्रोमोटेड ऐड्स कार्ड हटाता है।</string>
+</resources>

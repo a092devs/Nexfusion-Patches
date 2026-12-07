@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="patch_name_filter_discover_ads">تصفية إعلانات Discover</string>
+    <string name="patch_desc_filter_discover_ads">يصفي بطاقات الإعلانات المروجة من موجز Google Discover.</string>
+</resources>

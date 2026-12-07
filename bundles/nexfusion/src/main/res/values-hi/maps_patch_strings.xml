@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="patch_name_always_show_compass">हमेशा कम्पास दिखाएं</string>
+    <string name="patch_desc_always_show_compass">नॉर्थ की तरफ़ होने पर अपने आप छुपने के बजाय मैप पर कम्पास की सुई और डायरेक्शन इंडिकेटर को हमेशा दिखाता है।</string>
+    <string name="patch_name_disable_telemetry">टेलीमेट्री बंद करें</string>
+    <string name="patch_desc_disable_telemetry">Cloudflare एनालिटिक्स और Firebase टेलीमेट्री इवेंट्स भेजना बंद करता है।</string>
+    <string name="patch_name_enable_speedometer_speed_limits">स्पीडोमीटर &amp; स्पीड लिमिट चालू करें</string>
+    <string name="patch_desc_enable_speedometer_speed_limits">देश या रीजन की पाबंदी के बिना रीयल-टाइम ड्राइविंग स्पीडोमीटर और स्पीड लिमिट इंडिकेटर को हमेशा चालू और स्क्रीन पर दिखाता है।</string>
+    <string name="patch_name_force_zoom_buttons">ज़ूम बटन हमेशा दिखाएं</string>
+    <string name="patch_desc_force_zoom_buttons">एक हाथ से आसान नेविगेशन के लिए मैप स्क्रीन पर ज़ूम इन और ज़ूम आउट (+/-) बटन हमेशा दिखाता है।</string>
+    <string name="patch_name_hide_clutter_ai_summaries">फ़ालतू चीज़ें &amp; AI समरी छुपाएं</string>
+    <string name="patch_desc_hide_clutter_ai_summaries">Gemini AI समरी, Ask Maps नेविगेशन शॉर्टकट, प्रोमोशनल साइन-इन प्रॉम्प्ट और प्लेस शीट की फ़ालतू चीज़ें छुपाता है।</string>
+    <string name="patch_name_high_refresh_rate">हाई रिफ़्रेश रेट</string>
+    <string name="patch_desc_high_refresh_rate">Google Maps की 60 Hz लिमिट हटाता है और 90 Hz / 120 Hz डिस्प्ले रिफ़्रेश रेट व मैप रेंडरिंग अनलॉक करता है।</string>
+    <string name="patch_name_keep_screen_awake">स्क्रीन ऑन रखें</string>
+    <string name="patch_desc_keep_screen_awake">नेविगेशन और मैप देखते समय स्क्रीन को डिम या बंद होने से रोकता है।</string>
+    <string name="patch_name_suppress_calibration_prompts">कैलिब्रेशन प्रॉम्प्ट बंद करें</string>
+    <string name="patch_desc_suppress_calibration_prompts">बार-बार आने वाले कम्पास फ़िगर-8 कैलिब्रेशन पॉपअप और लोकेशन एक्यूरेसी अलर्ट को रोकता है।</string>
+</resources>

@@ -34,7 +34,7 @@ import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.TextP
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.screenInfoPreferenceCategory
 import io.github.a092devs.nexfusion.patch
 
-private val musicElementProtoParserHook = createElementProtoParserHookPatch()
+internal val musicElementProtoParserHook = createElementProtoParserHookPatch()
 
 val ThirdPartyLyrics = patch(
     name = "Third-party lyrics",

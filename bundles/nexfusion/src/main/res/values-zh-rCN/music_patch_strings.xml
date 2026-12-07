@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="patch_name_a_b_loop">A-B 循环播放</string>
+    <string name="patch_desc_a_b_loop">添加选项，通过长按进度条设置循环起点和终点，循环播放歌曲片段。</string>
+    <string name="patch_name_android_auto">Android Auto 支持</string>
+    <string name="patch_desc_android_auto">在 Android Auto 车载屏幕上启用 YouTube Music 集成与浏览功能。</string>
+    <string name="patch_name_disable_audio_ducking">禁用音频闪避</string>
+    <string name="patch_desc_disable_audio_ducking">防止 YouTube Music 在导航提示或系统通知触发时降低播放音量。</string>
+    <string name="patch_name_disable_auto_captions">禁用自动字幕</string>
+    <string name="patch_desc_disable_auto_captions">添加选项，防止视频自动启用字幕。</string>
+    <string name="patch_name_disable_dislike_redirection">禁用点踩切歌</string>
+    <string name="patch_desc_disable_dislike_redirection">防止点击“不喜欢”按钮时自动跳转到下一首歌曲。</string>
+    <string name="patch_name_enable_exclusive_audio_playback">启用纯音频播放</string>
+    <string name="patch_desc_enable_exclusive_audio_playback">启用仅播放音频而不加载视频画面的选项。</string>
+    <string name="patch_name_hide_upgrade_button">隐藏升级按钮</string>
+    <string name="patch_desc_hide_upgrade_button">从底部导航栏隐藏升级会员标签。</string>
+    <string name="patch_name_pause_when_muted">静音时自动暂停</string>
+    <string name="patch_desc_pause_when_muted">添加选项，当音量调至零时自动暂停播放。</string>
+    <string name="patch_name_play_album_songs">播放专辑原曲</string>
+    <string name="patch_desc_play_album_songs">添加选项，播放专辑音频歌曲而非其音乐视频。</string>
+    <string name="patch_name_remember_repeat_state">记住循环状态</string>
+    <string name="patch_desc_remember_repeat_state">重启应用后保留单曲/列表循环播放偏好。</string>
+    <string name="patch_name_remember_shuffle_state">记住随机播放状态</string>
+    <string name="patch_desc_remember_shuffle_state">重启应用后保留随机播放偏好。</string>
+    <string name="patch_name_remember_video_quality">记住视频画质</string>
+    <string name="patch_desc_remember_video_quality">记住上次选择的视频画质，并在 Wi-Fi 和移动网络下分别应用默认画质。</string>
+    <string name="patch_name_scrobbling">听歌记录同步 (Scrobbling)</string>
+    <string name="patch_desc_scrobbling">添加 Scrobbler 集成，将播放过的歌曲同步到 Last.fm 和 ListenBrainz。</string>
+    <string name="patch_name_sonos_cast">Sonos 投屏播放</string>
+    <string name="patch_desc_sonos_cast">添加对本地 Sonos 扬声器和设备的直接发现与串流支持。</string>
+    <string name="patch_name_soundproof">SoundProof AI 屏蔽</string>
+    <string name="patch_desc_soundproof">添加 SoundProof AI 拦截器，检测并静音 AI 生成的曲目。</string>
+    <string name="patch_name_third_party_lyrics">第三方歌词</string>
+    <string name="patch_desc_third_party_lyrics">支持多歌词源实时同步歌词、翻译、罗马音及自定义歌词样式。</string>
+    <string name="patch_name_disable_swipe_to_change_track">禁用滑动切歌</string>
+    <string name="patch_desc_disable_swipe_to_change_track">添加选项，禁止在播放器或迷你播放器上左右滑动切换曲目。</string>
+</resources>

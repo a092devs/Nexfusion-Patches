@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="patch_name_a_b_loop">تكرار A-B</string>
+    <string name="patch_desc_a_b_loop">يضيف خياراً لتكرار جزء من الأغنية عبر الضغط المطول على شريط التمرير لتحديد نقطتي البداية والنهاية للتكرار.</string>
+    <string name="patch_name_android_auto">Android Auto</string>
+    <string name="patch_desc_android_auto">يفعل تكامل YouTube Music والتصفح في وحدات رأس Android Auto.</string>
+    <string name="patch_name_disable_audio_ducking">تعطيل خفض الصوت التلقائي</string>
+    <string name="patch_desc_disable_audio_ducking">يمنع YouTube Music من خفض مستوى الصوت عند تفعيل إشعارات التنقل أو النظام.</string>
+    <string name="patch_name_disable_auto_captions">تعطيل الترجمة التلقائية</string>
+    <string name="patch_desc_disable_auto_captions">يضيف خياراً لتعطيل تفعيل الترجمة تلقائياً.</string>
+    <string name="patch_name_disable_dislike_redirection">تعطيل إعادة التوجيه عند عدم الإعجاب</string>
+    <string name="patch_desc_disable_dislike_redirection">يمنع التخطي إلى المقطع التالي عند النقر على زر عدم الإعجاب.</string>
+    <string name="patch_name_enable_exclusive_audio_playback">تفعيل تشغيل الصوت الحصري</string>
+    <string name="patch_desc_enable_exclusive_audio_playback">يفعل خيار تشغيل الصوت بدون فيديو.</string>
+    <string name="patch_name_hide_upgrade_button">إخفاء زر الترقية</string>
+    <string name="patch_desc_hide_upgrade_button">يخفي علامة تبويب الترقية من الشريط المحوري.</string>
+    <string name="patch_name_pause_when_muted">الإيقاف المؤقت عند كتم الصوت</string>
+    <string name="patch_desc_pause_when_muted">يضيف خياراً لإيقاف التشغيل مؤقتاً تلقائياً عند خفض مستوى الصوت إلى الصفر.</string>
+    <string name="patch_name_play_album_songs">تشغيل أغاني الألبوم</string>
+    <string name="patch_desc_play_album_songs">يضيف خياراً لتشغيل أغاني الألبومات بدلاً من مقاطع الفيديو الموسيقية الخاصة بها.</string>
+    <string name="patch_name_remember_repeat_state">تذكر حالة التكرار</string>
+    <string name="patch_desc_remember_repeat_state">يحفظ تفضيلات تشغيل التكرار عبر عمليات إعادة تشغيل التطبيق.</string>
+    <string name="patch_name_remember_shuffle_state">تذكر حالة الخلط</string>
+    <string name="patch_desc_remember_shuffle_state">يحفظ تفضيلات التشغيل العشوائي عبر عمليات إعادة تشغيل التطبيق.</string>
+    <string name="patch_name_remember_video_quality">تذكر جودة الفيديو</string>
+    <string name="patch_desc_remember_video_quality">يتذكر آخر جودة فيديو محددة ويطبق الجودة الافتراضية على شبكات Wi-Fi وبيانات الجوال.</string>
+    <string name="patch_name_scrobbling">تسجيل الاستماع (Scrobbling)</string>
+    <string name="patch_desc_scrobbling">يضيف تكامل تسجيل الاستماع لمزامنة المقاطع المشغلة مع حسابات Last.fm و ListenBrainz.</string>
+    <string name="patch_name_sonos_cast">البث إلى Sonos</string>
+    <string name="patch_desc_sonos_cast">يضيف الاكتشاف والبث المباشر إلى مكبرات وأجهزة Sonos المحلية.</string>
+    <string name="patch_name_soundproof">SoundProof</string>
+    <string name="patch_desc_soundproof">يضيف مانع الذكاء الاصطناعي SoundProof لاكتشاف المقاطع المولدة بالذكاء الاصطناعي وكتمها.</string>
+    <string name="patch_name_third_party_lyrics">كلمات الأغاني من طرف ثالث</string>
+    <string name="patch_desc_third_party_lyrics">يضيف دعماً لكلمات الأغاني المتزامنة الغنية متعددة المزودين، والترجمة، والرومنة، والتنسيق المخصص.</string>
+    <string name="patch_name_disable_swipe_to_change_track">تعطيل السحب لتغيير المقطع</string>
+    <string name="patch_desc_disable_swipe_to_change_track">يضيف خيارات لتعطيل تغيير المقطع عن طريق السحب لليسار أو لليمين على المشغل أو المشغل المصغر.</string>
+</resources>

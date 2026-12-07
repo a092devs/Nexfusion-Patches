@@ -32,7 +32,9 @@ import io.github.a092devs.nexfusion.morphe.youtube.interaction.downloads.Downloa
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.markwatched.MarkAsWatched
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.doubletap.disableChapterSkipDoubleTapPatch
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.onthego.onTheGoPatch
+import io.github.a092devs.nexfusion.morphe.youtube.interaction.pictureinpicture.PictureinPictureButton
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.playlistpanel.PlaylistPanelButton
+import io.github.a092devs.nexfusion.morphe.youtube.interaction.videobookmarks.VideoBookmarks
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.seekbar.seekbarPatch
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.swipecontrols.SwipeControls
 import io.github.a092devs.nexfusion.morphe.youtube.layout.buttons.action.HideVideoActionButtons
@@ -62,6 +64,7 @@ import io.github.a092devs.nexfusion.morphe.youtube.layout.startpage.changeStartP
 import io.github.a092devs.nexfusion.morphe.youtube.layout.thumbnails.BypassImageRegionRestrictionsPatch
 import io.github.a092devs.nexfusion.morphe.youtube.misc.backgroundplayback.BackgroundPlayback
 import io.github.a092devs.nexfusion.morphe.youtube.misc.commandrouter.CommandRouterHook
+import io.github.a092devs.nexfusion.morphe.youtube.misc.loadvideo.LoadVideoHook
 import io.github.a092devs.nexfusion.morphe.youtube.misc.debugging.EnableDebugging
 import io.github.a092devs.nexfusion.morphe.youtube.misc.privacy.DisablePostHistory
 import io.github.a092devs.nexfusion.morphe.youtube.misc.privacy.SanitizeSharingLinks
@@ -562,8 +565,11 @@ val YouTubePatches = arrayOf(
     AutoplayControl,
     DisableContinueWatchingPrompt,
     PlaylistPanelButton,
+    PictureinPictureButton,
+    VideoBookmarks,
     FullscreenPlaylistPanel,
     CommandRouterHook,
+    LoadVideoHook,
     VideoEffects,
     DisableDRCAudio,
     GlassMenus,

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="patch_name_dcim_folder_backup_control">DCIM folder backup control</string>
+    <string name="patch_desc_dcim_folder_backup_control">Disables automatic backup for the Camera and other DCIM folders so each folder can be controlled individually.</string>
+    <string name="patch_name_spoof_pixel_features">Spoof Pixel features</string>
+    <string name="patch_desc_spoof_pixel_features">Spoofs the device as a Google Pixel XL to enable Pixel-exclusive features, including unlimited Original Quality backup.</string>
+</resources>

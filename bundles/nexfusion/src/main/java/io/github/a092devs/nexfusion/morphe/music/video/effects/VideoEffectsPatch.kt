@@ -1,6 +1,9 @@
 package io.github.a092devs.nexfusion.morphe.music.video.effects
 
+import android.opengl.GLES20
 import app.morphe.extension.shared.patches.VideoEffectsPatch as VideoEffectsExt
+import io.github.a092devs.nexfusion.compat.XC_MethodHook
+import io.github.a092devs.nexfusion.compat.XposedHelpers
 import io.github.a092devs.nexfusion.hookMethod
 import io.github.a092devs.nexfusion.morphe.setExtensionIsPatchIncluded
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference
@@ -51,11 +54,58 @@ val VideoEffects = patch(
     }
 
     runCatching {
+        val inPassthroughDraw = ThreadLocal<Boolean>()
+        val inExtensionGlCall = ThreadLocal<Boolean>()
+
         PassthroughShaderDrawFingerprint.hookMethod {
-            before { param ->
-                val programId = param.args.firstOrNull() as? Int ?: return@before
-                VideoEffectsExt.useProgram(programId)
-            }
+            before { inPassthroughDraw.set(true) }
+            after { inPassthroughDraw.set(false) }
         }
+
+        XposedHelpers.findAndHookMethod(
+            GLES20::class.java,
+            "glUseProgram",
+            Int::class.javaPrimitiveType,
+            object : XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    if (inPassthroughDraw.get() != true || inExtensionGlCall.get() == true) return
+                    val programId = param.args[0] as? Int ?: return
+                    inExtensionGlCall.set(true)
+                    try {
+                        VideoEffectsExt.useProgram(programId)
+                        param.result = null
+                    } finally {
+                        inExtensionGlCall.set(false)
+                    }
+                }
+            }
+        )
+
+        XposedHelpers.findAndHookMethod(
+            GLES20::class.java,
+            "glUniformMatrix4fv",
+            Int::class.javaPrimitiveType,
+            Int::class.javaPrimitiveType,
+            Boolean::class.javaPrimitiveType,
+            FloatArray::class.java,
+            Int::class.javaPrimitiveType,
+            object : XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    if (inPassthroughDraw.get() != true || inExtensionGlCall.get() == true) return
+                    val location = param.args[0] as? Int ?: return
+                    val count = param.args[1] as? Int ?: return
+                    val transpose = param.args[2] as? Boolean ?: return
+                    val value = param.args[3] as? FloatArray ?: return
+                    val offset = param.args[4] as? Int ?: return
+                    inExtensionGlCall.set(true)
+                    try {
+                        VideoEffectsExt.setTextureTransform(location, count, transpose, value, offset)
+                        param.result = null
+                    } finally {
+                        inExtensionGlCall.set(false)
+                    }
+                }
+            }
+        )
     }
 }

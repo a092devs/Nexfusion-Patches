@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="patch_name_always_show_compass">Always show compass</string>
+    <string name="patch_desc_always_show_compass">Keeps the compass needle and bearing indicator permanently visible on the map instead of automatically hiding when facing North.</string>
+    <string name="patch_name_disable_telemetry">Disable telemetry</string>
+    <string name="patch_desc_disable_telemetry">Disables Cloudflare analytics and Firebase telemetry event dispatchers.</string>
+    <string name="patch_name_enable_speedometer_speed_limits">Enable speedometer &amp; speed limits</string>
+    <string name="patch_desc_enable_speedometer_speed_limits">Forces the real-time driving speedometer and speed limit indicators to be permanently enabled and visible regardless of country or regional restrictions.</string>
+    <string name="patch_name_force_zoom_buttons">Force zoom buttons</string>
+    <string name="patch_desc_force_zoom_buttons">Forces dedicated zoom in and zoom out (+/-) buttons to always appear on map screens for easier one-handed navigation.</string>
+    <string name="patch_name_hide_clutter_ai_summaries">Hide clutter &amp; AI summaries</string>
+    <string name="patch_desc_hide_clutter_ai_summaries">Hides Gemini AI summaries, Ask Maps navigation entrypoints, promotional sign-in prompts, and place sheet clutter.</string>
+    <string name="patch_name_high_refresh_rate">High refresh rate</string>
+    <string name="patch_desc_high_refresh_rate">Removes Google Maps\' 60 Hz window cap and unlocks 90 Hz / 120 Hz display refresh rate and map rendering.</string>
+    <string name="patch_name_keep_screen_awake">Keep screen awake</string>
+    <string name="patch_desc_keep_screen_awake">Prevents the screen from dimming or turning off during active navigation and map exploration.</string>
+    <string name="patch_name_suppress_calibration_prompts">Suppress calibration prompts</string>
+    <string name="patch_desc_suppress_calibration_prompts">Suppresses repetitive compass figure-8 calibration popups and location accuracy alert dialogs.</string>
+</resources>

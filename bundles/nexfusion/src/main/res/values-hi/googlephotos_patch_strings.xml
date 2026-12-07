@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="patch_name_dcim_folder_backup_control">DCIM फ़ोल्डर बैकअप कंट्रोल</string>
+    <string name="patch_desc_dcim_folder_backup_control">कैमरा और दूसरे DCIM फ़ोल्डर्स का ऑटोमैटिक बैकअप बंद करता है, ताकि आप हर फ़ोल्डर को अलग से कंट्रोल कर सकें।</string>
+    <string name="patch_name_spoof_pixel_features">Pixel फ़ीचर्स स्पूफ़ करें</string>
+    <string name="patch_desc_spoof_pixel_features">अनलिमिटेड ओरिजिनल क्वालिटी बैकअप जैसे Pixel-एक्सक्लूसिव फ़ीचर्स चालू करने के लिए डिवाइस को Google Pixel XL के रूप में स्पूफ़ करता है।</string>
+</resources>

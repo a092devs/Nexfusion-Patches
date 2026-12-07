@@ -5,6 +5,7 @@ import app.morphe.extension.shared.Logger
 import io.github.a092devs.nexfusion.hookMethod
 import io.github.a092devs.nexfusion.morphe.AccessFlags
 import io.github.a092devs.nexfusion.morphe.Fingerprint
+import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterImmediately
 import io.github.a092devs.nexfusion.morphe.Opcode
 import io.github.a092devs.nexfusion.morphe.fieldAccess
 import io.github.a092devs.nexfusion.morphe.findFieldDirect
@@ -73,6 +74,26 @@ internal val SetQueueMethod = findMethodDirect {
         filters = listOf(
             fieldAccess(opcode = Opcode.IGET_OBJECT, definingClass = "this", type = queueFieldType),
             fieldAccess(opcode = Opcode.IPUT_OBJECT, definingClass = "this", type = queueFieldType)
+        )
+    )()
+}
+
+internal val ClearQueueMethod = findMethodDirect {
+    val queueField = ReplaceQueueField(this)
+    val queueFieldType = "L${queueField.typeName.replace('.', '/')};"
+    val queueDefClass = "L${queueField.declaredClassName.replace('.', '/')};"
+    Fingerprint(
+        definingClass = queueDefClass,
+        returnType = "V",
+        parameters = listOf(),
+        filters = listOf(
+            fieldAccess(opcode = Opcode.IGET_OBJECT, definingClass = "this", type = queueFieldType),
+            methodCall(
+                definingClass = queueFieldType,
+                returnType = "V",
+                opcodes = listOf(Opcode.INVOKE_INTERFACE),
+                location = MatchAfterImmediately()
+            )
         )
     )()
 }
@@ -175,6 +196,9 @@ val RememberShuffleState = patch(
         }
         ReplaceQueueContentsFingerprint.hookMethod {
             before { RememberShuffleStatePatch.onQueueReplaced() }
+        }
+        ::ClearQueueMethod.hookMethod {
+            before { RememberShuffleStatePatch.onQueueCleared() }
         }
     }
 

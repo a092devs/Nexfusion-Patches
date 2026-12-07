@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="patch_name_block_popup_ads">حظر الإعلانات المنبثقة</string>
+    <string name="patch_desc_block_popup_ads">يحظر العروض الترويجية بملء الشاشة (رسائل "Pendragon") التي تظهر عند فتح التطبيق.</string>
+    <string name="patch_name_diagnose_spotify_client">تشخيص عميل Spotify</string>
+    <string name="patch_desc_diagnose_spotify_client">يسجل استعلامات شهادة التوقيع ونتائج طلبات السلامة دون تغييرها.</string>
+    <string name="patch_name_disable_ad_breaks">تعطيل الفواصل الإعلانية</string>
+    <string name="patch_desc_disable_ad_breaks">يعطل الفتحات الإعلانية التي تشغل الإعلانات بين الأغاني. تجريبي.</string>
+    <string name="patch_name_fix_third_party_launchers_widgets">إصلاح ودجات المشغلات الخارجية</string>
+    <string name="patch_desc_fix_third_party_launchers_widgets">يسمح بإضافة ودجات Spotify إلى مشغلات التطبيقات الخارجية.</string>
+    <string name="patch_name_hide_ad_sections">إخفاء أقسام الإعلانات</string>
+    <string name="patch_desc_hide_ad_sections">يزيل أقسام إعلانات العلامات التجارية من صفحات الرئيسية والبحث وقيد التشغيل الآن.</string>
+    <string name="patch_name_hide_ad_views">إخفاء عروض الإعلانات</string>
+    <string name="patch_desc_hide_ad_views">يخفي لافتات الإعلانات وإعلانات العرض وبطاقات الترقية إلى Premium والتنبيهات الترويجية.</string>
+    <string name="patch_name_hide_context_menu_upsells">إخفاء عروض الترقية في قائمة السياق</string>
+    <string name="patch_desc_hide_context_menu_upsells">يزيل إدخالات "Premium" من قوائم السياق للأغاني والألبومات وقوائم التشغيل.</string>
+    <string name="patch_name_hide_playlist_ads">إخفاء إعلانات قوائم التشغيل</string>
+    <string name="patch_desc_hide_playlist_ads">يزيل الإعلانات المضمنة في قوائم التشغيل.</string>
+    <string name="patch_name_hide_premium_tab">إخفاء علامة تبويب Premium</string>
+    <string name="patch_desc_hide_premium_tab">يزيل علامة تبويب "Premium" من شريط التنقل السفلي.</string>
+    <string name="patch_name_hide_video_ads">إخفاء إعلانات الفيديو</string>
+    <string name="patch_desc_hide_video_ads">يعطل المكون الإضافي لإعلانات الفيديو في عرض قيد التشغيل الآن.</string>
+    <string name="patch_name_mute_audio_ads">كتم الإعلانات الصوتية</string>
+    <string name="patch_desc_mute_audio_ads">يكتم بث الموسيقى أثناء تشغيل إعلان صوتي ويستعيد مستوى الصوت بعد ذلك.</string>
+    <string name="patch_name_show_unplayable_songs">إظهار الأغاني غير القابلة للتشغيل</string>
+    <string name="patch_desc_show_unplayable_songs">يجبر إعداد "إظهار الأغاني غير القابلة للتشغيل" الخاص بـ Spotify على التفعيل، بحيث تكون المقاطع التي</string>
+</resources>

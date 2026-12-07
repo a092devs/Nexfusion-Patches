@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="patch_name_block_popup_ads">पॉपअप ऐड्स ब्लॉक करें</string>
+    <string name="patch_desc_block_popup_ads">ऐप खोलते समय दिखने वाले फ़ुलस्क्रीन प्रोमोशन ("Pendragon" मैसेज) ब्लॉक करता है।</string>
+    <string name="patch_name_diagnose_spotify_client">Spotify क्लाइंट डायग्नोस करें</string>
+    <string name="patch_desc_diagnose_spotify_client">बिना बदलाव किए साइनिंग-सर्टिफ़िकेट क्वेरी और इंटेग्रिटी-रिक्वेस्ट रिज़ल्ट को लॉग करता है।</string>
+    <string name="patch_name_disable_ad_breaks">ऐड ब्रेक्स बंद करें</string>
+    <string name="patch_desc_disable_ad_breaks">गानों के बीच आने वाले ऐड स्लॉट बंद करता है। एक्सपेरिमेंटल।</string>
+    <string name="patch_name_fix_third_party_launchers_widgets">थर्ड-पार्टी लॉन्चर विजेट ठीक करें</string>
+    <string name="patch_desc_fix_third_party_launchers_widgets">Spotify विजेट को थर्ड-पार्टी लॉन्चर में जोड़ने की सुविधा देता है।</string>
+    <string name="patch_name_hide_ad_sections">ऐड सेक्शन छुपाएं</string>
+    <string name="patch_desc_hide_ad_sections">होम, सर्च और नाउ प्लेइंग पेजों से ब्रांड ऐड सेक्शन हटाता है।</string>
+    <string name="patch_name_hide_ad_views">ऐड बैनर छुपाएं</string>
+    <string name="patch_desc_hide_ad_views">ऐड बैनर, डिस्प्ले ऐड्स, प्रीमियम अपसेल कार्ड और प्रोमोशनल पॉपअप्स छुपाता है।</string>
+    <string name="patch_name_hide_context_menu_upsells">कॉन्टेक्स्ट मेनू अपसेल छुपाएं</string>
+    <string name="patch_desc_hide_context_menu_upsells">गानों, एल्बम और प्लेलिस्ट के कॉन्टेक्स्ट मेनू से "Premium" ऑप्शन हटाता है।</string>
+    <string name="patch_name_hide_playlist_ads">प्लेलिस्ट ऐड्स छुपाएं</string>
+    <string name="patch_desc_hide_playlist_ads">प्लेलिस्ट के बीच में दिखने वाले ऐड्स हटाता है।</string>
+    <string name="patch_name_hide_premium_tab">प्रीमियम टैब छुपाएं</string>
+    <string name="patch_desc_hide_premium_tab">नीचे के नेविगेशन बार से "Premium" टैब हटाता है।</string>
+    <string name="patch_name_hide_video_ads">वीडियो ऐड्स छुपाएं</string>
+    <string name="patch_desc_hide_video_ads">नाउ प्लेइंग स्क्रीन का वीडियो ऐड प्लगइन बंद करता है।</string>
+    <string name="patch_name_mute_audio_ads">ऑडियो ऐड्स म्यूट करें</string>
+    <string name="patch_desc_mute_audio_ads">ऑडियो ऐड चलते समय म्यूज़िक को म्यूट कर देता है और ऐड खत्म होने पर वॉल्यूम वापस बढ़ा देता है।</string>
+    <string name="patch_name_show_unplayable_songs">न चलने वाले गाने दिखाएं</string>
+    <string name="patch_desc_show_unplayable_songs">Spotify की अपनी "न चलने वाले गाने दिखाएं" सेटिंग को ज़बरदस्ती ऑन करता है, ताकि ऐसे ट्रैक</string>
+</resources>

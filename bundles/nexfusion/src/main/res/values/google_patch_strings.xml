@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="patch_name_filter_discover_ads">Filter Discover ads</string>
+    <string name="patch_desc_filter_discover_ads">Filters promoted ad cards from the Google Discover feed.</string>
+</resources>

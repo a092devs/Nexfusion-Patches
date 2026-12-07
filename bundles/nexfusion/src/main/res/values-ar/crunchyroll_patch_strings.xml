@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="patch_name_enable_picture_in_picture">تفعيل صورة داخل صورة</string>
+    <string name="patch_desc_enable_picture_in_picture">يفعل وضع صورة داخل صورة الأصلي في Crunchyroll مع عناصر تحكم سياقية لتخطي المقدمة وتخطي شارة النهاية.</string>
+    <string name="patch_name_remove_from_continue_watching">الإزالة من متابعة المشاهدة</string>
+    <string name="patch_desc_remove_from_continue_watching">يضيف خياراً في قائمة المزيد لإزالة العناوين من متابعة المشاهدة.</string>
+</resources>

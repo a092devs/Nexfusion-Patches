@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="patch_name_a_b_loop">A-B लूप</string>
+    <string name="patch_desc_a_b_loop">सीकबार को देर तक दबाकर स्टार्ट और एंड पॉइंट सेट करके गाने के किसी हिस्से को लूप करने का ऑप्शन जोड़ता है।</string>
+    <string name="patch_name_android_auto">Android Auto</string>
+    <string name="patch_desc_android_auto">Android Auto हेड यूनिट्स में YouTube Music सपोर्ट और ब्राउज़िंग चालू करता है।</string>
+    <string name="patch_name_disable_audio_ducking">ऑडियो डकिंग बंद करें</string>
+    <string name="patch_desc_disable_audio_ducking">नेविगेशन या सिस्टम नोटिफिकेशन आने पर YouTube Music का वॉल्यूम कम होने से रोकता है।</string>
+    <string name="patch_name_disable_auto_captions">ऑटो कैप्शन बंद करें</string>
+    <string name="patch_desc_disable_auto_captions">कैप्शन को अपने आप ऑन होने से रोकने का ऑप्शन जोड़ता है।</string>
+    <string name="patch_name_disable_dislike_redirection">डिसलाइक पर गाना बदलना बंद करें</string>
+    <string name="patch_desc_disable_dislike_redirection">डिसलाइक बटन दबाने पर अगले ट्रैक पर जाने से रोकता है।</string>
+    <string name="patch_name_enable_exclusive_audio_playback">सिर्फ़ ऑडियो प्लेबैक चालू करें</string>
+    <string name="patch_desc_enable_exclusive_audio_playback">बिना वीडियो के सिर्फ़ ऑडियो चलाने का ऑप्शन चालू करता है।</string>
+    <string name="patch_name_hide_upgrade_button">अपग्रेड बटन छुपाएं</string>
+    <string name="patch_desc_hide_upgrade_button">पिवट बार से अपग्रेड टैब छुपाता है।</string>
+    <string name="patch_name_pause_when_muted">म्यूट होने पर पॉज़ करें</string>
+    <string name="patch_desc_pause_when_muted">वॉल्यूम ज़ीरो करने पर प्लेबैक अपने आप पॉज़ होने का ऑप्शन जोड़ता है।</string>
+    <string name="patch_name_play_album_songs">एल्बम के गाने चलाएं</string>
+    <string name="patch_desc_play_album_songs">म्यूज़िक वीडियो के बजाय एल्बम के गाने चलाने का ऑप्शन जोड़ता है।</string>
+    <string name="patch_name_remember_repeat_state">रिपीट स्टेट याद रखें</string>
+    <string name="patch_desc_remember_repeat_state">ऐप रीस्टार्ट होने के बाद भी रिपीट प्लेबैक सेटिंग याद रखता है।</string>
+    <string name="patch_name_remember_shuffle_state">शफ़ल स्टेट याद रखें</string>
+    <string name="patch_desc_remember_shuffle_state">ऐप रीस्टार्ट होने के बाद भी शफ़ल प्लेबैक सेटिंग याद रखता है।</string>
+    <string name="patch_name_remember_video_quality">वीडियो क्वालिटी याद रखें</string>
+    <string name="patch_desc_remember_video_quality">आखिरी चुनी गई वीडियो क्वालिटी याद रखता है और Wi-Fi व मोबाइल नेटवर्क पर डिफ़ॉल्ट क्वालिटी लागू करता है।</string>
+    <string name="patch_name_scrobbling">स्क्रॉबलिंग</string>
+    <string name="patch_desc_scrobbling">चलाए गए ट्रैक को Last.fm और ListenBrainz प्रोफ़ाइल से सिंक करने के लिए स्क्रॉबलर सपोर्ट जोड़ता है।</string>
+    <string name="patch_name_sonos_cast">Sonos कास्ट</string>
+    <string name="patch_desc_sonos_cast">लोकल Sonos स्पीकर और डिवाइसेज़ पर डायरेक्ट कनेक्शन व स्ट्रीमिंग जोड़ता है।</string>
+    <string name="patch_name_soundproof">SoundProof</string>
+    <string name="patch_desc_soundproof">AI से बने ट्रैक पहचानने और उन्हें म्यूट करने के लिए SoundProof AI ब्लॉकर जोड़ता है।</string>
+    <string name="patch_name_third_party_lyrics">थर्ड-पार्टी लिरिक्स</string>
+    <string name="patch_desc_third_party_lyrics">मल्टी-प्रोवाइडर सिंक्ड लिरिक्स, ट्रांसलेशन, रोमनाइज़ेशन और कस्टम स्टाइलिंग का सपोर्ट जोड़ता है।</string>
+    <string name="patch_name_disable_swipe_to_change_track">ट्रैक बदलने के लिए स्वाइप बंद करें</string>
+    <string name="patch_desc_disable_swipe_to_change_track">प्लेयर या मिनीप्लेयर पर बाएं या दाएं स्वाइप करके ट्रैक बदलने को बंद करने के ऑप्शन जोड़ता है।</string>
+</resources>

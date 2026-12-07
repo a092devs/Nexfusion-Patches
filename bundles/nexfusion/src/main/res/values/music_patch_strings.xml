@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="patch_name_a_b_loop">A-B loop</string>
+    <string name="patch_desc_a_b_loop">Adds an option to loop part of a song by long-pressing the seekbar to set loop start and end points.</string>
+    <string name="patch_name_android_auto">Android Auto</string>
+    <string name="patch_desc_android_auto">Enables YouTube Music integration and browsing in Android Auto head units.</string>
+    <string name="patch_name_disable_audio_ducking">Disable audio ducking</string>
+    <string name="patch_desc_disable_audio_ducking">Prevents YouTube Music from lowering audio volume when navigation or system notifications trigger.</string>
+    <string name="patch_name_disable_auto_captions">Disable auto captions</string>
+    <string name="patch_desc_disable_auto_captions">Adds an option to disable captions from being automatically enabled.</string>
+    <string name="patch_name_disable_dislike_redirection">Disable dislike redirection</string>
+    <string name="patch_desc_disable_dislike_redirection">Prevents skipping to the next track when tapping the dislike button.</string>
+    <string name="patch_name_enable_exclusive_audio_playback">Enable exclusive audio playback</string>
+    <string name="patch_desc_enable_exclusive_audio_playback">Enables the option to play audio without video.</string>
+    <string name="patch_name_hide_upgrade_button">Hide upgrade button</string>
+    <string name="patch_desc_hide_upgrade_button">Hides the upgrade tab from the pivot bar.</string>
+    <string name="patch_name_pause_when_muted">Pause when muted</string>
+    <string name="patch_desc_pause_when_muted">Adds an option to pause playback automatically when volume is lowered to zero.</string>
+    <string name="patch_name_play_album_songs">Play album songs</string>
+    <string name="patch_desc_play_album_songs">Adds an option to play the songs of albums instead of their music videos.</string>
+    <string name="patch_name_remember_repeat_state">Remember repeat state</string>
+    <string name="patch_desc_remember_repeat_state">Preserves repeat playback preferences across app restarts.</string>
+    <string name="patch_name_remember_shuffle_state">Remember shuffle state</string>
+    <string name="patch_desc_remember_shuffle_state">Preserves shuffle playback preferences across app restarts.</string>
+    <string name="patch_name_remember_video_quality">Remember video quality</string>
+    <string name="patch_desc_remember_video_quality">Remembers the last selected video quality and applies default quality on Wi-Fi and mobile networks.</string>
+    <string name="patch_name_scrobbling">Scrobbling</string>
+    <string name="patch_desc_scrobbling">Adds scrobbler integration to sync played tracks with Last.fm and ListenBrainz profiles.</string>
+    <string name="patch_name_sonos_cast">Sonos cast</string>
+    <string name="patch_desc_sonos_cast">Adds direct discovery and streaming to local Sonos speakers and devices.</string>
+    <string name="patch_name_soundproof">SoundProof</string>
+    <string name="patch_desc_soundproof">Adds SoundProof AI blocker to detect and mute AI-generated tracks.</string>
+    <string name="patch_name_third_party_lyrics">Third-party lyrics</string>
+    <string name="patch_desc_third_party_lyrics">Adds support for rich, multi-provider synchronized lyrics, translation, romanization, and custom styling.</string>
+    <string name="patch_name_disable_swipe_to_change_track">Disable swipe to change track</string>
+    <string name="patch_desc_disable_swipe_to_change_track">Adds options to disable changing the track by swiping left or right on the player or the miniplayer.</string>
+</resources>

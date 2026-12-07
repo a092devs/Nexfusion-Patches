@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="patch_name_block_popup_ads">屏蔽弹窗广告</string>
+    <string name="patch_desc_block_popup_ads">屏蔽打开应用时显示的全屏推广弹窗（“Pendragon”消息）。</string>
+    <string name="patch_name_diagnose_spotify_client">Spotify 客户端诊断</string>
+    <string name="patch_desc_diagnose_spotify_client">记录签名证书查询与完整性请求结果而不修改它们。</string>
+    <string name="patch_name_disable_ad_breaks">禁用插播广告</string>
+    <string name="patch_desc_disable_ad_breaks">禁用歌曲之间播放的广告时段（实验性）。</string>
+    <string name="patch_name_fix_third_party_launchers_widgets">修复第三方桌面小组件</string>
+    <string name="patch_desc_fix_third_party_launchers_widgets">允许将 Spotify 小组件添加到第三方桌面启动器。</string>
+    <string name="patch_name_hide_ad_sections">隐藏广告板块</string>
+    <string name="patch_desc_hide_ad_sections">移除主页、搜索和正在播放页面中的品牌广告板块。</string>
+    <string name="patch_name_hide_ad_views">隐藏广告视图</string>
+    <string name="patch_desc_hide_ad_views">隐藏广告横幅、展示广告、会员推广卡片和促销提示。</string>
+    <string name="patch_name_hide_context_menu_upsells">隐藏菜单会员推广</string>
+    <string name="patch_desc_hide_context_menu_upsells">移除歌曲、专辑和播放列表上下文菜单中的“Premium”推广项。</string>
+    <string name="patch_name_hide_playlist_ads">隐藏播放列表广告</string>
+    <string name="patch_desc_hide_playlist_ads">移除嵌入在播放列表中的广告。</string>
+    <string name="patch_name_hide_premium_tab">隐藏 Premium 标签页</string>
+    <string name="patch_desc_hide_premium_tab">从底部导航栏中移除“Premium”标签页。</string>
+    <string name="patch_name_hide_video_ads">隐藏视频广告</string>
+    <string name="patch_desc_hide_video_ads">禁用正在播放界面的视频广告插件。</string>
+    <string name="patch_name_mute_audio_ads">静音音频广告</string>
+    <string name="patch_desc_mute_audio_ads">在播放音频广告时自动静音音乐流，广告结束后恢复音量。</string>
+    <string name="patch_name_show_unplayable_songs">显示不可播放的歌曲</string>
+    <string name="patch_desc_show_unplayable_songs">强制开启 Spotify 自带的“显示不可播放的歌曲”设置。</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="patch_name_enable_picture_in_picture">启用画中画</string>
+    <string name="patch_desc_enable_picture_in_picture">启用 Crunchyroll 原生画中画模式，并支持跳过片头和片尾控制。</string>
+    <string name="patch_name_remove_from_continue_watching">从继续观看中移除</string>
+    <string name="patch_desc_remove_from_continue_watching">在溢出菜单中添加选项，用于从“继续观看”中移除影片。</string>
+</resources>

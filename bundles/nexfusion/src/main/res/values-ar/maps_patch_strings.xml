@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="patch_name_always_show_compass">إظهار البوصلة دائماً</string>
+    <string name="patch_desc_always_show_compass">يبقي إبرة البوصلة ومؤشر الاتجاه مرئيين بشكل دائم على الخريطة بدلاً من الاختفاء تلقائياً عند التوجه نحو الشمال.</string>
+    <string name="patch_name_disable_telemetry">تعطيل القياس عن بُعد</string>
+    <string name="patch_desc_disable_telemetry">يعطل تحليلات Cloudflare ومرسلات أحداث القياس عن بُعد لـ Firebase.</string>
+    <string name="patch_name_enable_speedometer_speed_limits">تفعيل عداد السرعة وحدود السرعة</string>
+    <string name="patch_desc_enable_speedometer_speed_limits">يجبر عداد السرعة في الوقت الفعلي ومؤشرات حد السرعة أثناء القيادة على البقاء مفعلة ومرئية بشكل دائم بغض النظر عن قيود البلد أو المنطقة.</string>
+    <string name="patch_name_force_zoom_buttons">إجبار أزرار التكبير</string>
+    <string name="patch_desc_force_zoom_buttons">يجبر أزرار التكبير والتصغير المخصصة (+/-) على الظهور دائماً على شاشات الخريطة لتسهيل التنقل بيد واحدة.</string>
+    <string name="patch_name_hide_clutter_ai_summaries">إخفاء الفوضى وملخصات الذكاء الاصطناعي</string>
+    <string name="patch_desc_hide_clutter_ai_summaries">يخفي ملخصات Gemini AI، ونقاط دخول التنقل Ask Maps، ومطالبات تسجيل الدخول الترويجية، وفوضى ورقة الأماكن.</string>
+    <string name="patch_name_high_refresh_rate">معدل تحديث مرتفع</string>
+    <string name="patch_desc_high_refresh_rate">يزيل حد نافذة 60 هرتز في خرائط Google ويفتح معدل تحديث الشاشة وعرض الخريطة بسرعة 90 هرتز / 120 هرتز.</string>
+    <string name="patch_name_keep_screen_awake">إبقاء الشاشة مضاءة</string>
+    <string name="patch_desc_keep_screen_awake">يمنع الشاشة من التعتيم أو الإطفاء أثناء التنقل النشط واستكشاف الخريطة.</string>
+    <string name="patch_name_suppress_calibration_prompts">كتم مطالبات المعايرة</string>
+    <string name="patch_desc_suppress_calibration_prompts">يكتم نوافذ معايرة البوصلة المتكررة على شكل الرقم 8 ومربعات حوار تنبيه دقة الموقع.</string>
+</resources>

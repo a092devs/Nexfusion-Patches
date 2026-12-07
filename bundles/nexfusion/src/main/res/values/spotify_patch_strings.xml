@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="patch_name_block_popup_ads">Block popup ads</string>
+    <string name="patch_desc_block_popup_ads">Blocks fullscreen promotions ("Pendragon" messages) shown when opening the app.</string>
+    <string name="patch_name_diagnose_spotify_client">Diagnose Spotify client</string>
+    <string name="patch_desc_diagnose_spotify_client">Logs signing-certificate queries and integrity-request outcomes without changing them.</string>
+    <string name="patch_name_disable_ad_breaks">Disable ad breaks</string>
+    <string name="patch_desc_disable_ad_breaks">Disables the ad slots that play ads between songs. Experimental.</string>
+    <string name="patch_name_fix_third_party_launchers_widgets">Fix third party launchers widgets</string>
+    <string name="patch_desc_fix_third_party_launchers_widgets">Allows the Spotify widgets to be added to third party launchers.</string>
+    <string name="patch_name_hide_ad_sections">Hide ad sections</string>
+    <string name="patch_desc_hide_ad_sections">Removes brand ad sections from the home, search and now playing pages.</string>
+    <string name="patch_name_hide_ad_views">Hide ad views</string>
+    <string name="patch_desc_hide_ad_views">Hides ad banners, display ads, premium upsell cards, and promotional nudges.</string>
+    <string name="patch_name_hide_context_menu_upsells">Hide context menu upsells</string>
+    <string name="patch_desc_hide_context_menu_upsells">Removes "Premium" entries from the context menus of songs, albums and playlists.</string>
+    <string name="patch_name_hide_playlist_ads">Hide playlist ads</string>
+    <string name="patch_desc_hide_playlist_ads">Removes ads embedded into playlists.</string>
+    <string name="patch_name_hide_premium_tab">Hide Premium tab</string>
+    <string name="patch_desc_hide_premium_tab">Removes the "Premium" tab from the bottom navigation bar.</string>
+    <string name="patch_name_hide_video_ads">Hide video ads</string>
+    <string name="patch_desc_hide_video_ads">Disables the video ad plugin of the now playing view.</string>
+    <string name="patch_name_mute_audio_ads">Mute audio ads</string>
+    <string name="patch_desc_mute_audio_ads">Mutes the music stream while an audio ad plays and restores the volume afterwards.</string>
+    <string name="patch_name_show_unplayable_songs">Show unplayable songs</string>
+    <string name="patch_desc_show_unplayable_songs">Forces Spotify\'s own "Show unplayable songs" setting on, so tracks that</string>
+</resources>

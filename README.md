@@ -134,7 +134,7 @@ A `.nxb` file is a signed APK container loaded directly into process memory by N
 
 | Application | Package Identifier | Key Patch Capabilities |
 |---|---|---|
-| **Reddit** | `com.reddit.frontpage` | Unlock local Premium UI perks (custom app icons, avatar styling, premium badges); block AutoMod comments at top of threads; feed and comment ad removal; start as guest mode; sanitize sharing URLs; suppress screenshot banner; transparent navigation bar; colorize comment indent lines; custom feed sorting; Redgifs audio unmuting. Verified targets: 2026.43.1, 2026.43.0, 2026.42.0, 2026.41.0, 2026.38.0, 2026.37.0, 2026.36.0, 2026.24.0, 2026.14.0. |
+| **Reddit** | `com.reddit.frontpage` | Unlock local Premium UI perks (custom app icons, avatar styling, premium badges); block AutoMod comments at top of threads; feed and comment ad removal; start as guest mode; sanitize sharing URLs; suppress screenshot banner; transparent navigation bar; colorize comment indent lines; custom feed sorting; Redgifs audio unmuting. |
 
 </details>
 
@@ -233,12 +233,22 @@ Nexfusion-Patches is developed and maintained by **a092devs**. We gratefully ack
 | **[Piko](https://github.com/crimera/piko)** | Runtime hook logic and downloader patterns |
 | **[VenusIsJaded](https://github.com/VenusIsJaded/Venus-Patches)** | Privacy target tables and font styling |
 | **[heyymichii](https://github.com/heyymichii/michii-patches)** | Share-link cleaning, direct navigation, and tracking removal |
-| **[ak800i](https://github.com/ak800i/mixplorer-patches-for-morphe)** | Scoped-storage file sharing fix for Android 11+ |
 | **[jkennethcarino](https://github.com/jkennethcarino/adobo)** | Screenshot-banner suppression, link sanitization, and UI hooks |
 | **[gnadgnaoh](https://github.com/gnadgnaoh/SexAlloy)** | Inbox promotion and Discover feed ad filtering |
 | **[revenge-mod](https://github.com/revenge-mod/revenge-xposed)** | Discord Revenge bundle loader, JS-to-Native bridge, themes, fonts, and system colors |
 
 </details>
+
+---
+
+## 🌐 Translations
+
+Patch names and descriptions are modularized into per-app XML files under `bundles/nexfusion/src/main/res/values/` (for example `youtube_patch_strings.xml`, `music_patch_strings.xml`, `reddit_patch_strings.xml`, `spotify_patch_strings.xml`, `common_patch_strings.xml`).
+
+To submit a new language:
+1. Copy the desired `<app>_patch_strings.xml` (and `strings.xml`) into `bundles/nexfusion/src/main/res/values-<lang>/`.
+2. Translate the `<string>` values while keeping keys and format specifiers (`%s`, `%d`) unchanged.
+3. Open a Pull Request — NexFusion automatically picks up the localized resources from the bundle.
 
 ---
 

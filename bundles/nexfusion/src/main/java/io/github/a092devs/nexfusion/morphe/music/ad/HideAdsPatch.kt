@@ -5,10 +5,12 @@ import app.morphe.extension.music.patches.HideAdsPatch
 import app.morphe.extension.music.patches.components.AdsFilter
 import app.morphe.extension.shared.Logger
 import app.morphe.extension.shared.ResourceUtils
+import io.github.a092devs.nexfusion.morphe.music.layout.lyrics.musicElementProtoParserHook
 import io.github.a092devs.nexfusion.morphe.music.misc.litho.filter.LithoFilter
 import io.github.a092devs.nexfusion.morphe.music.misc.settings.PreferenceScreen
 import io.github.a092devs.nexfusion.morphe.shared.ad.HideFullscreenAds
 import io.github.a092devs.nexfusion.morphe.shared.misc.litho.filter.addLithoFilter
+import io.github.a092devs.nexfusion.morphe.shared.misc.proto.hookElement
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
 import io.github.a092devs.nexfusion.patch
 
@@ -20,6 +22,7 @@ val HideAds = patch(
     dependsOn(
         LithoFilter,
         HideFullscreenAds(PreferenceScreen.ADS),
+        musicElementProtoParserHook,
     )
 
     PreferenceScreen.ADS.addPreferences(
@@ -58,5 +61,15 @@ val HideAds = patch(
         }
     }
 
-    // TODO Hide Music Premium promotions
+    // Hide Music Premium promotions
+    hookElement(HideAdsPatch::hideMenuItemPremiumPromo)
+
+    runCatching {
+        FloatingLayoutFingerprint.hookMethod {
+            after { param ->
+                val view = param.result as? View ?: return@after
+                HideAdsPatch.hidePremiumPromotionBottomSheet(view)
+            }
+        }
+    }
 }

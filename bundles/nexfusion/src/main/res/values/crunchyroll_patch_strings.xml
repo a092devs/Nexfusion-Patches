@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="patch_name_enable_picture_in_picture">Enable Picture-in-Picture</string>
+    <string name="patch_desc_enable_picture_in_picture">Enables Crunchyroll\'s native Picture-in-Picture with contextual skip intro and skip credits controls.</string>
+    <string name="patch_name_remove_from_continue_watching">Remove from Continue Watching</string>
+    <string name="patch_desc_remove_from_continue_watching">Adds an option in the overflow menu to remove titles from Continue Watching.</string>
+</resources>

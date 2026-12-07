@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="patch_name_dcim_folder_backup_control">DCIM 文件夹备份控制</string>
+    <string name="patch_desc_dcim_folder_backup_control">禁用相机及其他 DCIM 文件夹的自动备份，以便单独控制每个文件夹的备份。</string>
+    <string name="patch_name_spoof_pixel_features">伪装 Pixel 设备特性</string>
+    <string name="patch_desc_spoof_pixel_features">将设备伪装为 Google Pixel XL 以启用 Pixel 独占功能，包括无限量原始画质备份。</string>
+</resources>

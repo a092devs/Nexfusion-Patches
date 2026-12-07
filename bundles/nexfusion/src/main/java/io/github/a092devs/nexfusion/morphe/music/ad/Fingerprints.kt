@@ -2,9 +2,15 @@ package io.github.a092devs.nexfusion.morphe.music.ad
 
 import io.github.a092devs.nexfusion.morphe.AccessFlags
 import io.github.a092devs.nexfusion.morphe.Fingerprint
+import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterImmediately
 import io.github.a092devs.nexfusion.morphe.Opcode
 import io.github.a092devs.nexfusion.morphe.OpcodesFilter
+import io.github.a092devs.nexfusion.morphe.ResourceType
 import io.github.a092devs.nexfusion.morphe.findMethodDirect
+import io.github.a092devs.nexfusion.morphe.methodCall
+import io.github.a092devs.nexfusion.morphe.music.shared.YOUTUBE_MUSIC_MAIN_ACTIVITY_CLASS_TYPE
+import io.github.a092devs.nexfusion.morphe.opcode
+import io.github.a092devs.nexfusion.morphe.resourceLiteral
 
 internal object ShowVideoAdsFingerprint : Fingerprint(
     filters = OpcodesFilter.opcodesToFilters(
@@ -36,5 +42,21 @@ internal object MembershipSettingsFingerprint : Fingerprint(
         Opcode.MOVE_RESULT_OBJECT,
         Opcode.INVOKE_VIRTUAL,
         Opcode.MOVE_RESULT_OBJECT
+    )
+)
+
+internal object FloatingLayoutFingerprint : Fingerprint(
+    definingClass = YOUTUBE_MUSIC_MAIN_ACTIVITY_CLASS_TYPE,
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "Landroid/view/View;",
+    parameters = listOf(),
+    filters = listOf(
+        resourceLiteral(ResourceType.ID, "floating_layout"),
+        methodCall(
+            opcode = Opcode.INVOKE_VIRTUAL,
+            name = "findViewById",
+            returnType = "Landroid/view/View;"
+        ),
+        opcode(Opcode.MOVE_RESULT_OBJECT, MatchAfterImmediately())
     )
 )

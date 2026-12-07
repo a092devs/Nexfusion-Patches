@@ -37,13 +37,6 @@ Ported material: LinkedIn patches — "Keep feed on reopen" (KeepFeedPatch.kt, F
 "Disable double-tap like" (DoubleTapPatch.java);
 and AMOLED Pitch Black / Material You dynamic theme (MaterialYouPatch.kt, MaterialYou.java).
 ================================================================================
-ak800i/mixplorer-patches-for-morphe
-https://github.com/ak800i/mixplorer-patches-for-morphe
-License: GPL-3.0
-Ported material: "Fix scoped-storage file sharing" — the FileProvider.query `_data` masking for
-external callers (Binder.getCallingUid() != Process.myUid(), Android 11+). Implemented as a
-cursor wrapper instead of a method rewrite; the behavior for callers is the same.
-================================================================================
 jkennethcarino/adobo
 https://github.com/jkennethcarino/adobo
 License: GPL-3.0

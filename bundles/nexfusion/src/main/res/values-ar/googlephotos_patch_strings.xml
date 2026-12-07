@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="patch_name_dcim_folder_backup_control">التحكم في النسخ الاحتياطي لمجلد DCIM</string>
+    <string name="patch_desc_dcim_folder_backup_control">يعطل النسخ الاحتياطي التلقائي لمجلد الكاميرا ومجلدات DCIM الأخرى حتى يمكن التحكم في كل مجلد على حدة.</string>
+    <string name="patch_name_spoof_pixel_features">تزييف ميزات Pixel</string>
+    <string name="patch_desc_spoof_pixel_features">يزيف الجهاز على أنه Google Pixel XL لتفعيل الميزات الحصرية لـ Pixel، بما في ذلك النسخ الاحتياطي غير المحدود بالجودة الأصلية.</string>
+</resources>

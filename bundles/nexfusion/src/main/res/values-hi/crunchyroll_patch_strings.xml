@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="patch_name_enable_picture_in_picture">पिक्चर-इन-पिक्चर चालू करें</string>
+    <string name="patch_desc_enable_picture_in_picture">Crunchyroll का नेटिव पिक्चर-इन-पिक्चर चालू करता है, जिसमें स्किप इंट्रो और स्किप क्रेडिट्स कंट्रोल्स भी मिलते हैं।</string>
+    <string name="patch_name_remove_from_continue_watching">Continue Watching से हटाएं</string>
+    <string name="patch_desc_remove_from_continue_watching">Continue Watching लिस्ट से टाइटल हटाने के लिए मेनू में एक ऑप्शन जोड़ता है।</string>
+</resources>

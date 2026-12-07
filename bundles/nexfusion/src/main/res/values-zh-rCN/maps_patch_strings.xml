@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="patch_name_always_show_compass">始终显示指南针</string>
+    <string name="patch_desc_always_show_compass">在地图上永久显示指南针指针和方向指示，朝向正北时不再自动隐藏。</string>
+    <string name="patch_name_disable_telemetry">禁用遥测上报</string>
+    <string name="patch_desc_disable_telemetry">禁用分析日志、Firebase 遥测及合规检查上报。</string>
+    <string name="patch_name_enable_speedometer_speed_limits">启用车速表与限速提示</string>
+    <string name="patch_desc_enable_speedometer_speed_limits">无视国家或地区限制，永久强制启用并显示实时驾驶车速表与限速指示。</string>
+    <string name="patch_name_force_zoom_buttons">强制显示缩放按钮</string>
+    <string name="patch_desc_force_zoom_buttons">在地图界面永久显示专用放大/缩小（+/-）按钮，方便单手操作。</string>
+    <string name="patch_name_hide_clutter_ai_summaries">隐藏杂项与 AI 摘要</string>
+    <string name="patch_desc_hide_clutter_ai_summaries">隐藏 Gemini AI 摘要、Ask Maps 导航入口、登录推广提示和地点详情页杂项。</string>
+    <string name="patch_name_high_refresh_rate">高刷新率解锁</string>
+    <string name="patch_desc_high_refresh_rate">移除 Google 地图 60 Hz 窗口限制，解锁 90 Hz / 120 Hz 屏幕刷新率与地图渲染。</string>
+    <string name="patch_name_keep_screen_awake">保持屏幕常亮</string>
+    <string name="patch_desc_keep_screen_awake">在主动导航和浏览地图时防止屏幕变暗或自动熄屏。</string>
+    <string name="patch_name_suppress_calibration_prompts">屏蔽指南针校准提示</string>
+    <string name="patch_desc_suppress_calibration_prompts">屏蔽重复出现的 8 字形指南针校准弹窗和位置精度警告对话框。</string>
+</resources>

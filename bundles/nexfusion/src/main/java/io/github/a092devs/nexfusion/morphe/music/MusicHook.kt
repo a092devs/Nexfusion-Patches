@@ -31,6 +31,7 @@ import io.github.a092devs.nexfusion.morphe.music.layout.miniplayer.EnableForcedM
 import io.github.a092devs.nexfusion.morphe.music.layout.startpage.ChangeStartPage
 import io.github.a092devs.nexfusion.morphe.music.layout.hide.general.HideLayoutComponents
 import io.github.a092devs.nexfusion.morphe.music.layout.lyrics.ThirdPartyLyrics
+import io.github.a092devs.nexfusion.morphe.music.layout.orientation.ForcePortraitOrientation
 import io.github.a092devs.nexfusion.morphe.music.layout.sponsorblock.MusicSponsorBlock
 import io.github.a092devs.nexfusion.morphe.music.layout.upgradebutton.HideUpgradeButton
 import io.github.a092devs.nexfusion.morphe.music.misc.album.PlayAlbumSongs
@@ -304,6 +305,7 @@ val YTMusicPatches = arrayOf(
     HideFlyoutMenuComponents,
     ChangeStartPage,
     EnableForcedMiniplayer,
+    ForcePortraitOrientation,
     MusicSponsorBlock,
     EnableExclusiveAudioPlayback,
     CheckRecycleBitmapMediaSession,
