@@ -7,6 +7,13 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.38
+
+- **YouTube Music:** Synced with the latest upstream updates, including enhanced Third-party lyrics customization, Jam queue sharing stability fixes, and Settings UI refinements.
+- **YouTube:** Synced Settings UI icon, title, and divider refinements from upstream.
+- **Reddit:** Added **Glass navigation bar** with multiple styles (including Frosted glass capsule, floating position, and optional search button).
+- **Universal Compatibility:** Removed pinned app target versions so patches apply dynamically across stable updates.
+
 ## 5.1.37
 
 - **YouTube**
