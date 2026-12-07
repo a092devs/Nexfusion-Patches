@@ -11,7 +11,21 @@ import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_42_or_
 import io.github.a092devs.nexfusion.morphe.shared.misc.CheckRecycleBitmapMediaSession
 import io.github.a092devs.nexfusion.morphe.shared.misc.debugging.experimentalBooleanFeatureFlagFingerprint
 import io.github.a092devs.nexfusion.morphe.youtube.ad.HideAds
+import io.github.a092devs.nexfusion.morphe.youtube.interaction.copytext.CopyText
+import io.github.a092devs.nexfusion.morphe.youtube.interaction.pictureinpicture.ChangePipActions
+import io.github.a092devs.nexfusion.morphe.youtube.interaction.postimages.OpenPostImagesFullscreen
+import io.github.a092devs.nexfusion.morphe.youtube.layout.disableupdates.DisableLayoutUpdates
+import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.endscreensuggestedvideo.HideEndScreenSuggestedVideo
+import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.shelves.HideHorizontalShelves
+import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.updatescreen.HideUpdateScreen
+import io.github.a092devs.nexfusion.morphe.youtube.layout.notifications.UngroupNotifications
+import io.github.a092devs.nexfusion.morphe.youtube.layout.player.fullscreen.ForceFullscreenLandscape
+import io.github.a092devs.nexfusion.morphe.youtube.layout.player.overlay.CustomPlayerOverlayOpacity
+import io.github.a092devs.nexfusion.morphe.youtube.misc.aislist.AiSList
+import io.github.a092devs.nexfusion.morphe.youtube.video.buffer.PlaybackBuffer
+import io.github.a092devs.nexfusion.morphe.youtube.video.livestream.RememberLiveStreamPosition
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.autoplay.AutoplayControl
+import io.github.a092devs.nexfusion.morphe.youtube.interaction.continuewatching.DisableContinueWatchingPrompt
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.channelsearch.ChannelSearch
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.copyvideolink.CopyVideoLinkButtonPatch
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.downloads.Downloads
@@ -28,7 +42,12 @@ import io.github.a092devs.nexfusion.morphe.youtube.layout.captions.CaptionsInPip
 import io.github.a092devs.nexfusion.morphe.youtube.layout.dearrow.deArrowPatch
 import io.github.a092devs.nexfusion.morphe.youtube.layout.sponsorblock.SponsorBlock
 import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.ambientmode.AmbientMode
+import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.autoplaypreview.HideAutoplayPreview
+import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.endscreencards.HideEndScreenCards
+import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.relatedvideooverlay.HideRelatedVideoOverlay
+import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.rollingnumber.DisableRollingNumberAnimation
 import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.general.HideLayoutComponents
+import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.player.flyoutmenu.HidePlayerFlyoutMenuComponents
 import io.github.a092devs.nexfusion.morphe.youtube.misc.fix.imagegradient.FixImageGradientEdges
 import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.shorts.HideShortsComponents
 import io.github.a092devs.nexfusion.morphe.youtube.layout.shortsautoplay.ShortsAutoplay
@@ -46,6 +65,7 @@ import io.github.a092devs.nexfusion.morphe.youtube.misc.commandrouter.CommandRou
 import io.github.a092devs.nexfusion.morphe.youtube.misc.debugging.EnableDebugging
 import io.github.a092devs.nexfusion.morphe.youtube.misc.privacy.DisablePostHistory
 import io.github.a092devs.nexfusion.morphe.youtube.misc.privacy.SanitizeSharingLinks
+import io.github.a092devs.nexfusion.morphe.youtube.misc.spoof.dimensions.SpoofDeviceDimensions
 import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.SettingsHook
 import io.github.a092devs.nexfusion.morphe.youtube.misc.verticalscroll.FixVerticalScroll
 import io.github.a092devs.nexfusion.morphe.youtube.shared.YOUTUBE_MAIN_ACTIVITY_CLASS_TYPE
@@ -508,6 +528,11 @@ val YouTubePatches = arrayOf(
     disableChapterSkipDoubleTapPatch,
     VideoQuality,
     HideLayoutComponents,
+    HidePlayerFlyoutMenuComponents,
+    HideEndScreenCards,
+    HideAutoplayPreview,
+    DisableRollingNumberAnimation,
+    HideRelatedVideoOverlay,
     FixImageGradientEdges,
     HideVideoActionButtons,
     PlaybackSpeed,
@@ -535,6 +560,7 @@ val YouTubePatches = arrayOf(
     changeStartPagePatch,
     FixVerticalScroll,
     AutoplayControl,
+    DisableContinueWatchingPrompt,
     PlaylistPanelButton,
     FullscreenPlaylistPanel,
     CommandRouterHook,
@@ -547,6 +573,20 @@ val YouTubePatches = arrayOf(
     BypassLinkRedirects,
     OpenLinksExternally,
     DisablePostHistory,
+    SpoofDeviceDimensions,
+    HideEndScreenSuggestedVideo,
+    CustomPlayerOverlayOpacity,
+    DisableLayoutUpdates,
+    PlaybackBuffer,
+    RememberLiveStreamPosition,
+    ForceFullscreenLandscape,
+    AiSList,
+    HideHorizontalShelves,
+    UngroupNotifications,
+    ChangePipActions,
+    OpenPostImagesFullscreen,
+    HideUpdateScreen,
+    CopyText,
     // make sure settingsHook at end to build preferences
     SettingsHook,
     FeatureOverride

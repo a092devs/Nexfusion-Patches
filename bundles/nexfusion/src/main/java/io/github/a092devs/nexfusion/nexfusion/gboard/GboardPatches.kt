@@ -1,44 +1,89 @@
 package io.github.a092devs.nexfusion.nexfusion.gboard
 
-import android.content.Context
-import android.text.InputFilter
-import android.widget.EditText
 import android.widget.TextView
-import io.github.a092devs.nexfusion.PatcherLog
 import io.github.a092devs.nexfusion.compat.XC_MethodHook
 import io.github.a092devs.nexfusion.compat.XposedBridge
-import io.github.a092devs.nexfusion.compat.XposedHelpers
 import io.github.a092devs.nexfusion.patch
-import java.util.concurrent.TimeUnit
 
-// Ported from assc0d3r/GLYPHCHEMY (GPL-3.0).
+// Ported from jasonwu1994/Gboard-patches (GPL-3.0): each patch mirrors the matching
+// *Policy.java under extensions/extension/src/main/java/dev/jason/gboardpatches/extension/,
+// installed here as flag overrides on the shared getter hook (see GboardFlagHook.kt).
+//
+// All of these features already exist in Gboard behind flags the server rollout leaves off; the
+// patches only substitute the stock value, like the upstream flag-family patches do.
 
-val GboardSettingsMenu = patch(
-    name = "NexFusion settings",
-    description = "Adds a NexFusion settings screen inside Gboard to manage clipboard, haptics, and feature toggles.",
+val GboardCursorTrackpad = patch(
+    name = "Cursor trackpad",
+    description = "Enables free-cursor mode: slide on the spacebar to move the text cursor.",
     use = false,
 ) {
+    gboardFlagOverrides(
+        "free_cursor" to FlagOverride.promote(),
+        "free_cursor_lock_mode" to FlagOverride.promote(),
+    )
+}
+
+val GboardQuickInsert = patch(
+    name = "Quick insert",
+    description = "Enables Gboard's super-insert (quick insert) suggestions row with dynamic multi-view.",
+    use = false,
+) {
+    gboardFlagOverrides(
+        "super_insert" to FlagOverride.forceBoolean(),
+        "super_insert_vk" to FlagOverride.forceBoolean(),
+        "super_insert_enable_dynamic_multi_view" to FlagOverride.forceBoolean(),
+        "super_insert_contacts" to FlagOverride.forceBoolean(),
+        "super_insert_clipboard_query_results" to FlagOverride.forceBoolean(),
+        "super_insert_expression_query_results" to FlagOverride.forceBoolean(),
+        "super_insert_local_image_results" to FlagOverride.forceBoolean(),
+        "super_insert_below_cursor" to FlagOverride.forceBoolean(),
+        "enable_si_shortcut_keys" to FlagOverride.forceBoolean(),
+        "stop_deferring_access_points_tasks" to FlagOverride.forceBoolean(),
+    )
+}
+
+val GboardAccessPointsMenu = patch(
+    name = "Toolbar & access points",
+    description = "Enables the redesigned toolbar access-points menu, fixes toolbar count at 6, and adds the proactive suggestions close button.",
+    use = false,
+) {
+    gboardFlagOverrides(
+        "enable_access_points_menu_redesign" to FlagOverride.forceBoolean(),
+        "enable_close_proactive_suggestions_access_point" to FlagOverride.forceBoolean(),
+        "config_max_access_points" to FlagOverride.forceLong(6L),
+        "config_default_access_points_num_on_bar" to FlagOverride.forceLong(6L),
+    )
+}
+
+val GboardSettingsMenu = patch(
+    name = "<Advanced settings menu>",
+    description = "Adds the Material 3 'Advanced settings' screen at the bottom of Gboard settings, and cleans up promotional links.",
+    use = false,
+) {
+    gboardFlagOverrides(
+        "emojify_app_allowlist" to FlagOverride.forceString("*"),
+        "fast_access_bar_app_whitelist" to FlagOverride.forceString("*"),
+        "proofread_supported_apps" to FlagOverride.forceString("*"),
+    )
     GboardSettingsHook.install(classLoader)
 }
 
 val GboardRamblerVoiceTyping = patch(
-    name = "Rambler & Advanced Voice Typing",
-    description = "Enables Gemini Rambler natural voice typing and NGA consolidated speech dictation.",
+    name = "Advanced & Gemini voice typing",
+    description = "Enables Gemini Rambler natural voice typing, NGA consolidated speech dictation, and Bluetooth microphone settings.",
     use = false,
 ) {
     gboardFlagOverrides(
+        // Rambler & NGA core flags
         "enable_nga" to FlagOverride.forceTrue(),
         "enable_advanced_features_in_consolidated_sd_stack" to FlagOverride.forceTrue(),
         "enable_dictation_feature_split_install" to FlagOverride.forceTrue(),
         "handle_fallback_inside_sd_stack" to FlagOverride.forceTrue(),
         "enable_sticky_mic_background" to FlagOverride.forceTrue(),
-        "immediately_end_dictation_on_keyboard_hidden" to FlagOverride.forceTrue(),
         "enable_soda_longform_experiment" to FlagOverride.forceTrue(),
-        "enable_s3_as_fallback_in_smart_dictation" to FlagOverride.forceTrue(),
-        "cache_and_coalesce_sbg_availability_checks" to FlagOverride.forceTrue(),
+        "enable_use_bluetooth_setting" to FlagOverride.forceBoolean(),
         "show_rambler_dict_settings" to FlagOverride.forceTrue(),
         "ad_activation_type" to FlagOverride.forceLong(2L),
-        "agentic_dictation_deactivation_delay_ms" to FlagOverride.forceLong(250L),
         "enable_agentic_dictation" to FlagOverride.forceTrue(),
         "config_agentic_dictation" to FlagOverride.forceTrue(),
         "enable_jetson_in_toolbar" to FlagOverride.forceTrue(),
@@ -57,6 +102,8 @@ val GboardRamblerVoiceTyping = patch(
         "enable_pcm_audio_caching_for_offline_fallback" to FlagOverride.forceTrue(),
         "agentic_dictation_enable_seamless_fallback" to FlagOverride.forceTrue(),
         "agentic_dictation_enable_proactive_parallel_asr" to FlagOverride.forceTrue(),
+
+        // Suppress voice donation, promo nag banners, and internal dogfood feedback
         "rambler_al_in_situ_edu_tooltip" to FlagOverride.forceFalse(),
         "agentic_dictation_enable_promo_banner" to FlagOverride.forceFalse(),
         "agentic_dictation_promo_banner" to FlagOverride.forceFalse(),
@@ -68,6 +115,9 @@ val GboardRamblerVoiceTyping = patch(
         "voice_donation_promo_banner" to FlagOverride.forceFalse(),
         "dictation_promo_banner" to FlagOverride.forceFalse(),
         "dictation_promo_banner_max_show_count" to FlagOverride.forceLong(0L),
+
+        // Advanced Voice / NGA flags
+        "immediately_end_dictation_on_keyboard_hidden" to FlagOverride.forceTrue(),
     )
     enableGboardPreferences(
         booleans = mapOf(
@@ -79,24 +129,352 @@ val GboardRamblerVoiceTyping = patch(
             "voice_donation_opt_out" to true,
             "has_shown_voice_donation_promo" to true,
             "pref_key_always_show_agentic_dictation_promo_banner" to false,
-        ),
+        )
     )
     GboardRamblerHook.install(classLoader)
 }
 
-val GboardBluetoothMic = patch(
-    name = "Bluetooth mic",
-    description = "Enables the Bluetooth microphone setting for voice dictation.",
+val GboardRoundedKeycaps = patch(
+    name = "Rounded keycaps & shapes",
+    description = "Enables Material 3 Belka rounded pill keycaps, extra theme editor key shapes, and persistent preference.",
     use = false,
 ) {
     gboardFlagOverrides(
-        "enable_use_bluetooth_setting" to FlagOverride.forceTrue(),
+        "belka_rounded_keyboard" to FlagOverride.forceTrue(),
+        "belka_ui" to FlagOverride.forceTrue(),
+        "belka_background" to FlagOverride.forceTrue(),
+        "more_pill_keys" to FlagOverride.forceTrue(),
+        "enable_rounded_keys" to FlagOverride.forceTrue(),
+        "enable_rounded_key_by_default" to FlagOverride.forceTrue(),
+        "semi_rounded_key_radius_max_dp" to FlagOverride.forceLong(20L),
+        "rounded_key_banner" to FlagOverride.forceTrue(),
+        "rounded_key_prompt" to FlagOverride.forceTrue(),
+    )
+    enableGboardRoundedKeysPreference()
+}
+
+val GboardScanTextOcr = patch(
+    name = "Scan text (Camera OCR)",
+    description = "Unlocks the Camera OCR scan text viewfinder in the Gboard toolbar to extract physical text.",
+    use = false,
+) {
+    gboardFlagOverrides(
+        "enable_ocr" to FlagOverride.forceTrue(),
+        "config_ocr" to FlagOverride.forceTrue(),
+        "ocr_password_allowlist" to FlagOverride.forceTrue(),
+    )
+}
+
+val GboardEmojiPaletteV2 = patch(
+    name = "Emoji Palette V2 & size slider",
+    description = "Enables the redesigned emoji drawer layout with frequent/recent tabs and the emoji size slider.",
+    use = false,
+) {
+    gboardFlagOverrides(
+        "emoji_palette_v2" to FlagOverride.promote(),
+        "enable_frequent_emoji_recent_tab" to FlagOverride.promote(),
+        "enable_emoji_frequent_recent_switch_option" to FlagOverride.promote(),
+        "emoji_scale_supported" to FlagOverride.promote(),
+    )
+}
+
+val GboardSmartCompose = patch(
+    name = "Smart Compose autocompletion",
+    description = "Enables in-line predictive text completion, ghost text, and client-side inline suggestions across all input fields.",
+    use = false,
+) {
+    gboardFlagOverrides(
+        "enable_smart_compose" to FlagOverride.promote(),
+        "enable_inline_suggestions_on_all_fields" to FlagOverride.promote(),
+        "enable_inline_completion" to FlagOverride.promote(),
+        "enable_delight5_smart_compose" to FlagOverride.promote(),
+        "smart_compose_status" to FlagOverride.forceLong(1L),
+        "enable_inline_suggestions_on_client_side" to FlagOverride.promote(),
+    )
+}
+
+val GboardSpellCheckerChips = patch(
+    name = "Grammar & spell checker chips",
+    description = "Enables Gboard's on-device grammar checker and modern inline spell checker suggestion chips on Android 12+.",
+    use = false,
+) {
+    gboardFlagOverrides(
+        "enable_grammar_checker" to FlagOverride.forceTrue(),
+        "enable_spellchecker_chips_ui" to FlagOverride.forceTrue(),
+        "enable_spellchecker_chips_ui_web_view" to FlagOverride.forceTrue(),
+        "spellchecker_enable_chips_ui" to FlagOverride.forceTrue(),
+        "spellchecker_enable_chips_ui_web_view" to FlagOverride.forceTrue(),
+        "enable_spell_checker_extension" to FlagOverride.forceTrue(),
+        "writing_helper_chip_in_spellchecker" to FlagOverride.forceTrue(),
+        "enable_spell_checker_highlight_on_web_input" to FlagOverride.forceTrue(),
+        "enable_spell_checker_training_cache" to FlagOverride.forceTrue(),
+    )
+    GboardRamblerHook.install(classLoader)
+}
+
+val GboardSignToText = patch(
+    name = "Sign-to-Text (Signboard ASL)",
+    description = "Enables Sign-to-Text camera translation for American Sign Language.",
+    use = false,
+) {
+    gboardFlagOverrides(
+        "enable_signboard" to FlagOverride.forceBoolean(),
+        "signboard_prompt_manual_trigger" to FlagOverride.forceBoolean(),
+        "on_demand_feature_split" to FlagOverride.forceBoolean(),
+        "auto_show_signboard" to FlagOverride.forceBoolean(),
+        "signboard_auto_show_prompt" to FlagOverride.forceBoolean(),
+        "signboard_download" to FlagOverride.forceBoolean(),
+        "signboard_download_dialog" to FlagOverride.forceBoolean(),
+        "signboard_move_ap_prompt" to FlagOverride.forceBoolean(),
+        "use_4c_in_signboard" to FlagOverride.forceBoolean(),
+    )
+}
+
+val GboardIncognitoMode = patch(
+    name = "Manual Incognito mode toggle",
+    description = "Adds a manual Incognito mode toggle button in Gboard's toolbar access points.",
+    use = false,
+) {
+    gboardFlagOverrides(
+        "enable_incognito_mode_entry_point" to FlagOverride.forceBoolean(),
+        "allow_incognito_mode_switch" to FlagOverride.forceBoolean(),
+    )
+}
+
+val GboardSmartAutoCorrection = patch(
+    name = "Smart auto-correction & fast learning",
+    description = "Enhances auto-correction accuracy, enables reverting auto-corrected words on backspace, and optimizes user history learning.",
+    use = false,
+) {
+    gboardFlagOverrides(
+        "auto_correct_with_replace_text" to FlagOverride.forceBoolean(),
+        "enable_revert_auto_correct_on_pk" to FlagOverride.forceBoolean(),
+        "intended_oov_min_count" to FlagOverride.forceLong(2L),
+        "min_char_num_limit_for_single_word_predictions" to FlagOverride.forceLong(2L),
+        "threshold_for_candidates_from_user_history" to FlagOverride.forceDouble(-5.0),
+        "add_pending_oovs_on_reset_max_ms" to FlagOverride.forceLong(500L),
+        "add_pending_oovs_on_create_max_ms" to FlagOverride.forceLong(500L),
+        "enable_pk_spatial_model_features" to FlagOverride.forceBoolean(),
+        "enable_pk_auto_correction_trigger_predictor" to FlagOverride.forceBoolean(),
+        "enable_post_correction_trigger_predictor" to FlagOverride.forceBoolean(),
+        "populate_preemptive_next_key_predictions" to FlagOverride.forceBoolean(),
+        "enable_space_transposition_post_correction" to FlagOverride.forceBoolean(),
+        "update_streaming_touch_data_set_is_gesture" to FlagOverride.forceBoolean(),
+        "enable_two_stage_decoder" to FlagOverride.forceBoolean(),
+        "fix_first_auto_correction_commit" to FlagOverride.forceBoolean(),
+        "learning_for_editor_without_auto_correction" to FlagOverride.forceBoolean(),
+        "enable_pc_user_history_ngram_count" to FlagOverride.forceBoolean(),
+        "populate_ngram_count_with_context" to FlagOverride.forceBoolean(),
+        "populate_ngram_timestamp_in_user_history" to FlagOverride.forceBoolean(),
+        "enable_multiword_predictions_from_user_history" to FlagOverride.forceBoolean(),
+        "enable_multiword_suggestions_from_user_history" to FlagOverride.forceBoolean(),
+        "enable_dynamic_lm_unigram_continuation_scoring" to FlagOverride.forceBoolean(),
+        "preserve_context_in_dynamic_lm_compute_history" to FlagOverride.forceBoolean(),
+        "enable_dynamic_lm_noise_filter" to FlagOverride.forceBoolean(),
+        "enable_oov_deduplication" to FlagOverride.forceBoolean(),
+    )
+}
+
+val GboardCandidateEmojiVibrancy = patch(
+    name = "Candidate strip emoji vibrancy",
+    description = "Ensures emoji glyphs in suggestion candidates render at full opacity (alpha 255) and positions suggested emojis in the right slot.",
+    use = false,
+) {
+    runCatching {
+        val autoCenterClass = classLoader.loadClass("com.google.android.libraries.inputmethod.widgets.text.AutoCenterScaleTextView")
+        XposedBridge.hookAllMethods(
+            autoCenterClass,
+            "onTextChanged",
+            object : XC_MethodHook() {
+                override fun afterHookedMethod(param: MethodHookParam) {
+                    val tv = param.thisObject as? TextView ?: return
+                    GboardCandidateEmojiRuntime.adjustCandidatePaint(tv)
+                }
+            }
+        )
+    }
+    runCatching {
+        val holderClass = runCatching {
+            classLoader.loadClass("com.google.android.apps.inputmethod.latin.keyboard.widget.LatinFixedCountCandidatesHolderView")
+        }.getOrNull()
+        if (holderClass != null) {
+            for (m in holderClass.declaredMethods) {
+                val pts = m.parameterTypes
+                if (pts.isNotEmpty() && List::class.java.isAssignableFrom(pts[0])) {
+                    XposedBridge.hookMethod(m, object : XC_MethodHook() {
+                        override fun beforeHookedMethod(param: MethodHookParam) {
+                            val list = param.args[0] as? List<*> ?: return
+                            val reordered = GboardCandidateEmojiRuntime.reorderCandidatesForStrip(param.thisObject, list)
+                            if (reordered != null) {
+                                param.args[0] = reordered
+                            }
+                        }
+                    })
+                }
+            }
+        }
+    }
+    Unit
+}
+
+val GboardClipboardHistorySlider = patch(
+    name = "Extended clipboard & screenshot chips",
+    description = "Enables 20,000-char clipboard items, retention slider (1h, 24h, 7d, 30d, Never), and floating screenshot suggestion chips.",
+    use = false,
+) {
+    gboardFlagOverrides(
+        "text_clip_item_char_limit" to FlagOverride.forceLong(20_000L),
+        "enable_screenshot_in_clipboard" to FlagOverride.forceTrue(),
+        "enable_clipboard_image_suggestion" to FlagOverride.forceTrue(),
+        "enable_screenshot_notification_flow" to FlagOverride.forceTrue(),
+        "enable_screenshot_chip" to FlagOverride.forceTrue(),
+        "enable_clipboard_recent_screenshot" to FlagOverride.forceTrue(),
+        "clipboard_screenshot_enabled_at_least_once" to FlagOverride.forceTrue(),
+        "should_auto_enable_enable_screenshot_in_clipboard" to FlagOverride.forceTrue(),
+        "enable_auto_paste_chips" to FlagOverride.forceTrue(),
+        "pref_key_enable_clipboard_suggestion" to FlagOverride.forceTrue(),
+        "enable_extended_clipboard_history" to FlagOverride.forceBoolean(),
+        "enable_system_clipboard_direct_paste_for_quick_paste" to FlagOverride.forceBoolean(),
+    )
+    enableGboardScreenshotPreferences()
+    GboardClipboardHistoryRuntime.install(classLoader)
+}
+
+val GboardSignatureBypass = patch(
+    name = "Signature verification bypass",
+    description = "Bypasses internal signature checks for Google Play services and offline speech/AI models.",
+    use = false,
+) {
+    GboardSignatureBypassHook.install(classLoader)
+}
+
+val GboardGoogleSansTypography = patch(
+    name = "Google Sans Flex typography",
+    description = "Enables Google Sans Flex keycap font styling and GM3 expressive design.",
+    use = false,
+) {
+    gboardFlagOverrides(
+        "google_sans_flex" to FlagOverride.forceTrue(),
+        "platform_google_sans_flex" to FlagOverride.forceTrue(),
+        "gm3_expressive" to FlagOverride.forceTrue(),
+    )
+}
+
+val GboardUndoControls = patch(
+    name = "Undo action controls",
+    description = "Enables proactive 1-tap Undo buttons in the suggestion strip after text replacements and autocorrection.",
+    use = false,
+) {
+    gboardFlagOverrides(
+        "undo_proactive_post_correction" to FlagOverride.forceTrue(),
+        "undo_proactive_auto_correction_cooperative" to FlagOverride.forceTrue(),
+        "undo_enable_chunk_fusion" to FlagOverride.forceTrue(),
+        "nga_enable_undo_delete" to FlagOverride.forceTrue(),
+        "undo_stop_deferred_range_notification" to FlagOverride.forceFalse(),
+        "undo_stop_pk_handling" to FlagOverride.forceFalse(),
+        "undo_promotion_banner_threshold" to FlagOverride.forceLong(1L),
+        "undo_max_chunk" to FlagOverride.forceLong(100L),
+        "undo_truncate_suffix_len" to FlagOverride.forceLong(64L),
+        "undo_suppress_app_pattern" to FlagOverride.forceString(""),
+    )
+}
+
+val GboardQuickAndMagicEmoji = patch(
+    name = "Quick, Magic & GenAI Emoji",
+    description = "Enables the fast-access emoji bar, Gemini Magic Emoji, and Emogen GenAI emoji maker.",
+    use = false,
+) {
+    gboardFlagOverrides(
+        "enable_emogen" to FlagOverride.forceBoolean(),
+        "emogen_entry_point" to FlagOverride.forceBoolean(),
+        "emogen_feature_enabled" to FlagOverride.forceBoolean(),
+        "emogen_in_access_points" to FlagOverride.forceBoolean(),
+        "gboard_imagen_api_host" to FlagOverride.forceString("staging-gboard-imagen-pa.sandbox.googleapis.com"),
+        "enable_fast_access_bar" to FlagOverride.promote(),
+        "fast_access_bar_app_whitelist" to FlagOverride.forceString("*"),
+        "enable_emojify" to FlagOverride.forceTrue(),
+        "enable_emojify_settings_option" to FlagOverride.forceTrue(),
+        "enable_emojify_language_tags" to FlagOverride.forceString("*"),
+        "emojify_app_allowlist" to FlagOverride.forceString("*"),
+        "enable_emojify_shortcut_when_followed_by_emoji" to FlagOverride.forceTrue(),
+        "enable_emojify_when_talkback_on" to FlagOverride.forceTrue(),
+        "enable_emojify_model" to FlagOverride.forceTrue(),
+    )
+    enableGboardPreferences(
+        booleans = mapOf(
+            "enable_emojify" to true,
+        )
+    )
+}
+
+val GboardKeypressHaptics = patch(
+    name = "Keypress vibration intensity control",
+    description = "Enables hardware VibrationEffect vibration strength and intensity slider on Android 11+.",
+    use = false,
+) {
+    gboardFlagOverrides(
+        "vibration_effect_min_sdk" to FlagOverride.forceLong(30L),
+        "vibration_strength_supported" to FlagOverride.forceTrue(),
+        "enable_vibration_strength_slider" to FlagOverride.forceTrue(),
+        "enable_haptic_feedback_level" to FlagOverride.forceTrue(),
+    )
+}
+
+val GboardSplitKeyboard = patch(
+    name = "Split keyboard on all devices",
+    description = "Enables split keyboard layout mode across phones, foldables, and tablets.",
+    use = false,
+) {
+    gboardFlagOverrides(
+        "enable_split_keyboard_on_foldable" to FlagOverride.forceTrue(),
+        "split_keyboard_support_all_devices" to FlagOverride.forceTrue(),
+        "enable_split_keyboard_in_landscape" to FlagOverride.forceTrue(),
+        "force_split_keyboard" to FlagOverride.forceTrue(),
+    )
+}
+
+val GboardTerminalPasteAndSelectAll = patch(
+    name = "Terminal paste & auto select-all",
+    description = "Fixes paste shortcuts in raw terminal input fields (Termux) and automatically selects all text before copy/cut when nothing is selected.",
+    use = false,
+) {
+    GboardEditingHook.install(classLoader)
+}
+
+val GboardSpacebarLogo = patch(
+    name = "G Logo on Spacebar",
+    description = "Renders the Google G logo icon on the spacebar with clean keycap centering.",
+    use = false,
+) {
+    GboardSpacebarLogoHook.install(classLoader)
+}
+
+val GboardDeveloperOptions = patch(
+    name = "Developer options & internal flags",
+    description = "Unlocks Gboard's internal developer options and experimental feature flag menus in settings.",
+    use = false,
+) {
+    gboardFlagOverrides(
+        "enable_dev_options" to FlagOverride.forceTrue(),
+        "show_debug_menu" to FlagOverride.forceTrue(),
+        "enable_feature_flags_menu" to FlagOverride.forceTrue(),
+    )
+}
+
+val GboardBackupRestore = patch(
+    name = "Backup & Restore settings",
+    description = "Enables Gboard personal dictionary, preferences, and custom theme backup and restore options.",
+    use = false,
+) {
+    gboardFlagOverrides(
+        "enable_backup_restore" to FlagOverride.forceTrue(),
+        "enable_gboard_backup" to FlagOverride.forceTrue(),
     )
 }
 
 val GboardWritingTools = patch(
     name = "AI Writing Tools & Flow mode",
-    description = "Enables AI Writing Tools (proofread, rewrite, tone changes) and smart edit for every language.",
+    description = "Enables AI Writing Tools (proofread, rewrite, smart edit) and llm_pc flow-mode keys for every language.",
     use = false,
 ) {
     gboardFlagOverrides(
@@ -152,450 +530,23 @@ val GboardWritingTools = patch(
         ),
         strings = mapOf(
             "pref_ai_writing_tools_backend_type" to "GBOARD_SERVER",
-        ),
-    )
-}
-
-val GboardScanTextOcr = patch(
-    name = "Scan text (Camera OCR)",
-    description = "Unlocks the Camera OCR scan text viewfinder in the Gboard toolbar.",
-    use = false,
-) {
-    gboardFlagOverrides(
-        "enable_ocr" to FlagOverride.forceTrue(),
-        "config_ocr" to FlagOverride.forceTrue(),
-        "ocr_password_allowlist" to FlagOverride.forceTrue(),
-        "enabled_ocr_language_tags" to FlagOverride.forceString("*"),
-    )
-}
-
-val GboardSignToText = patch(
-    name = "Sign-to-Text (Signboard ASL)",
-    description = "Enables Sign-to-Text camera translation for American Sign Language.",
-    use = false,
-) {
-    gboardFlagOverrides(
-        "enable_signboard" to FlagOverride.forceTrue(),
-        "signboard_prompt_manual_trigger" to FlagOverride.forceTrue(),
-        "on_demand_feature_split" to FlagOverride.forceTrue(),
-        "auto_show_signboard" to FlagOverride.forceTrue(),
-        "signboard_auto_show_prompt" to FlagOverride.forceTrue(),
-        "signboard_download" to FlagOverride.forceTrue(),
-        "signboard_download_dialog" to FlagOverride.forceTrue(),
-        "signboard_move_ap_prompt" to FlagOverride.forceTrue(),
-        "use_4c_in_signboard" to FlagOverride.forceTrue(),
-    )
-}
-
-val GboardRoundedKeycaps = patch(
-    name = "Rounded keycaps & shapes",
-    description = "Enables Material 3 Belka rounded pill keycaps and extra theme editor key shapes.",
-    use = false,
-) {
-    enableGboardRoundedKeysPreference()
-    gboardFlagOverrides(
-        "belka_rounded_keyboard" to FlagOverride.forceTrue(),
-        "belka_ui" to FlagOverride.forceTrue(),
-        "belka_background" to FlagOverride.forceTrue(),
-        "more_pill_keys" to FlagOverride.forceTrue(),
-        "enable_rounded_keys" to FlagOverride.forceTrue(),
-        "enable_rounded_key_by_default" to FlagOverride.forceTrue(),
-        "semi_rounded_key_radius_max_dp" to FlagOverride.forceLong(20L),
-        "rounded_key_banner" to FlagOverride.forceTrue(),
-        "rounded_key_prompt" to FlagOverride.forceTrue(),
-    )
-}
-
-val GboardGoogleSansTypography = patch(
-    name = "Google Sans Flex typography",
-    description = "Enables Google Sans Flex keycap font styling and GM3 expressive design.",
-    use = false,
-) {
-    gboardFlagOverrides(
-        "google_sans_flex" to FlagOverride.forceTrue(),
-        "platform_google_sans_flex" to FlagOverride.forceTrue(),
-        "gm3_expressive" to FlagOverride.forceTrue(),
-    )
-}
-
-val GboardAccessPointsRedesign = patch(
-    name = "Toolbar & access points redesign",
-    description = "Enables the redesigned access points toolbar menu and increases top toolbar item count to 8.",
-    use = false,
-) {
-    gboardFlagOverrides(
-        "enable_access_points_menu_redesign" to FlagOverride.forceTrue(),
-        "config_max_access_points" to FlagOverride.forceLong(8L),
-        "config_default_access_points_num_on_bar" to FlagOverride.forceLong(8L),
-    )
-    runCatching {
-        val barCls = classLoader.loadClass("com.google.android.libraries.inputmethod.accesspoint.widget.AccessPointsBar")
-        val countMethod = barCls.declaredMethods.firstOrNull {
-            it.name == "h" && it.parameterTypes.isEmpty() && it.returnType == java.lang.Integer.TYPE
-        }
-        if (countMethod != null) {
-            XposedBridge.hookMethod(countMethod, object : XC_MethodHook() {
-                override fun beforeHookedMethod(param: MethodHookParam) {
-                    param.result = 8
-                }
-            })
-        }
-    }
-}
-
-val GboardDismissSuggestions = patch(
-    name = "Close button on suggestions",
-    description = "Adds an X button to dismiss proactive suggestion chips.",
-    use = false,
-) {
-    gboardFlagOverrides(
-        "enable_close_proactive_suggestions_access_point" to FlagOverride.forceTrue(),
-    )
-}
-
-val GboardCursorTrackpad = patch(
-    name = "Cursor trackpad",
-    description = "Move the text cursor in 2D by sliding on the spacebar.",
-    use = false,
-) {
-    gboardFlagOverrides(
-        "free_cursor" to FlagOverride.forceTrue(),
-        "free_cursor_lock_mode" to FlagOverride.forceTrue(),
-        "free_cursor_trackpadlike" to FlagOverride.forceTrue(),
-    )
-}
-
-val GboardQuickInsert = patch(
-    name = "Quick insert",
-    description = "Enables Gboard's super-insert suggestions row with dynamic multi-view.",
-    use = false,
-) {
-    gboardFlagOverrides(
-        "super_insert" to FlagOverride.forceTrue(),
-        "super_insert_vk" to FlagOverride.forceTrue(),
-        "super_insert_enable_dynamic_multi_view" to FlagOverride.forceTrue(),
-        "super_insert_contacts" to FlagOverride.forceTrue(),
-        "super_insert_clipboard_query_results" to FlagOverride.forceTrue(),
-        "super_insert_expression_query_results" to FlagOverride.forceTrue(),
-        "super_insert_local_image_results" to FlagOverride.forceTrue(),
-        "super_insert_below_cursor" to FlagOverride.forceTrue(),
-        "enable_si_shortcut_keys" to FlagOverride.forceTrue(),
-        "stop_deferring_access_points_tasks" to FlagOverride.forceTrue(),
-    )
-}
-
-val GboardEmojiPaletteV2 = patch(
-    name = "Emoji Palette V2 & size slider",
-    description = "Enables the redesigned emoji drawer layout with frequent/recent tabs and the emoji size slider.",
-    use = false,
-) {
-    gboardFlagOverrides(
-        "emoji_palette_v2" to FlagOverride.promote(),
-        "enable_frequent_emoji_recent_tab" to FlagOverride.promote(),
-        "enable_emoji_frequent_recent_switch_option" to FlagOverride.promote(),
-        "emoji_scale_supported" to FlagOverride.promote(),
-    )
-}
-
-val GboardQuickAndMagicEmoji = patch(
-    name = "Quick, Magic & GenAI Emoji",
-    description = "Enables the fast-access emoji bar, Magic Emoji (Emojify), and Emogen GenAI emoji maker.",
-    use = false,
-) {
-    gboardFlagOverrides(
-        "enable_emogen" to FlagOverride.forceTrue(),
-        "emogen_entry_point" to FlagOverride.forceTrue(),
-        "emogen_feature_enabled" to FlagOverride.forceTrue(),
-        "emogen_in_access_points" to FlagOverride.forceTrue(),
-        "gboard_imagen_api_host" to FlagOverride.forceString("staging-gboard-imagen-pa.sandbox.googleapis.com"),
-        "enable_fast_access_bar" to FlagOverride.promote(),
-        "fast_access_bar_app_whitelist" to FlagOverride.forceString("*"),
-        "enable_emojify" to FlagOverride.forceTrue(),
-        "enable_emojify_settings_option" to FlagOverride.forceTrue(),
-        "enable_emojify_language_tags" to FlagOverride.forceString("*"),
-        "emojify_app_allowlist" to FlagOverride.forceString("*"),
-        "enable_emojify_shortcut_when_followed_by_emoji" to FlagOverride.forceTrue(),
-        "enable_emojify_when_talkback_on" to FlagOverride.forceTrue(),
-        "enable_emojify_model" to FlagOverride.forceTrue(),
-    )
-    enableGboardPreferences(
-        booleans = mapOf("enable_emojify" to true),
-    )
-}
-
-val GboardCandidateEmojiVibrancy = patch(
-    name = "Candidate strip emoji vibrancy",
-    description = "Renders emoji glyphs in suggestion candidates at full opacity and places suggested emojis in the right slot.",
-    use = false,
-) {
-    runCatching {
-        val autoCenterClass = classLoader.loadClass("com.google.android.libraries.inputmethod.widgets.text.AutoCenterScaleTextView")
-        XposedBridge.hookAllMethods(
-            autoCenterClass,
-            "onTextChanged",
-            object : XC_MethodHook() {
-                override fun afterHookedMethod(param: MethodHookParam) {
-                    val tv = param.thisObject as? TextView ?: return
-                    GboardCandidateEmojiRuntime.adjustCandidatePaint(tv)
-                }
-            },
         )
-    }
-    runCatching {
-        val holderClass = runCatching {
-            classLoader.loadClass("com.google.android.apps.inputmethod.latin.keyboard.widget.LatinFixedCountCandidatesHolderView")
-        }.getOrNull()
-        if (holderClass != null) {
-            for (m in holderClass.declaredMethods) {
-                val pts = m.parameterTypes
-                if (pts.isNotEmpty() && List::class.java.isAssignableFrom(pts[0])) {
-                    XposedBridge.hookMethod(m, object : XC_MethodHook() {
-                        override fun beforeHookedMethod(param: MethodHookParam) {
-                            val list = param.args[0] as? List<*> ?: return
-                            val reordered = GboardCandidateEmojiRuntime.reorderCandidatesForStrip(param.thisObject, list)
-                            if (reordered != null) {
-                                param.args[0] = reordered
-                            }
-                        }
-                    })
-                }
-            }
-        }
-    }
-    Unit
-}
-
-val GboardSmartCompose = patch(
-    name = "Smart Compose autocompletion",
-    description = "Enables inline predictive text completion, ghost text, and client-side inline suggestions.",
-    use = false,
-) {
-    gboardFlagOverrides(
-        "enable_smart_compose" to FlagOverride.promote(),
-        "enable_inline_suggestions_on_all_fields" to FlagOverride.promote(),
-        "enable_inline_completion" to FlagOverride.promote(),
-        "enable_delight5_smart_compose" to FlagOverride.promote(),
-        "smart_compose_status" to FlagOverride.forceLong(1L),
-        "enable_inline_suggestions_on_client_side" to FlagOverride.promote(),
     )
 }
 
-val GboardSpellCheckerChips = patch(
-    name = "Grammar & spell checker chips",
-    description = "Enables on-device grammar checker and inline spell checker suggestion chips.",
+val GboardAccessibilityLayout = patch(
+    name = "Accessibility layout",
+    description = "Enables physical keyboard simulator and accessibility keyboard layout mode.",
     use = false,
 ) {
     gboardFlagOverrides(
-        "enable_grammar_checker" to FlagOverride.forceTrue(),
-        "enable_spellchecker_chips_ui" to FlagOverride.forceTrue(),
-        "enable_spellchecker_chips_ui_web_view" to FlagOverride.forceTrue(),
-        "spellchecker_enable_chips_ui" to FlagOverride.forceTrue(),
-        "spellchecker_enable_chips_ui_web_view" to FlagOverride.forceTrue(),
-        "enable_spell_checker_extension" to FlagOverride.forceTrue(),
-        "enable_spell_checker_highlight_on_web_input" to FlagOverride.forceTrue(),
-        "enable_spell_checker_training_cache" to FlagOverride.forceTrue(),
-    )
-}
-
-val GboardSmartAutoCorrection = patch(
-    name = "Smart auto-correction & fast learning",
-    description = "Enhances auto-correction accuracy, backspace auto-correct revert, and user history learning.",
-    use = false,
-) {
-    gboardFlagOverrides(
-        "auto_correct_with_replace_text" to FlagOverride.forceTrue(),
-        "enable_revert_auto_correct_on_pk" to FlagOverride.forceTrue(),
-        "intended_oov_min_count" to FlagOverride.forceLong(2L),
-        "min_char_num_limit_for_single_word_predictions" to FlagOverride.forceLong(2L),
-        "threshold_for_candidates_from_user_history" to FlagOverride.forceDouble(-5.0),
-        "add_pending_oovs_on_reset_max_ms" to FlagOverride.forceLong(500L),
-        "add_pending_oovs_on_create_max_ms" to FlagOverride.forceLong(500L),
-        "enable_pk_spatial_model_features" to FlagOverride.forceTrue(),
-        "enable_pk_auto_correction_trigger_predictor" to FlagOverride.forceBoolean(),
-        "enable_post_correction_trigger_predictor" to FlagOverride.forceTrue(),
-        "populate_preemptive_next_key_predictions" to FlagOverride.forceTrue(),
-        "enable_space_transposition_post_correction" to FlagOverride.forceTrue(),
-        "update_streaming_touch_data_set_is_gesture" to FlagOverride.forceTrue(),
-        "enable_two_stage_decoder" to FlagOverride.forceTrue(),
-        "fix_first_auto_correction_commit" to FlagOverride.forceTrue(),
-        "learning_for_editor_without_auto_correction" to FlagOverride.forceTrue(),
-        "enable_pc_user_history_ngram_count" to FlagOverride.forceTrue(),
-        "populate_ngram_count_with_context" to FlagOverride.forceTrue(),
-        "populate_ngram_timestamp_in_user_history" to FlagOverride.forceTrue(),
-        "enable_multiword_predictions_from_user_history" to FlagOverride.forceTrue(),
-        "enable_multiword_suggestions_from_user_history" to FlagOverride.forceTrue(),
-        "enable_dynamic_lm_unigram_continuation_scoring" to FlagOverride.forceTrue(),
-        "preserve_context_in_dynamic_lm_compute_history" to FlagOverride.forceTrue(),
-        "enable_dynamic_lm_noise_filter" to FlagOverride.forceTrue(),
-        "enable_oov_deduplication" to FlagOverride.forceTrue(),
-    )
-}
-
-val GboardUndoControls = patch(
-    name = "Undo action controls",
-    description = "Enables proactive 1-tap Undo buttons in the suggestion strip after text replacements and autocorrection.",
-    use = false,
-) {
-    gboardFlagOverrides(
-        "undo_proactive_post_correction" to FlagOverride.forceTrue(),
-        "undo_proactive_auto_correction_cooperative" to FlagOverride.forceTrue(),
-        "undo_enable_chunk_fusion" to FlagOverride.forceTrue(),
-        "nga_enable_undo_delete" to FlagOverride.forceTrue(),
-        "undo_stop_deferred_range_notification" to FlagOverride.forceFalse(),
-        "undo_stop_pk_handling" to FlagOverride.forceFalse(),
-        "undo_promotion_banner_threshold" to FlagOverride.forceLong(1L),
-        "undo_max_chunk" to FlagOverride.forceLong(100L),
-        "undo_truncate_suffix_len" to FlagOverride.forceLong(64L),
-        "undo_suppress_app_pattern" to FlagOverride.forceString(""),
-    )
-}
-
-val GboardClipboardEnhancements = patch(
-    name = "Extended clipboard & screenshot chips",
-    description = "Extends clipboard item retention, removes character truncation, and enables screenshot suggestion chips.",
-    use = false,
-) {
-    gboardFlagOverrides(
-        "text_clip_item_char_limit" to FlagOverride.forceLong(100_000L),
-        "enable_screenshot_in_clipboard" to FlagOverride.forceTrue(),
-        "enable_clipboard_image_suggestion" to FlagOverride.forceTrue(),
-        "enable_screenshot_notification_flow" to FlagOverride.forceTrue(),
-        "enable_screenshot_chip" to FlagOverride.forceTrue(),
-        "enable_clipboard_recent_screenshot" to FlagOverride.forceTrue(),
-        "clipboard_screenshot_enabled_at_least_once" to FlagOverride.forceTrue(),
-        "should_auto_enable_enable_screenshot_in_clipboard" to FlagOverride.forceTrue(),
-        "enable_auto_paste_chips" to FlagOverride.forceTrue(),
-        "pref_key_enable_clipboard_suggestion" to FlagOverride.forceTrue(),
-        "enable_extended_clipboard_history" to FlagOverride.forceTrue(),
-        "enable_system_clipboard_direct_paste_for_quick_paste" to FlagOverride.forceTrue(),
-    )
-    enableGboardScreenshotPreferences()
-    GboardClipboardHistoryRuntime.install(classLoader)
-
-    val oneYearMs = TimeUnit.DAYS.toMillis(365L)
-    runCatching {
-        val ttlMethod = XposedHelpers.findClassIfExists(
-            "com.google.android.apps.inputmethod.libs.clipboard.ClipboardContentProvider",
-            classLoader,
-        )?.declaredMethods?.firstOrNull { m ->
-            m.returnType == java.lang.Long.TYPE &&
-                m.parameterTypes.size == 1 &&
-                m.parameterTypes[0] == Context::class.java
-        }
-        if (ttlMethod != null) {
-            XposedBridge.hookMethod(ttlMethod, object : XC_MethodHook() {
-                override fun beforeHookedMethod(param: MethodHookParam) {
-                    param.result = oneYearMs
-                }
-            })
-        }
-    }
-}
-
-val GboardKeypressHaptics = patch(
-    name = "Keypress vibration intensity control",
-    description = "Unlocks hardware VibrationEffect haptic primitives and vibration strength slider.",
-    use = false,
-) {
-    gboardFlagOverrides(
-        "vibration_effect_min_sdk" to FlagOverride.forceLong(1L),
-        "vibration_strength_supported" to FlagOverride.forceTrue(),
-        "enable_vibration_strength_slider" to FlagOverride.forceTrue(),
-        "enable_haptic_feedback_level" to FlagOverride.forceTrue(),
-    )
-}
-
-val GboardSplitKeyboard = patch(
-    name = "Split keyboard on all devices",
-    description = "Enables split keyboard layout mode across phones, foldables, and tablets.",
-    use = false,
-) {
-    gboardFlagOverrides(
-        "enable_split_keyboard_on_foldable" to FlagOverride.forceTrue(),
-        "split_keyboard_support_all_devices" to FlagOverride.forceTrue(),
-        "enable_split_keyboard_in_landscape" to FlagOverride.forceTrue(),
-        "force_split_keyboard" to FlagOverride.forceTrue(),
-    )
-}
-
-val GboardTranslateLimit = patch(
-    name = "Remove Translate Limit",
-    description = "Removes the 200-character limit for inline translation.",
-    use = false,
-) {
-    runCatching {
-        val translateCls = classLoader.loadClass("com.google.android.apps.inputmethod.libs.translate.TranslateKeyboard")
-        val editCls = classLoader.loadClass("com.google.android.libraries.inputmethod.widgets.EditTextOnKeyboard")
-        val softKbCls = classLoader.loadClass("com.google.android.libraries.inputmethod.widgets.SoftKeyboardView")
-        val defCls = classLoader.loadClass("com.google.android.libraries.inputmethod.metadata.KeyboardViewDef")
-        translateCls.declaredMethods.filter { m ->
-            m.returnType == Void.TYPE &&
-                m.parameterTypes.size == 2 &&
-                m.parameterTypes[0] == softKbCls &&
-                m.parameterTypes[1] == defCls
-        }.forEach { method ->
-            XposedBridge.hookMethod(method, object : XC_MethodHook() {
-                override fun afterHookedMethod(param: MethodHookParam) {
-                    val kb = param.thisObject ?: return
-                    val editField = translateCls.declaredFields.firstOrNull { it.type == editCls }
-                        ?.apply { isAccessible = true } ?: return
-                    val editText = editField.get(kb) as? EditText ?: return
-                    val filtered = editText.filters?.filterNot { it is InputFilter.LengthFilter }?.toTypedArray()
-                        ?: emptyArray()
-                    editText.filters = filtered
-                }
-            })
-        }
-    }.onFailure { PatcherLog.info(it) { "NexFusion: Gboard TranslateLimit hook skipped" } }
-}
-
-val GboardTerminalPasteAndSelectAll = patch(
-    name = "Terminal paste & auto select-all",
-    description = "Fixes paste shortcuts in raw terminal input fields (Termux) and auto-selects all text before copy/cut when nothing is selected.",
-    use = false,
-) {
-    GboardEditingHook.install(classLoader)
-}
-
-val GboardSpacebarLogo = patch(
-    name = "G Logo on Spacebar",
-    description = "Renders the Google G logo icon on the spacebar with clean keycap centering.",
-    use = false,
-) {
-    GboardSpacebarLogoHook.install(classLoader)
-}
-
-val GboardIncognitoMode = patch(
-    name = "Manual Incognito mode toggle",
-    description = "Adds a manual Incognito mode toggle button in Gboard's toolbar access points.",
-    use = false,
-) {
-    gboardFlagOverrides(
-        "enable_incognito_mode_entry_point" to FlagOverride.forceTrue(),
-        "allow_incognito_mode_switch" to FlagOverride.forceTrue(),
-    )
-}
-
-val GboardForceIncognito = patch(
-    name = "Force incognito mode",
-    description = "Forces incognito keyboard mode and disables personalized learning.",
-    use = false,
-) {
-    gboardFlagOverrides(
-        "enable_incognito_mode" to FlagOverride.forceTrue(),
-        "incognito_mode" to FlagOverride.forceTrue(),
-    )
-    enableGboardPreferences(
-        booleans = mapOf(
-            "enable_personalized_learning" to false,
-            "enable_sync_user_dictionary" to false,
-        ),
+        "enable_pk_simulator" to FlagOverride.forceTrue(),
     )
 }
 
 val GboardHideIncognitoIcon = patch(
     name = "Hide incognito icon",
-    description = "Replaces the incognito mask icon in the toolbar with the standard access point icon while keeping incognito mode active.",
+    description = "Replaces the incognito mask/glasses icon in the toolbar with the standard access point icon while keeping incognito mode active.",
     use = false,
 ) {
     runCatching {
@@ -621,99 +572,36 @@ val GboardHideIncognitoIcon = patch(
     Unit
 }
 
-val GboardAccessibilityLayout = patch(
-    name = "Accessibility layout",
-    description = "Enables physical keyboard simulator and accessibility keyboard layout mode.",
-    use = false,
-) {
-    gboardFlagOverrides(
-        "enable_pk_simulator" to FlagOverride.forceTrue(),
-    )
-}
-
-val GboardDeveloperOptions = patch(
-    name = "Developer options & internal flags",
-    description = "Unlocks Gboard's internal developer options and experimental feature flag menus in settings.",
-    use = false,
-) {
-    gboardFlagOverrides(
-        "enable_dev_options" to FlagOverride.forceTrue(),
-        "show_debug_menu" to FlagOverride.forceTrue(),
-        "enable_feature_flags_menu" to FlagOverride.forceTrue(),
-    )
-}
-
-val GboardBackupRestore = patch(
-    name = "Backup & Restore settings",
-    description = "Enables Gboard personal dictionary, preferences, and custom theme backup and restore options.",
-    use = false,
-) {
-    gboardFlagOverrides(
-        "enable_backup_restore" to FlagOverride.forceTrue(),
-        "enable_gboard_backup" to FlagOverride.forceTrue(),
-    )
-}
-
-val GboardDisablePhenotypeSync = patch(
-    name = "Disable Phenotype sync",
-    description = "Stops Google from changing Gboard feature flags remotely.",
-    use = false,
-) {
-    for (receiverName in listOf(
-        "com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver",
-        "com.google.android.libraries.phenotype.client.stable.AccountRemovedBroadcastReceiver",
-    )) {
-        runCatching {
-            val cls = classLoader.loadClass(receiverName)
-            XposedBridge.hookAllMethods(cls, "onReceive", object : XC_MethodHook() {
-                override fun beforeHookedMethod(param: MethodHookParam) {
-                    param.result = null
-                }
-            })
-        }
-    }
-}
-
-val GboardSignatureBypass = patch(
-    name = "Bypass signature check",
-    description = "Neutralizes Gboard signature verification so modified or Xposed-hooked setups work cleanly.",
-    use = false,
-) {
-    GboardSignatureBypassHook.install(classLoader)
-}
-
 val GboardPatches = arrayOf(
     GboardSettingsMenu,
     GboardRamblerVoiceTyping,
-    GboardBluetoothMic,
-    GboardWritingTools,
-    GboardScanTextOcr,
-    GboardSignToText,
     GboardRoundedKeycaps,
-    GboardGoogleSansTypography,
-    GboardAccessPointsRedesign,
-    GboardDismissSuggestions,
-    GboardCursorTrackpad,
-    GboardQuickInsert,
-    GboardEmojiPaletteV2,
-    GboardQuickAndMagicEmoji,
-    GboardCandidateEmojiVibrancy,
-    GboardSmartCompose,
     GboardSpellCheckerChips,
+    GboardCandidateEmojiVibrancy,
     GboardSmartAutoCorrection,
+    GboardClipboardHistorySlider,
+    GboardSignatureBypass,
+    GboardGoogleSansTypography,
     GboardUndoControls,
-    GboardClipboardEnhancements,
+    GboardQuickAndMagicEmoji,
     GboardKeypressHaptics,
     GboardSplitKeyboard,
-    GboardTranslateLimit,
     GboardTerminalPasteAndSelectAll,
     GboardSpacebarLogo,
-    GboardIncognitoMode,
-    GboardForceIncognito,
-    GboardHideIncognitoIcon,
-    GboardAccessibilityLayout,
     GboardDeveloperOptions,
     GboardBackupRestore,
-    GboardDisablePhenotypeSync,
-    GboardSignatureBypass,
+    GboardWritingTools,
+    GboardAccessibilityLayout,
+    GboardCursorTrackpad,
+    GboardQuickInsert,
+    GboardAccessPointsMenu,
+    GboardScanTextOcr,
+    GboardEmojiPaletteV2,
+    GboardSmartCompose,
+    GboardSignToText,
+    GboardIncognitoMode,
+    GboardHideIncognitoIcon,
 )
+
+
+

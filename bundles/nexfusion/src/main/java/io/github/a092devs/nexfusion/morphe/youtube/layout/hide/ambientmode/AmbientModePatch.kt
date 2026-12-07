@@ -6,10 +6,13 @@ import android.graphics.drawable.Drawable
 import android.view.View
 import android.view.ViewGroup
 import app.morphe.extension.shared.ResourceUtils
+import app.morphe.extension.shared.innertube.GuideResponseOuterClass.NavigationEndpoint
 import app.morphe.extension.shared.settings.preference.SeekBarPreference
 import app.morphe.extension.youtube.ambientlight.AmbientLightController
+import app.morphe.extension.youtube.ambientlight.PageAmbientColors
 import app.morphe.extension.youtube.patches.AmbientModePatch as ExtensionAmbientModePatch
 import app.morphe.extension.youtube.settings.Settings
+import app.morphe.extension.youtube.shared.NavigationBar
 import io.github.a092devs.nexfusion.FindMethodFunc
 import io.github.a092devs.nexfusion.PatchExecutor
 import io.github.a092devs.nexfusion.PatcherLog
@@ -20,6 +23,9 @@ import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.NonIn
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceScreenPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
 import io.github.a092devs.nexfusion.morphe.youtube.insertLiteralOverride
+import io.github.a092devs.nexfusion.morphe.youtube.interaction.channelsearch.BrowseFragmentOnCreateViewFingerprint
+import io.github.a092devs.nexfusion.morphe.youtube.interaction.channelsearch.browseFragmentEndpointField
+import io.github.a092devs.nexfusion.morphe.youtube.interaction.channelsearch.browseFragmentSetterMethod
 import io.github.a092devs.nexfusion.morphe.youtube.layout.sponsorblock.controlsOverlayFingerprint
 import io.github.a092devs.nexfusion.morphe.youtube.layout.sponsorblock.inset_overlay_view_layout
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_30_or_greater
@@ -348,6 +354,7 @@ val AmbientMode = patch(
                     selectable = true,
                 ),
                 SwitchPreference("morphe_shorts_ambient_mode", summary = true),
+                SwitchPreference("morphe_interface_ambient_colors", summary = true),
                 SwitchPreference("morphe_bypass_ambient_mode_restrictions", summary = true),
                 SwitchPreference("morphe_disable_ambient_mode"),
                 SwitchPreference("morphe_disable_fullscreen_ambient_mode"),
@@ -496,5 +503,48 @@ val AmbientMode = patch(
                 }
             }
         }
+    }
+
+    // Interface ambient colors (home feeds and channel pages).
+    runCatching {
+        val pageProxies = java.util.Collections.synchronizedMap(java.util.WeakHashMap<Any, NavigationBar.BrowsePage>())
+        val endpointField = ::browseFragmentEndpointField.field
+        fun extractBrowseId(endpoint: Any?): String? {
+            if (endpoint == null) return null
+            return runCatching {
+                val bytes = endpoint.javaClass.getMethod("toByteArray").invoke(endpoint) as ByteArray
+                val navEndpoint = NavigationEndpoint.parseFrom(bytes)
+                if (navEndpoint.hasBrowseEndpoint()) navEndpoint.browseEndpoint.browseId else null
+            }.getOrNull()
+        }
+        fun browsePageFor(fragment: Any): NavigationBar.BrowsePage =
+            pageProxies.getOrPut(fragment) {
+                object : NavigationBar.BrowsePage {
+                    override fun patch_getBrowseId(): String? =
+                        extractBrowseId(runCatching { endpointField.get(fragment) }.getOrNull())
+
+                    override fun patch_showBrowseId() {
+                        PageAmbientColors.setBrowsePage(this, patch_getBrowseId())
+                    }
+                }
+            }
+
+        ::browseFragmentSetterMethod.hookMethod {
+            before { param ->
+                val fragment = param.thisObject ?: return@before
+                val browseId = extractBrowseId(param.args.getOrNull(0))
+                PageAmbientColors.setBrowsePage(browsePageFor(fragment), browseId)
+            }
+        }
+
+        BrowseFragmentOnCreateViewFingerprint.hookMethod {
+            after { param ->
+                val fragment = param.thisObject ?: return@after
+                val view = param.result as? View
+                PageAmbientColors.onBrowseViewCreated(browsePageFor(fragment), view)
+            }
+        }
+    }.onFailure {
+        PatcherLog.info(it) { "Interface ambient colors browse hook skipped: ${it.message ?: it.javaClass.simpleName}" }
     }
 }

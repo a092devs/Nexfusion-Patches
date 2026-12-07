@@ -83,7 +83,6 @@ val SettingsHook = patch(
         ),
         SwitchPreference("morphe_music_hide_get_premium_label"),
         SwitchPreference("morphe_music_hide_music_premium_promotions"),
-        SwitchPreference("morphe_music_force_portrait_orientation"),
         SwitchPreference("morphe_music_hide_filter_bar"),
         SwitchPreference("morphe_open_system_share_sheet", summary = true),
     )
@@ -199,7 +198,6 @@ val SettingsHook = patch(
 
     val cl = bundle.classLoader
     val musicExtensionPatches = listOf(
-        "app.morphe.extension.music.patches.AndroidAutoPatch",
         "app.morphe.extension.music.patches.AppleMusicArtworkPatch",
         "app.morphe.extension.music.patches.AutoSongVersionPatch",
         "app.morphe.extension.music.patches.CastFixesPatch",
@@ -217,7 +215,6 @@ val SettingsHook = patch(
         "app.morphe.extension.music.patches.EnableForcedMiniplayerPatch",
         "app.morphe.extension.music.patches.EnableSwipeToDismissMiniplayerPatch",
         "app.morphe.extension.music.patches.ForceOriginalAudioPatch",
-        "app.morphe.extension.music.patches.ForcePortraitOrientationPatch",
         "app.morphe.extension.music.patches.HideAdsPatch",
         "app.morphe.extension.music.patches.HideFlyoutMenuComponentsPatch",
         "app.morphe.extension.music.patches.LoopVideoPatch",

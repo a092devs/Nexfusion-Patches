@@ -668,6 +668,222 @@ val DownloadLocation = patch(
     }.onFailure { PatcherLog.error(it) { "Reddit: DownloadLocation ContentResolver hook failed" } }
 }
 
+val DisableTrackers = patch(
+    name = "Disable trackers",
+    description = "Disables the AppsFlyer attribution SDK and Firebase Analytics and Crashlytics data collection.",
+    use = false,
+) {
+    runCatching {
+        val appsFlyerClass = classLoader.loadClass("com.appsflyer.AppsFlyerLib")
+        XposedBridge.hookAllMethods(
+            appsFlyerClass,
+            "init",
+            object : io.github.a092devs.nexfusion.compat.XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    val instance = param.thisObject ?: return
+                    val ctx = param.args.firstOrNull { it is android.content.Context } as? android.content.Context
+                    if (ctx != null) {
+                        runCatching {
+                            appsFlyerClass.getMethod("stop", Boolean::class.javaPrimitiveType, android.content.Context::class.java)
+                                .invoke(instance, true, ctx)
+                        }
+                    }
+                    param.result = instance
+                }
+            },
+        )
+    }
+
+    runCatching {
+        val faClass = classLoader.loadClass("com.google.firebase.analytics.FirebaseAnalytics")
+        XposedBridge.hookAllMethods(
+            faClass,
+            "setAnalyticsCollectionEnabled",
+            object : io.github.a092devs.nexfusion.compat.XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    if (param.args.isNotEmpty()) param.args[0] = false
+                }
+            },
+        )
+    }
+
+    runCatching {
+        val fcClass = classLoader.loadClass("com.google.firebase.crashlytics.FirebaseCrashlytics")
+        XposedBridge.hookAllMethods(
+            fcClass,
+            "setCrashlyticsCollectionEnabled",
+            object : io.github.a092devs.nexfusion.compat.XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    if (param.args.isNotEmpty()) param.args[0] = false
+                }
+            },
+        )
+    }
+}
+
+val DefaultVideoQuality = patch(
+    name = "Default video quality",
+    description = "Adds options to set the default video quality on Wi-Fi and mobile networks.",
+    use = false,
+) {
+    runCatching {
+        val dataSaverClass = classLoader.loadClass("com.reddit.mediacomponent.initializer.trackselector.RedditTrackSelector\$init\$1\$1\$1")
+        XposedBridge.hookAllMethods(
+            dataSaverClass,
+            "invokeSuspend",
+            object : io.github.a092devs.nexfusion.compat.XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    val obj = param.thisObject ?: return
+                    val field = obj.javaClass.declaredFields.firstOrNull { it.name == "\$enabled" }
+                        ?.apply { isAccessible = true } ?: return
+                    val enabled = field.getBoolean(obj)
+                    val updated = app.morphe.extension.reddit.patches.DefaultVideoQualityPatch
+                        .isDataSaverVideoLimitEnabled(enabled)
+                    field.setBoolean(obj, updated)
+                }
+            },
+        )
+    }.onFailure { PatcherLog.error(it) { "Reddit: DefaultVideoQuality DataSaver hook failed" } }
+}
+
+private val rememberOpenedPostMethod = io.github.a092devs.nexfusion.morphe.findMethodDirect {
+    val feedStateFp = io.github.a092devs.nexfusion.morphe.Fingerprint(
+        name = "toString",
+        returnType = "Ljava/lang/String;",
+        filters = listOf(
+            io.github.a092devs.nexfusion.morphe.string("Feed(sections="),
+            io.github.a092devs.nexfusion.morphe.string(", lastPostIdVisited="),
+            io.github.a092devs.nexfusion.morphe.fieldAccess(
+                opcode = io.github.a092devs.nexfusion.morphe.Opcode.IGET_OBJECT,
+                definingClass = "this",
+            ),
+        ),
+    )
+    val postIdType = feedStateFp.instructionMatches.last().instruction.fieldRef!!.type.descriptor
+    val rememberOpenedPostFp = io.github.a092devs.nexfusion.morphe.Fingerprint(
+        accessFlags = listOf(
+            io.github.a092devs.nexfusion.morphe.AccessFlags.PUBLIC,
+            io.github.a092devs.nexfusion.morphe.AccessFlags.FINAL,
+        ),
+        returnType = "V",
+        parameters = listOf("Ljava/lang/String;"),
+        filters = listOf(
+            io.github.a092devs.nexfusion.morphe.fieldAccess(
+                opcode = io.github.a092devs.nexfusion.morphe.Opcode.IPUT_OBJECT,
+                definingClass = "this",
+                type = postIdType,
+            ),
+        ),
+    )
+    rememberOpenedPostFp()
+}
+
+val KeepFeedPosition = patch(
+    name = "Keep feed position",
+    description = "Adds an option to keep the feed at the same position after closing a post, image or video, " +
+        "instead of moving the opened post to the top of the screen.",
+    use = false,
+) {
+    runCatching {
+        ::rememberOpenedPostMethod.hookMethod {
+            before { param ->
+                if (app.morphe.extension.reddit.patches.KeepFeedPositionPatch.skipRememberOpenedPost()) {
+                    param.result = null
+                }
+            }
+        }
+    }.onFailure { PatcherLog.error(it) { "Reddit: KeepFeedPosition hook failed" } }
+}
+
+val HideExitHint = patch(
+    name = "Hide exit hint",
+    description = "Adds an option to hide the \"swipe again to exit\" hint when pressing back on the home feed.",
+    use = false,
+) {
+    val hideToastScope = io.github.a092devs.nexfusion.scopedHook(
+        org.luckypray.dexkit.wrap.DexMethod("Landroid/widget/Toast;->show()V").toMember()
+    ) {
+        before { param ->
+            if (app.morphe.extension.reddit.patches.HideExitHintPatch.hideExitHint()) {
+                param.result = null
+            }
+        }
+    }
+
+    runCatching {
+        val homeExitHintFp = io.github.a092devs.nexfusion.morphe.Fingerprint(
+            name = "invoke",
+            returnType = "Ljava/lang/Object;",
+            parameters = listOf(),
+            filters = listOf(
+                io.github.a092devs.nexfusion.morphe.resourceLiteral(
+                    io.github.a092devs.nexfusion.morphe.ResourceType.STRING,
+                    "tap_again_to_exit",
+                ),
+            ),
+        )
+        homeExitHintFp.hookMethod(hideToastScope)
+    }
+
+    runCatching {
+        val bottomNavExitHintFp = io.github.a092devs.nexfusion.morphe.Fingerprint(
+            definingClass = "Lcom/reddit/launch/bottomnav/BottomNavBackExitDelegate\$onBackPressedHandler\$1;",
+            name = "invoke",
+            returnType = "V",
+            parameters = listOf(),
+            filters = listOf(
+                io.github.a092devs.nexfusion.morphe.resourceLiteral(
+                    io.github.a092devs.nexfusion.morphe.ResourceType.STRING,
+                    "tap_again_to_exit",
+                ),
+            ),
+        )
+        bottomNavExitHintFp.hookMethod(hideToastScope)
+    }
+}
+
+val HideCommunitiesShelf = patch(
+    name = "Hide communities shelf",
+    description = "Adds an option to hide the related or suggested communities shelf in subreddits.",
+    use = false,
+) {
+    val parentFp = io.github.a092devs.nexfusion.morphe.Fingerprint(
+        returnType = "Ljava/lang/String;",
+        accessFlags = listOf(
+            io.github.a092devs.nexfusion.morphe.AccessFlags.PUBLIC,
+            io.github.a092devs.nexfusion.morphe.AccessFlags.FINAL,
+        ),
+        parameters = listOf(),
+        filters = listOf(io.github.a092devs.nexfusion.morphe.string("community_recomendation_section_")),
+    )
+    val section202618Fp = io.github.a092devs.nexfusion.morphe.Fingerprint(
+        accessFlags = listOf(
+            io.github.a092devs.nexfusion.morphe.AccessFlags.PUBLIC,
+            io.github.a092devs.nexfusion.morphe.AccessFlags.FINAL,
+        ),
+        returnType = "V",
+        parameters = listOf("L", "L", "I"),
+        strings = listOf("section_title", "recommendation_chaining"),
+    )
+    val composeFp = io.github.a092devs.nexfusion.morphe.Fingerprint(
+        classFingerprint = parentFp,
+        returnType = "V",
+        parameters = listOf("L", "L", "I"),
+    )
+
+    listOf(section202618Fp, composeFp).forEach { fp ->
+        runCatching {
+            fp.hookMethod {
+                before { param ->
+                    if (app.morphe.extension.reddit.patches.HideCommunitiesShelfPatch.hideCommunitiesShelf()) {
+                        param.result = null
+                    }
+                }
+            }
+        }
+    }
+}
+
 val HomeFeedTabs = patch(
     name = "Home feed tabs",
     description = "Enables options to customize or hide home feed tabs like Latest, Popular, and Watch.",
@@ -869,6 +1085,11 @@ val RedditPatches = arrayOf(
     PortedFullScreenReply,
     DownloadAllFromGallery,
     DownloadLocation,
+    DisableTrackers,
+    DefaultVideoQuality,
+    KeepFeedPosition,
+    HideExitHint,
+    HideCommunitiesShelf,
     PortedKeepMediaViewerInSubreddit,
     HomeFeedTabs,
     PortedDisableRefreshOnBack,
@@ -890,6 +1111,9 @@ val RedditPatches = arrayOf(
     PortedHideSuspensionBanner,
     ContentTypeFilter,
     FinerTextSize,
+    SharePostContent,
+    HideCommunityMenuBadge,
+    HideInteractivePosts,
 )
 
 

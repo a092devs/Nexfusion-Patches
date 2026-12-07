@@ -1,4 +1,4 @@
-package io.github.a092devs.nexfusion.morphe.youtube.interaction.doubletap
+﻿package io.github.a092devs.nexfusion.morphe.youtube.interaction.doubletap
 
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
 import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.PreferenceScreen

@@ -26,12 +26,14 @@ import io.github.a092devs.nexfusion.morphe.music.layout.applemusicartwork.AppleM
 import io.github.a092devs.nexfusion.morphe.music.layout.buttons.navigation.NavigationBar
 import io.github.a092devs.nexfusion.morphe.music.layout.captions.DisableAutoCaptions
 import io.github.a092devs.nexfusion.morphe.music.layout.glassmenus.GlassMenus
+import io.github.a092devs.nexfusion.morphe.music.layout.hide.flyoutmenu.HideFlyoutMenuComponents
+import io.github.a092devs.nexfusion.morphe.music.layout.miniplayer.EnableForcedMiniplayer
+import io.github.a092devs.nexfusion.morphe.music.layout.startpage.ChangeStartPage
 import io.github.a092devs.nexfusion.morphe.music.layout.hide.general.HideLayoutComponents
 import io.github.a092devs.nexfusion.morphe.music.layout.lyrics.ThirdPartyLyrics
 import io.github.a092devs.nexfusion.morphe.music.layout.sponsorblock.MusicSponsorBlock
 import io.github.a092devs.nexfusion.morphe.music.layout.upgradebutton.HideUpgradeButton
 import io.github.a092devs.nexfusion.morphe.music.misc.album.PlayAlbumSongs
-import io.github.a092devs.nexfusion.morphe.music.misc.androidauto.AndroidAuto
 import io.github.a092devs.nexfusion.morphe.music.misc.audio.drc.DisableDRCAudio
 import io.github.a092devs.nexfusion.morphe.music.misc.backgroundplayback.BackgroundPlayback
 import io.github.a092devs.nexfusion.morphe.music.misc.debugging.EnableDebugging
@@ -299,6 +301,9 @@ val YTMusicPatches = arrayOf(
     NavigationBar,
     HideAds,
     HideLayoutComponents,
+    HideFlyoutMenuComponents,
+    ChangeStartPage,
+    EnableForcedMiniplayer,
     MusicSponsorBlock,
     EnableExclusiveAudioPlayback,
     CheckRecycleBitmapMediaSession,
@@ -335,6 +340,5 @@ val YTMusicPatches = arrayOf(
     MediaNotificationControls,
     DisableSwipeToChangeTrack,
     Downloads,
-    AndroidAuto,
     SettingsHook
 )

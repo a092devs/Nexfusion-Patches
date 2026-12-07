@@ -6,11 +6,18 @@ import java.io.Closeable
 abstract class BasePreferenceScreen(
     private val root: MutableSet<Screen> = mutableSetOf(),
 ) : Closeable {
+    private val declaredScreens = mutableListOf<Screen>()
 
     override fun close() {
         if (root.isEmpty()) return
 
-        root.forEach { preference ->
+        // Commit screens in their declaration order (matching official morphe-patches),
+        // rather than whichever patch happened to call addPreferences() first.
+        declaredScreens.filter { it in root }.forEach { preference ->
+            commit(preference.transform())
+        }
+        // Fallback for any dynamically created Screen not registered in declaredScreens.
+        root.filter { it !in declaredScreens }.forEach { preference ->
             commit(preference.transform())
         }
     }
@@ -31,6 +38,10 @@ abstract class BasePreferenceScreen(
         val categories: MutableSet<Category> = mutableSetOf(),
         private val sorting: Sorting = Sorting.BY_TITLE,
     ) : BasePreferenceCollection(key, titleKey, icon, iconBold, layout, preferences) {
+
+        init {
+            declaredScreens.add(this)
+        }
 
         override fun transform(): PreferenceScreenPreference {
             return PreferenceScreenPreference(

@@ -5,7 +5,17 @@ import android.util.Log
 import io.github.a092devs.nexfusion.compat.XC_MethodHook
 import io.github.a092devs.nexfusion.compat.XposedBridge
 
-// Ported from Akshay Kadam's PixelBoard (GPL-3.0).
+/**
+ * Bypasses Gboard internal Google Play services and speech component signature whitelist checks.
+ * Ported from Akshay Kadam's PixelBoard (GPL-3.0).
+ *
+ * Known signature verification classes across Gboard releases:
+ * - Gboard 18.5.3 / 18.5.4: `sfr.a(Context, String): boolean`
+ * - Gboard 18.4.1: `ryi.a(Context, String): boolean`
+ * - Gboard 18.3.1 release: `rvl.a(Context, String): boolean`
+ * - Gboard 18.3.1 beta: `ajpz.a(Context, String): boolean`
+ * - Gboard 18.0.3: `rpv.a(Context, String): boolean`
+ */
 object GboardSignatureBypassHook {
 
     private const val TAG = "NexFusion"

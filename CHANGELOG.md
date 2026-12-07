@@ -7,6 +7,22 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.37
+
+- **YouTube**
+  - Added **Hide player flyout menu components** (Stable volume, Sleep timer, Loop video, Ambient mode, etc.), **Hide end screen cards**, **Hide end screen suggested video**, **Hide related video overlay**, **Hide horizontal shelves**, **Hide autoplay preview**, **Disable rolling number animation**, **Disable continue watching prompt**, **Custom player overlay opacity**, **Disable layout updates**, **Playback buffer**, **Remember live stream playback position**, **Force fullscreen landscape**, **AI channel filter (AiSList)**, **Ungroup notifications**, **Change picture-in-picture actions**, **Open post images in fullscreen**, **Copy text**, **Spoof device dimensions**, and **Hide update screen**.
+  - Improved **Ambient mode** customization.
+  - Removed **Disable sign in to TV popup**.
+- **YouTube Music**
+  - Added **Hide flyout menu components**, **Change start page**, and **Enable forced miniplayer**.
+  - Added Yandex Music video shot and background brightness options for **Animated artwork**.
+  - Fixed duplicate options for **Disable swipe to change track**, **Disable audio ducking**, and **Pause when muted**.
+  - Removed **Force portrait orientation** and **Android Auto** features.
+- **Reddit**
+  - Added **Disable trackers**, **Default video quality**, **Keep feed position**, **Hide exit hint**, **Hide communities shelf**, **Share post content**, **Hide community menu badge**, and **Hide interactive posts**.
+- **Gboard**
+  - Fixed trackpad cursor movement and removed duplicate patch flags.
+
 ## 5.1.36
 
 - **YouTube Music**
