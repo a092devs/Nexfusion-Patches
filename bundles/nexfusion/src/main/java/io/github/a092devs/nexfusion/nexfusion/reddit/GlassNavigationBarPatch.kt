@@ -536,6 +536,21 @@ val GlassNavigationBar = patch(
         )
     }
 
+    // Create chat button offset (2026.47.0+)
+    CreateChatButtonFingerprint.memberOrNull?.let { createChatMember ->
+        XposedBridge.hookMethod(
+            createChatMember,
+            object : XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    val rawMod = param.args.getOrNull(0) ?: return
+                    param.args[0] = unwrapModifier(
+                        ExtGlassNav.getCreateChatButtonModifier(bridge.wrapModifier(rawMod), param.args.getOrNull(1)),
+                    )
+                }
+            },
+        )
+    }
+
     // The content padding is independent of the search button.
     if (navScreenStateCtor != null) {
         XposedBridge.hookMethod(
@@ -604,17 +619,23 @@ val GlassNavigationBar = patch(
                     }
                 },
             )
-            XposedBridge.hookMethod(
-                homeTopBarMember,
-                scopedHook(avatarMember) {
-                    before { param ->
-                        val rawMod = param.args[2] ?: return@before
-                        param.args[2] = unwrapModifier(ExtGlassNav.getTopBarButtonModifier(bridge.wrapModifier(rawMod)))
-                    }
-                },
-            )
-            val supportedMethod = ExtGlassNav::class.java.getDeclaredMethod("isSearchButtonSupported")
-            XposedBridge.hookMethod(supportedMethod, XC_MethodReplacement.returnConstant(true))
+            val avatarModIdx = (avatarMember as? Method)?.parameterTypes?.indexOfFirst { it == modifierClass } ?: 2
+            if (avatarModIdx >= 0) {
+                XposedBridge.hookMethod(
+                    homeTopBarMember,
+                    scopedHook(avatarMember) {
+                        before { param ->
+                            val rawMod = param.args[avatarModIdx] ?: return@before
+                            param.args[avatarModIdx] = unwrapModifier(ExtGlassNav.getTopBarButtonModifier(bridge.wrapModifier(rawMod)))
+                        }
+                    },
+                )
+            }
+            ExtGlassNav.FeatureSupport.searchButtonSupported = true
+            runCatching {
+                val supportedMethod = ExtGlassNav::class.java.getDeclaredMethod("isSearchButtonSupported")
+                XposedBridge.hookMethod(supportedMethod, XC_MethodReplacement.returnConstant(true))
+            }
         }.onFailure {
             PatcherLog.info(it) { "NexFusion: GlassNavigationBar optional search button hooks skipped" }
         }

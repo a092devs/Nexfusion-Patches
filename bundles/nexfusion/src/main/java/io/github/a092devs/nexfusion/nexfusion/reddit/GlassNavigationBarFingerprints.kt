@@ -374,6 +374,20 @@ internal object CreateButtonOffsetFingerprint : Fingerprint(
     ),
 )
 
+internal object CreateChatButtonFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf(
+        "L",
+        "Lcom/reddit/matrix/analytics/MatrixAnalytics\$ChatViewSource;",
+        "L",
+        "L",
+        "I",
+    ),
+    filters = listOf(
+        newInstance("Lcom/reddit/matrix/feature/fab/CreateChatFabViewModel;"),
+    ),
+)
+
 internal object HomeTopBarFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC, AccessFlags.FINAL),
     returnType = "V",
