@@ -439,6 +439,9 @@ val HideLayoutComponents = patch(
 //        ),
         SwitchPreference("morphe_hide_video_thumbnail"),
         SwitchPreference("morphe_hide_video_labels", summary = true),
+        SwitchPreference("morphe_hide_view_channel_button"),
+        SwitchPreference("morphe_hide_visit_channel_button"),
+        SwitchPreference("morphe_hide_visit_community_button"),
 //        SwitchPreference(
 //            "morphe_hide_view_count",
 //            summary = true,
@@ -529,6 +532,9 @@ val HideLayoutComponents = patch(
 
     // hide 'Members only' chip
     hookElement(LayoutComponentsFilter::hideMembersOnlyChip)
+
+    // hide Subscriptions section header buttons
+    hookElement(LayoutComponentsFilter::hideSubscriptionsHeaderButtons)
 
     // hide comments carousel
     hookElement(CommentsFilter::onCommentsLoaded)

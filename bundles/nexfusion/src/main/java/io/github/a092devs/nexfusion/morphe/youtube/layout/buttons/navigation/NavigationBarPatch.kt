@@ -63,7 +63,6 @@ val NavigationBar = patch(
         // Narrow navigation buttons requires mid-method bytecode injection.
 //        SwitchPreference("morphe_narrow_navigation_buttons", summary = true),
         SwitchPreference("morphe_hide_navigation_button_labels"),
-        SwitchPreference("morphe_disable_icon_only_navigation_buttons", summary = true),
         SwitchPreference("morphe_you_button_account_switcher", summary = true)
     )
 

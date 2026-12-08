@@ -19,6 +19,7 @@ import io.github.a092devs.nexfusion.PatcherLog
 import io.github.a092devs.nexfusion.hookMethod
 import io.github.a092devs.nexfusion.morphe.findFieldFromToString
 import io.github.a092devs.nexfusion.morphe.findMethodDirect
+import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.NonInteractivePreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceScreenPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
@@ -331,18 +332,19 @@ val AmbientMode = patch(
             sorting = PreferenceScreenPreference.Sorting.UNSORTED,
             preferences = setOf(
                 SwitchPreference("morphe_enhanced_ambient_mode", summary = true),
+                ListPreference("morphe_enhanced_ambient_mode_placement"),
                 NonInteractivePreference(
                     key = "morphe_enhanced_ambient_mode_strength",
                     tag = SeekBarPreference::class.java,
                     selectable = true,
                 ),
                 NonInteractivePreference(
-                    key = "morphe_enhanced_ambient_mode_smoothing",
+                    key = "morphe_enhanced_ambient_mode_blur",
                     tag = SeekBarPreference::class.java,
                     selectable = true,
                 ),
                 NonInteractivePreference(
-                    key = "morphe_enhanced_ambient_mode_blur",
+                    key = "morphe_enhanced_ambient_mode_smoothing",
                     tag = SeekBarPreference::class.java,
                     selectable = true,
                 ),

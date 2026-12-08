@@ -376,7 +376,7 @@ val GlassNavigationBar = patch(
         },
     )
 
-    // BottomNavRowHeight (capsule height)
+    // BottomNavRowHeight (capsule height + sliding selection row modifier)
     BottomNavRowHeightFingerprint.memberOrNull?.let { rowHeightMember ->
         val heightMethod = ::bottomNavRowHeightMethodRef.member
         XposedBridge.hookMethod(
@@ -388,20 +388,54 @@ val GlassNavigationBar = patch(
                         param.args[1] = ExtGlassNav.getBarRowHeight(h)
                     }
                 }
+                after { param ->
+                    val rawMod = param.result ?: return@after
+                    ExtGlassNav.getBarRowModifier(bridge.wrapModifier(rawMod))?.let {
+                        param.result = unwrapModifier(it)
+                    }
+                }
             },
         )
     }
 
-    // BottomNavButton (selected pill highlight + top spacing)
+    // BottomNavButton (selected pill highlight + top spacing + labels)
     runCatching {
         val btnHeightMethod = ::bottomNavButtonHeightMethodRef.member
+        val hiddenLabels = java.util.WeakHashMap<Any, Any>()
         ::bottomNavButtonMethods.dexMethodList.forEach { dexMethod ->
             val btnMethod = dexMethod.toMethod()
             XposedBridge.hookMethod(
                 btnMethod,
                 object : XC_MethodHook() {
                     override fun beforeHookedMethod(param: MethodHookParam) {
+                        val labelObj = param.args.getOrNull(0)
                         val selected = param.args.getOrNull(3) as? Boolean ?: return
+                        if (labelObj != null) {
+                            runCatching {
+                                val textField = labelObj.javaClass.declaredFields
+                                    .firstOrNull { it.type == String::class.java }
+                                    ?.apply { isAccessible = true }
+                                val shownField = labelObj.javaClass.declaredFields
+                                    .firstOrNull { it.type == Boolean::class.javaPrimitiveType }
+                                    ?.apply { isAccessible = true }
+                                val barLabel = ExtGlassNav.BarLabel { textField?.get(labelObj) as? String }
+                                ExtGlassNav.onBarButton(barLabel, selected)
+                                if (shownField != null && shownField.getBoolean(labelObj) &&
+                                    !ExtGlassNav.showBarButtonLabel(barLabel, selected)
+                                ) {
+                                    val hidden = synchronized(hiddenLabels) {
+                                        hiddenLabels.getOrPut(labelObj) {
+                                            val ctor = labelObj.javaClass.getDeclaredConstructor(
+                                                String::class.java,
+                                                Boolean::class.javaPrimitiveType,
+                                            ).apply { isAccessible = true }
+                                            ctor.newInstance(textField?.get(labelObj), false)
+                                        }
+                                    }
+                                    param.args[0] = hidden
+                                }
+                            }
+                        }
                         val rawMod = param.args.getOrNull(4)
                         val wrapped = rawMod?.let { bridge.wrapModifier(it) }
                         val updated = ExtGlassNav.getBarButtonModifier(selected, wrapped)
@@ -434,9 +468,9 @@ val GlassNavigationBar = patch(
                 scopedHook(navStackHostMember) {
                     before { param ->
                         var flags = param.args[6] as Int
-                        if ((flags and 0x1) != 0 && modifierCompanion != null) {
+                        if (((flags and 0x2) != 0 || param.args[1] == null) && modifierCompanion != null) {
                             param.args[1] = modifierCompanion
-                            flags = flags and -0x2
+                            flags = flags and 0x2.inv()
                             param.args[6] = flags
                         }
                         val rawMod = param.args[1] ?: return@before
@@ -484,19 +518,9 @@ val GlassNavigationBar = patch(
         }
     }
 
-    // Static bottom navigation bar modifier (Inbox / You tabs)
-    StaticBottomNavBarFingerprint.memberOrNull?.let { staticBarMember ->
-        val modifierMember = ::staticBarModifierMethodRef.member
-        XposedBridge.hookMethod(
-            staticBarMember,
-            scopedHook(modifierMember) {
-                before { param ->
-                    val rawMod = param.args[1] ?: return@before
-                    param.args[1] = unwrapModifier(ExtGlassNav.getStaticBarModifier(bridge.wrapModifier(rawMod)))
-                }
-            },
-        )
-    }
+    // Static bottom navigation bar (Inbox / You tabs): BottomNavScreen already sits above
+    // the system bar inset, so applying getStaticBarModifier's extra -POSITION_DP offset
+    // causes the capsule to jump upward compared to Home/Games. Keep its Y position aligned.
 
     // Create button offset (2026.45.0+)
     CreateButtonOffsetFingerprint.memberOrNull?.let { createBtnMember ->

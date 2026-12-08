@@ -19,6 +19,7 @@ import io.github.a092devs.nexfusion.morphe.youtube.misc.engagement.EngagementPan
 import io.github.a092devs.nexfusion.morphe.youtube.misc.engagement.addEngagementPanelIdHook
 import io.github.a092devs.nexfusion.morphe.youtube.misc.litho.filter.LithoFilter
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.VersionCheck
+import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_49_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.proto.elementProtoParserHookPatch
 import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.PreferenceScreen
 import io.github.a092devs.nexfusion.patch
@@ -52,6 +53,7 @@ val HideAds = patch(
         SwitchPreference("morphe_hide_youtube_premium_promotions"),
     )
 
+    io.github.a092devs.nexfusion.morphe.setExtensionIsPatchIncluded(AdsFilter::class.java)
     addLithoFilter(AdsFilter())
     addEngagementPanelIdHook(AdsFilter::hidePlayerPopupAds)
 
@@ -66,10 +68,12 @@ val HideAds = patch(
         LoadVideoAdsFingerprint,
         PlayerBytesAdLayoutFingerprint,
     ).forEach { fingerprint ->
-        fingerprint.hookMethod {
-            before {
-                if (AdsFilter.hideVideoAds())
-                    it.result = null
+        runCatching {
+            fingerprint.hookMethod {
+                before {
+                    if (AdsFilter.hideVideoAds())
+                        it.result = null
+                }
             }
         }
     }
@@ -80,12 +84,16 @@ val HideAds = patch(
 
     // TODO: Hide end screen store banner
 
-    // Hide get premium
-    GetPremiumViewFingerprint.hookMethod {
-        after {
-            if (AdsFilter.hideGetPremiumView()) {
-                val view = it.thisObject as View
-                XposedHelpers.callMethod(view, "setMeasuredDimension", 0, 0)
+    // Hide get premium (21.48 and older)
+    if (!is_21_49_or_greater) {
+        runCatching {
+            GetPremiumViewFingerprint.hookMethod {
+                after {
+                    if (AdsFilter.hideGetPremiumView()) {
+                        val view = it.thisObject as View
+                        XposedHelpers.callMethod(view, "setMeasuredDimension", 0, 0)
+                    }
+                }
             }
         }
     }
@@ -93,10 +101,12 @@ val HideAds = patch(
     // Hide player overlay view. This can be hidden with a regular litho filter
     // but an empty space remains.
 
-    PlayerOverlayTimelyShelfFingerprint.hookMethod {
-        before {
-            if (!AdsFilter.allowAds(true) || app.morphe.extension.youtube.settings.Settings.HIDE_SHOPPING_LINKS.get()) {
-                it.result = null
+    runCatching {
+        PlayerOverlayTimelyShelfFingerprint.hookMethod {
+            before {
+                if (!AdsFilter.allowAds(true) || app.morphe.extension.youtube.settings.Settings.HIDE_SHOPPING_LINKS.get()) {
+                    it.result = null
+                }
             }
         }
     }

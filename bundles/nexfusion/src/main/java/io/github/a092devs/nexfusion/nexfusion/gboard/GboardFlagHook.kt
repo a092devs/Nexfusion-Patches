@@ -353,10 +353,24 @@ private val gboard_flagGetterMethods = findMethodListDirect {
         }
     }
 
-    flagClasses.flatMap { cls ->
+    val directCandidates = flagClasses.flatMap { cls ->
         cls.methods.filter { m ->
             m.name == "g" && m.paramCount == 0 && m.returnTypeName == "java.lang.Object" &&
                 !Modifier.isAbstract(m.modifiers) && !Modifier.isStatic(m.modifiers)
+        }
+    }
+    if (directCandidates.isNotEmpty()) return@findMethodListDirect directCandidates
+
+    // Fallback if R8 renamed `g()` in newer Gboard builds (e.g. 18.8.3+): match any 0-arg Object
+    // getter on flag classes that carry a String flag-name field or 0-arg String method.
+    flagClasses.flatMap { cls ->
+        val hasNameMember = cls.fields.any { it.typeName == "java.lang.String" && !Modifier.isStatic(it.modifiers) } ||
+            cls.methods.any { it.paramCount == 0 && it.returnTypeName == "java.lang.String" && !Modifier.isStatic(it.modifiers) }
+        if (!hasNameMember) emptyList()
+        else cls.methods.filter { m ->
+            m.paramCount == 0 && m.returnTypeName == "java.lang.Object" &&
+                !Modifier.isAbstract(m.modifiers) && !Modifier.isStatic(m.modifiers) &&
+                m.name != "clone" && m.name != "toString"
         }
     }
 }
@@ -387,32 +401,39 @@ fun PatchExecutor.gboardFlagOverrides(vararg entries: Pair<String, FlagOverride>
     }
 
     var hooked = 0
-    for (className in KNOWN_FLAG_CLASS_NAMES) {
-        val flagClass = runCatching { classLoader.loadClass(className) }.getOrNull() ?: continue
-        if (flagClass.isInterface || java.lang.reflect.Modifier.isAbstract(flagClass.modifiers)) continue
-        val hasGetter = flagClass.declaredMethods.any {
-            it.name == "g" && it.parameterTypes.isEmpty() && it.returnType == Any::class.java &&
-                !java.lang.reflect.Modifier.isAbstract(it.modifiers)
-        }
-        if (!hasGetter) continue
-        runCatching {
-            XposedBridge.hookAllMethods(flagClass, "g", hook)
-            hooked++
-        }
-    }
+    val hookedMethods = HashSet<java.lang.reflect.Member>()
 
-    if (hooked == 0) {
-        // Dynamic DexKit fallback for newer Gboard betas/releases (e.g. 18.8.3-beta+) where
-        // the obfuscated Phenotype flag class name is not yet in KNOWN_FLAG_CLASS_NAMES.
-        runCatching {
-            for (dm in ::gboard_flagGetterMethods.dexMethodList) {
-                runCatching {
-                    XposedBridge.hookMethod(dm.getMethodInstance(classLoader), hook)
+    // Always run dynamic DexKit discovery first so R8 class-name collisions on newer Gboard
+    // builds (18.8 / 18.8.3+) never mask the real Phenotype flag getter class.
+    runCatching {
+        for (dm in ::gboard_flagGetterMethods.dexMethodList) {
+            runCatching {
+                val m = dm.getMethodInstance(classLoader)
+                if (hookedMethods.add(m)) {
+                    XposedBridge.hookMethod(m, hook)
                     hooked++
                 }
             }
-        }.onFailure {
-            PatcherLog.info(it) { "NexFusion: Gboard DexKit flag fallback failed" }
+        }
+    }.onFailure {
+        PatcherLog.info(it) { "NexFusion: Gboard DexKit flag discovery failed" }
+    }
+
+    if (hooked == 0) {
+        for (className in KNOWN_FLAG_CLASS_NAMES) {
+            val flagClass = runCatching { classLoader.loadClass(className) }.getOrNull() ?: continue
+            if (flagClass.isInterface || java.lang.reflect.Modifier.isAbstract(flagClass.modifiers)) continue
+            val m = flagClass.declaredMethods.firstOrNull {
+                it.name == "g" && it.parameterTypes.isEmpty() && it.returnType == Any::class.java &&
+                    !java.lang.reflect.Modifier.isAbstract(it.modifiers) &&
+                    !java.lang.reflect.Modifier.isStatic(it.modifiers)
+            } ?: continue
+            if (hookedMethods.add(m)) {
+                runCatching {
+                    XposedBridge.hookMethod(m, hook)
+                    hooked++
+                }
+            }
         }
     }
 

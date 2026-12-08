@@ -7,6 +7,29 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.39
+
+- **YouTube**
+  - Updated ad-blocking and SponsorBlock compatibility for newer YouTube builds.
+  - Added **Daily video limit** patch.
+  - Added options in **Hide layout components** to hide *Visit channel*, *Visit Community*, and *View channel* buttons.
+  - Improved **Ambient mode** defaults, highlight glare, placement options, fade-in behavior, performance, and fixed color banding on feed cards and fullscreen panels.
+  - Updated **Navigation bar** to always show labels on navigation buttons, fixed Glass bar sizing across screen densities, and fixed an empty gap above the bar when returning to search results.
+  - Fixed **Hide status bar** missing top gradient on the *You* tab and extra top padding above the Shorts player.
+  - Added custom font support for **Captions** and improved caption styling and visibility.
+  - Added support for saving **Ghost mode** videos to your YouTube watch history.
+  - Fixed Feed View Count badge timing while scrolling and added an animated AI search bar in settings.
+- **YouTube Music**
+  - Added word highlight previews, separate panel/fullscreen background & text color customization, duet vocal colors, and UI fixes for **Third-party lyrics**.
+  - Fixed **Remember shuffle state** not applying when playing from a playlist page.
+  - Matched native YouTube Music settings layout by hiding section titles when menu icons are disabled.
+- **Reddit**
+  - Fixed the custom **Navigation bar** shifting upward and failing to apply consistently when switching tabs.
+  - Fixed Glass blur disappearing after opening a post, switching apps, or hiding the bar.
+  - Updated navigation bar presets (iOS 27, Material 3, One UI 9.5, ColorOS 17, HarmonyOS 6, and custom preset support).
+- **Gboard**
+  - Updated flag discovery for newer Gboard versions and updated AI Writing Tools support.
+
 ## 5.1.38
 
 - **YouTube Music:** Synced with the latest upstream updates, including enhanced Third-party lyrics customization, Jam queue sharing stability fixes, and Settings UI refinements.

@@ -65,6 +65,7 @@ import io.github.a092devs.nexfusion.morphe.youtube.layout.thumbnails.BypassImage
 import io.github.a092devs.nexfusion.morphe.youtube.misc.backgroundplayback.BackgroundPlayback
 import io.github.a092devs.nexfusion.morphe.youtube.misc.commandrouter.CommandRouterHook
 import io.github.a092devs.nexfusion.morphe.youtube.misc.loadvideo.LoadVideoHook
+import io.github.a092devs.nexfusion.morphe.youtube.misc.dailylimit.DailyLimit
 import io.github.a092devs.nexfusion.morphe.youtube.misc.debugging.EnableDebugging
 import io.github.a092devs.nexfusion.morphe.youtube.misc.privacy.DisablePostHistory
 import io.github.a092devs.nexfusion.morphe.youtube.misc.privacy.SanitizeSharingLinks
@@ -593,6 +594,7 @@ val YouTubePatches = arrayOf(
     OpenPostImagesFullscreen,
     HideUpdateScreen,
     CopyText,
+    DailyLimit,
     // make sure settingsHook at end to build preferences
     SettingsHook,
     FeatureOverride

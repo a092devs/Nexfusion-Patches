@@ -5,13 +5,17 @@ import app.morphe.extension.music.patches.lyrics.LyricsButtonPatch
 import app.morphe.extension.music.patches.lyrics.session.LockScreenLyrics
 import app.morphe.extension.music.patches.lyrics.session.MiniplayerLyrics
 import app.morphe.extension.music.settings.preference.LyricsAiPromptPreference
+import app.morphe.extension.music.settings.preference.LyricsBackgroundPreference
 import app.morphe.extension.music.settings.preference.LyricsClearCachePreference
 import app.morphe.extension.music.settings.preference.LyricsCustomFontPreference
+import app.morphe.extension.music.settings.preference.LyricsDuetColorsPreference
 import app.morphe.extension.music.settings.preference.LyricsEncapsulationPreference
 import app.morphe.extension.music.settings.preference.LyricsLineLimitsPreference
 import app.morphe.extension.music.settings.preference.LyricsOrderedListPreference
 import app.morphe.extension.music.settings.preference.LyricsTargetLanguagePreference
+import app.morphe.extension.music.settings.preference.LyricsTextColorPreference
 import app.morphe.extension.music.settings.preference.LyricsTrackFormatPreference
+import app.morphe.extension.music.settings.preference.LyricsWordHighlightPreference
 import app.morphe.extension.shared.settings.preference.SeekBarPreference
 import io.github.a092devs.nexfusion.morphe.music.misc.litho.filter.LithoFilter
 import io.github.a092devs.nexfusion.morphe.music.misc.mediasession.MediaSessionHook
@@ -129,7 +133,14 @@ val ThirdPartyLyrics = patch(
                     dependency = "morphe_music_lyrics_enabled"
                 ),
                 SwitchPreference("morphe_music_lyrics_word_sync", summary = true),
-                SwitchPreference("morphe_music_lyrics_word_smooth_sweep", summary = true),
+                NonInteractivePreference(
+                    key = "morphe_music_lyrics_word_animation_mode",
+                    titleKey = "morphe_music_lyrics_word_animation_mode_title",
+                    summaryKey = "morphe_music_lyrics_word_anim_smooth",
+                    tag = LyricsWordHighlightPreference::class.java,
+                    selectable = true,
+                    dependency = "morphe_music_lyrics_word_sync"
+                ),
                 SwitchPreference("morphe_music_lyrics_spring_scroll", summary = true),
                 SwitchPreference("morphe_music_lyrics_relax_scroll", summary = true),
                 SwitchPreference("morphe_music_lyrics_gap_dots", summary = true),
@@ -172,8 +183,30 @@ val ThirdPartyLyrics = patch(
                 SwitchPreference("morphe_music_lyrics_tap_to_seek", summary = true),
                 SwitchPreference("morphe_music_lyrics_long_press_share_mode", summary = true),
                 SwitchPreference("morphe_music_lyrics_keep_screen_on", summary = true),
-                SwitchPreference("morphe_music_lyrics_dynamic_background", summary = true),
-                SwitchPreference("morphe_music_lyrics_dynamic_background_animated", summary = true),
+                NonInteractivePreference(
+                    key = "morphe_music_lyrics_panel_bg_mode",
+                    titleKey = "morphe_music_lyrics_panel_bg_title",
+                    summaryKey = "morphe_music_lyrics_panel_bg_summary",
+                    tag = LyricsBackgroundPreference::class.java,
+                    selectable = true,
+                    dependency = "morphe_music_lyrics_enabled"
+                ),
+                NonInteractivePreference(
+                    key = "morphe_music_lyrics_text_color_slot",
+                    titleKey = "morphe_music_lyrics_text_color_title",
+                    summaryKey = "morphe_music_lyrics_text_color_summary",
+                    tag = LyricsTextColorPreference::class.java,
+                    selectable = true,
+                    dependency = "morphe_music_lyrics_enabled"
+                ),
+                NonInteractivePreference(
+                    key = "morphe_music_lyrics_duet_colors_enabled",
+                    titleKey = "morphe_music_lyrics_duet_colors_title",
+                    summaryKey = "morphe_music_lyrics_duet_colors_summary",
+                    tag = LyricsDuetColorsPreference::class.java,
+                    selectable = true,
+                    dependency = "morphe_music_lyrics_enabled"
+                ),
                 SwitchPreference("morphe_music_lyrics_show_copy_button", summary = true),
                 SwitchPreference("morphe_music_lyrics_show_refresh_button", summary = true),
                 SwitchPreference("morphe_music_lyrics_show_translate_button", summary = true),

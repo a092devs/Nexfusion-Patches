@@ -187,58 +187,62 @@ val SponsorBlock = patch(
     // Hook the video time methods.
     videoTimeHooks.add { YouTubeSponsorBlockConfig.setVideoTime(it) }
     videoIdHooks.add { YouTubeSponsorBlockConfig.setCurrentVideoId(it) }
-    SeekFingerprint.hookMethod {
-        before { param ->
-            SponsorBlockUtils.onVideoSeek(param.args[0] as Long)
+    runCatching {
+        SeekFingerprint.hookMethod {
+            before { param ->
+                SponsorBlockUtils.onVideoSeek(param.args[0] as Long)
+            }
         }
     }
 
     // Seekbar drawing
-    var rectSetOnce = false
-    val seekbarVisible = ThreadLocal.withInitial { true }
-    ::seekbarOnDrawFingerprint.hookMethod {
-        val sponsorBarRectField = ::SponsorBarRect.field
-        before { param ->
-            // Get left and right of seekbar rectangle.
-            rectSetOnce = false
-            val view = param.thisObject as? View
-            seekbarVisible.set(view == null || (view.isShown && view.alpha > 0.01f))
-            YouTubeSponsorBlockConfig.setSeekbarRectangle(sponsorBarRectField.get(param.thisObject) as Rect)
+    runCatching {
+        var rectSetOnce = false
+        val seekbarVisible = ThreadLocal.withInitial { true }
+        ::seekbarOnDrawFingerprint.hookMethod {
+            val sponsorBarRectField = ::SponsorBarRect.field
+            before { param ->
+                // Get left and right of seekbar rectangle.
+                rectSetOnce = false
+                val view = param.thisObject as? View
+                seekbarVisible.set(view == null || (view.isShown && view.alpha > 0.01f))
+                YouTubeSponsorBlockConfig.setSeekbarRectangle(sponsorBarRectField.get(param.thisObject) as Rect)
+            }
+            after {
+                seekbarVisible.set(true)
+            }
         }
-        after {
-            seekbarVisible.set(true)
-        }
-    }
-    val drawCircle =
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R)
-            "Landroid/view/DisplayListCanvas;->drawCircle(FFFLandroid/graphics/Paint;)V"
-        else
-            "Landroid/graphics/RecordingCanvas;->drawCircle(FFFLandroid/graphics/Paint;)V"
-    ::seekbarOnDrawFingerprint.hookMethod(
-        scopedHook(
-            // Set the thickness of the segment.
-            DexMethod("Landroid/graphics/Rect;->set(IIII)V").toMethod() to {
-                after { param ->
-                    // Only the first call to Rect.set from onDraw sets the segment thickness.
-                    if (rectSetOnce) return@after
-                    YouTubeSponsorBlockConfig.setSeekbarThickness((param.thisObject as Rect).height())
-                    rectSetOnce = true
-                }
-            },
-            // Find the drawCircle call and draw the segment before it.
-            DexMethod(drawCircle).toMethod() to {
-                before { param ->
-                    if (!seekbarVisible.get()) return@before
-                    val radius = (param.args[2] as? Float) ?: 0f
-                    val paint = param.args[3] as? Paint
-                    if (radius <= 0f || (paint != null && paint.alpha <= 0)) return@before
-                    YouTubeSponsorBlockConfig.drawSegmentTimeBars(
-                        param.thisObject as Canvas, param.args[1] as Float
-                    )
-                }
-            },
+        val drawCircle =
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R)
+                "Landroid/view/DisplayListCanvas;->drawCircle(FFFLandroid/graphics/Paint;)V"
+            else
+                "Landroid/graphics/RecordingCanvas;->drawCircle(FFFLandroid/graphics/Paint;)V"
+        ::seekbarOnDrawFingerprint.hookMethod(
+            scopedHook(
+                // Set the thickness of the segment.
+                DexMethod("Landroid/graphics/Rect;->set(IIII)V").toMethod() to {
+                    after { param ->
+                        // Only the first call to Rect.set from onDraw sets the segment thickness.
+                        if (rectSetOnce) return@after
+                        YouTubeSponsorBlockConfig.setSeekbarThickness((param.thisObject as Rect).height())
+                        rectSetOnce = true
+                    }
+                },
+                // Find the drawCircle call and draw the segment before it.
+                DexMethod(drawCircle).toMethod() to {
+                    before { param ->
+                        if (!seekbarVisible.get()) return@before
+                        val radius = (param.args[2] as? Float) ?: 0f
+                        val paint = param.args[3] as? Paint
+                        if (radius <= 0f || (paint != null && paint.alpha <= 0)) return@before
+                        YouTubeSponsorBlockConfig.drawSegmentTimeBars(
+                            param.thisObject as Canvas, param.args[1] as Float
+                        )
+                    }
+                },
+            )
         )
-    )
+    }
 
     // Change visibility of the buttons.
     initializeTopControl(
@@ -255,9 +259,11 @@ val SponsorBlock = patch(
     )
 
     // Append the new time to the player layout.
-    AppendTimeFingerprint.hookMethod {
-        before {
-            it.args[2] = YouTubeSponsorBlockConfig.appendTimeWithoutSegments(it.args[2].toString())
+    runCatching {
+        AppendTimeFingerprint.hookMethod {
+            before {
+                it.args[2] = YouTubeSponsorBlockConfig.appendTimeWithoutSegments(it.args[2].toString())
+            }
         }
     }
 
@@ -265,28 +271,32 @@ val SponsorBlock = patch(
     onCreateHook.add { YouTubeSponsorBlockConfig.initialize(it) }
 
     // Initialize the SponsorBlock view.
-    val controls_overlay_layout =
-        ResourceUtils.getLayoutIdentifier("size_adjustable_youtube_controls_overlay")
-    ::controlsOverlayFingerprint.hookMethod(scopedHook(DexMethod("Landroid/view/LayoutInflater;->inflate(ILandroid/view/ViewGroup;)Landroid/view/View;").toMember()) {
-        val insetOverlayViewLayout = inset_overlay_view_layout
-        after { param ->
-            if (param.args[0] != controls_overlay_layout) return@after
-            val layout = param.result as ViewGroup
-            val overlay_view = layout.findViewById<ViewGroup>(insetOverlayViewLayout)
-            runCatching {
-                overlay_view.context?.addModuleAssets()
-                app.morphe.extension.shared.Utils.getContext()?.addModuleAssets()
-                app.morphe.extension.shared.Utils.getActivity()?.addModuleAssets()
+    runCatching {
+        val controls_overlay_layout =
+            ResourceUtils.getLayoutIdentifier("size_adjustable_youtube_controls_overlay")
+        ::controlsOverlayFingerprint.hookMethod(scopedHook(DexMethod("Landroid/view/LayoutInflater;->inflate(ILandroid/view/ViewGroup;)Landroid/view/View;").toMember()) {
+            val insetOverlayViewLayout = inset_overlay_view_layout
+            after { param ->
+                if (param.args[0] != controls_overlay_layout) return@after
+                val layout = param.result as ViewGroup
+                val overlay_view = layout.findViewById<ViewGroup>(insetOverlayViewLayout)
+                runCatching {
+                    overlay_view.context?.addModuleAssets()
+                    app.morphe.extension.shared.Utils.getContext()?.addModuleAssets()
+                    app.morphe.extension.shared.Utils.getActivity()?.addModuleAssets()
+                }
+                SponsorBlockViewController.initialize(overlay_view)
             }
-            SponsorBlockViewController.initialize(overlay_view)
-        }
-    })
+        })
+    }
 
-    AdProgressTextViewVisibilityFingerprint.hookMethod {
-        val adProgressTextField = ::AdProgressTextField.field
-        after {
-            val textView = adProgressTextField.get(it.thisObject) as TextView
-            YouTubeSponsorBlockConfig.setAdProgressTextVisibility(textView.visibility)
+    runCatching {
+        AdProgressTextViewVisibilityFingerprint.hookMethod {
+            val adProgressTextField = ::AdProgressTextField.field
+            after {
+                val textView = adProgressTextField.get(it.thisObject) as TextView
+                YouTubeSponsorBlockConfig.setAdProgressTextVisibility(textView.visibility)
+            }
         }
     }
 

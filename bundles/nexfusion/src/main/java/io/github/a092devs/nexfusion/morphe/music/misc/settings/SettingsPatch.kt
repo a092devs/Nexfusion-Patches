@@ -251,6 +251,18 @@ val SettingsHook = patch(
             )
         }
     }
+    runCatching {
+        val groupCategoryCls = Class.forName(
+            "app.morphe.extension.shared.settings.preference.SettingsGroupCategory",
+            false,
+            cl,
+        )
+        val hideTitleMethod = groupCategoryCls.getDeclaredMethod("hideTitleWithoutIcons")
+        io.github.a092devs.nexfusion.compat.XposedBridge.hookMethod(
+            hideTitleMethod,
+            XC_MethodReplacement.returnConstant(true),
+        )
+    }
 }
 
 object PreferenceScreen : BasePreferenceScreen() {

@@ -309,7 +309,7 @@ val HideInteractivePosts = patch(
                         }.getOrNull()
                         if (linkId != null) {
                             Proxy.newProxyInstance(
-                                classLoader,
+                                HideInteractivePostsPatch.FeedElement::class.java.classLoader,
                                 arrayOf(HideInteractivePostsPatch.FeedElement::class.java)
                             ) { _, method, _ ->
                                 if (method.name == "getLinkId") linkId else null
