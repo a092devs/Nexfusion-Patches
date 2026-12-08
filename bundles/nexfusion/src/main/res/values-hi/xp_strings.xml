@@ -5,4 +5,7 @@
     <string name="app_launcher_name">PLACEHOLDER</string>
     <string name="morphe_pip_seek_buttons_title">पिक्चर-इन-पिक्चर सीक बटन</string>
     <string name="morphe_pip_seek_buttons_summary">पिक्चर-इन-पिक्चर विंडो में पीछे और आगे (±5 सेकंड) जाने के बटन जोड़ता है</string>
+    <string name="morphe_settings_about_contributor_commits_one">+%s बदलाव</string>
+    <string name="morphe_settings_about_contributor_commits">+%s बदलाव</string>
+    <string name="morphe_settings_about_contributor_profile">GitHub प्रोफ़ाइल</string>
 </resources>

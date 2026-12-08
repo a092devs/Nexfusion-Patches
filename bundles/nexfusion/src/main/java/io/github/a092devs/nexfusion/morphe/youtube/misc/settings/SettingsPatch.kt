@@ -107,8 +107,8 @@ val SettingsHook = patch(
     preferences += NonInteractivePreference(
         key = "morphe_settings_screen_00_about",
         titleKey = "morphe_about_screen_title",
-        icon = "@drawable/morphe_settings_screen_about",
-        iconBold = "@drawable/morphe_settings_screen_about_bold",
+        icon = "@drawable/morphe_settings_screen_morphe",
+        iconBold = "@drawable/morphe_settings_screen_morphe_bold",
         layout = "@layout/preference_with_icon",
         summaryKey = null,
         tag = MorpheAboutPreference::class.java,
@@ -244,7 +244,7 @@ object PreferenceScreen : BasePreferenceScreen() {
         titleKey = "morphe_shorts_title",
         summaryKey = null,
         icon = "@drawable/morphe_settings_screen_shorts",
-        iconBold = "@drawable/morphe_settings_screen_shorts_bold",
+        iconBold = "@drawable/morphe_settings_screen_shorts",
         layout = "@layout/preference_with_icon",
     )
     val SEEKBAR = Screen(

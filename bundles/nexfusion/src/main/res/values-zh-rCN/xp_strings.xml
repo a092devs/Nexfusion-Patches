@@ -5,4 +5,7 @@
     <string name="app_launcher_name">PLACEHOLDER</string>
     <string name="morphe_pip_seek_buttons_title">画中画快进/快退按钮</string>
     <string name="morphe_pip_seek_buttons_summary">在画中画窗口中添加快退和快进（±5 秒）按钮</string>
+    <string name="morphe_settings_about_contributor_commits_one">+%s 次提交</string>
+    <string name="morphe_settings_about_contributor_commits">+%s 次提交</string>
+    <string name="morphe_settings_about_contributor_profile">GitHub 个人主页</string>
 </resources>

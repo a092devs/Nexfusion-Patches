@@ -24,7 +24,7 @@ val PictureinPictureButton = patch(
     setExtensionIsPatchIncluded(PictureinPictureButtonExt::class.java)
 
     addPlayerOverlayPreferences(
-        SwitchPreference("morphe_pip_overlay_button"),
-        SwitchPreference("morphe_pip_flyout_button"),
+        SwitchPreference("morphe_pip_button_overlay"),
+        SwitchPreference("morphe_pip_button_flyout"),
     )
 }

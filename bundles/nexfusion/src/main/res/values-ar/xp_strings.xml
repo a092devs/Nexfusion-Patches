@@ -5,4 +5,7 @@
     <string name="app_launcher_name">PLACEHOLDER</string>
     <string name="morphe_pip_seek_buttons_title">أزرار التقديم والترجيع في وضع صورة داخل صورة</string>
     <string name="morphe_pip_seek_buttons_summary">يضيف أزرار الترجيع والتقديم (±5 ثوانٍ) إلى نافذة صورة داخل صورة</string>
+    <string name="morphe_settings_about_contributor_commits_one">+%s مساهمة</string>
+    <string name="morphe_settings_about_contributor_commits">+%s مساهمات</string>
+    <string name="morphe_settings_about_contributor_profile">ملف GitHub الشخصي</string>
 </resources>

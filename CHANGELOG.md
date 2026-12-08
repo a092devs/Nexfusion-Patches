@@ -7,6 +7,18 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.43
+
+- **YouTube**
+  - Fixed the `morphe_pip_overlay_button` error toast in settings by matching the Picture-in-Picture toggle keys to Morphe's internal settings.
+  - Fixed the missing icons and left-shifted alignment on the **About** and **Shorts** rows in Morphe settings.
+- **YouTube Music**
+  - Fixed the missing icon and left-shifted alignment on the **About** row in Morphe settings.
+- **Morphe & Reddit**
+  - Added a contributor popout menu in **About -> Credits** showing commit counts and GitHub profile links.
+  - Fixed Reddit feed snap scrolling in custom feeds.
+  - Fixed a Reddit Settings Assistant crash when Gemini Nano fails to download.
+
 ## 5.1.42
 
 - **Gboard**
