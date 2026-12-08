@@ -123,7 +123,9 @@ val HideAds = patch(
             override fun afterHookedMethod(param: MethodHookParam) {
                 if (param.args[0] == adAttributionId) {
                     Logger.printDebug { "Hide Ad Attribution View" }
-                    AdsFilter.hideAdAttributionView(param.result as View)
+                    (param.result as? View)?.let { view ->
+                        AdsFilter.hideAdAttributionView(view)
+                    }
                 }
             }
         })

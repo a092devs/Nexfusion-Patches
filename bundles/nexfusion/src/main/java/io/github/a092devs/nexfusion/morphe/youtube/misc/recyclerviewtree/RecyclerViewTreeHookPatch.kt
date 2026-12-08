@@ -7,12 +7,14 @@ import io.github.a092devs.nexfusion.scopedHook
 val addRecyclerViewTreeHook = mutableListOf<(RecyclerView) -> Unit>()
 
 val recyclerViewTreeHook = patch {
-    ::recyclerViewTreeObserverFingerprint.hookMethod(scopedHook(::RecyclerView_addOnScrollListener.member) {
-        before {
-            val recyclerView = it.thisObject as RecyclerView
-            addRecyclerViewTreeHook.forEach { hook ->
-                hook(recyclerView)
+    runCatching {
+        ::recyclerViewTreeObserverFingerprint.hookMethod(scopedHook(::RecyclerView_addOnScrollListener.member) {
+            before {
+                val recyclerView = it.thisObject as RecyclerView
+                addRecyclerViewTreeHook.forEach { hook ->
+                    hook(recyclerView)
+                }
             }
-        }
-    })
+        })
+    }
 }

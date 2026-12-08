@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="application_name">YouTube</string>
+    <string name="morphe_settings">Morphe</string>
+    <string name="app_launcher_name">PLACEHOLDER</string>
+    <string name="morphe_pip_seek_buttons_title">أزرار التقديم والترجيع في وضع صورة داخل صورة</string>
+    <string name="morphe_pip_seek_buttons_summary">يضيف أزرار الترجيع والتقديم (±5 ثوانٍ) إلى نافذة صورة داخل صورة</string>
+</resources>

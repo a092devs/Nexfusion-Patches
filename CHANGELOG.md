@@ -7,6 +7,12 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.40
+
+- **YouTube**
+  - Fixed ad-blocking, Sponsored card filtering, and Litho/feed hooks on newer builds without affecting older versions.
+  - Updated RecyclerView tree and player command hooks for better stability.
+
 ## 5.1.39
 
 - **YouTube**

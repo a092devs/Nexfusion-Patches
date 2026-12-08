@@ -18,34 +18,36 @@ import io.github.a092devs.nexfusion.morphe.methodCall
 import io.github.a092devs.nexfusion.morphe.opcode
 import io.github.a092devs.nexfusion.morphe.string
 
-internal object MiniAppOpenYtContentCommandEndpointFingerprint : Fingerprint(
-    classFingerprint = Fingerprint(
-        filters = listOf(
-            anyInstruction(
-                string("InvalidProtocolBufferException while decoding MiniAppMetadata for MiniAppOpenYTContentCommand: "),
-                string("InvalidProtocolBufferException while decoding MiniAppWebToNativeParams for MiniAppOpenYTContentCommand: ")
-            )
-        )
-    ),
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
-    returnType = "V",
-    filters = listOf(
-        opcode(Opcode.CHECK_CAST),
-        methodCall(
-            opcode = Opcode.INVOKE_VIRTUAL,
-            returnType = "V",
-            parameters = listOf(),
-            location = MatchAfterImmediately()
-        )
-    ),
-    strings = listOf("no error message"),
-    custom = {
-        paramCount(1, 2)
-    }
-)
-
 internal val dismissPlayerInnerMethod = findMethodDirect {
-    MiniAppOpenYtContentCommandEndpointFingerprint.match().instructionMatches.last().instruction.methodRef!!
+    val hostClass = findMethod {
+        matcher {
+            usingStrings("InvalidProtocolBufferException while decoding MiniAppMetadata for MiniAppOpenYTContentCommand: ")
+        }
+    }.firstOrNull()?.declaredClass
+        ?: findMethod {
+            matcher {
+                usingStrings("InvalidProtocolBufferException while decoding MiniAppWebToNativeParams for MiniAppOpenYTContentCommand: ")
+            }
+        }.firstOrNull()?.declaredClass
+    val endpointMethod = Fingerprint(
+        definingClass = hostClass?.descriptor,
+        accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+        returnType = "V",
+        filters = listOf(
+            opcode(Opcode.CHECK_CAST),
+            methodCall(
+                opcode = Opcode.INVOKE_VIRTUAL,
+                returnType = "V",
+                parameters = listOf(),
+                location = MatchAfterImmediately()
+            )
+        ),
+        strings = listOf("no error message"),
+        custom = {
+            paramCount(1, 2)
+        }
+    ).match()
+    endpointMethod.instructionMatches.last().instruction.methodRef!!
 }
 
 internal object AppWatchDescriptorToStringFingerprint : Fingerprint(

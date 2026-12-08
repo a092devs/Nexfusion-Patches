@@ -2,6 +2,7 @@ package io.github.a092devs.nexfusion.morphe.youtube.misc.recyclerviewtree
 
 import io.github.a092devs.nexfusion.morphe.AccessFlags
 import io.github.a092devs.nexfusion.morphe.Opcode
+import io.github.a092devs.nexfusion.morphe.fieldAccess
 import io.github.a092devs.nexfusion.morphe.findMethodDirect
 import io.github.a092devs.nexfusion.morphe.fingerprint
 import org.luckypray.dexkit.result.ClassData
@@ -9,14 +10,12 @@ import org.luckypray.dexkit.result.ClassData
 val recyclerViewTreeObserverFingerprint = fingerprint {
     accessFlags(AccessFlags.PUBLIC, AccessFlags.CONSTRUCTOR)
     returns("V")
-    opcodes(
-        Opcode.CHECK_CAST,
-        Opcode.NEW_INSTANCE,
-        Opcode.INVOKE_DIRECT,
-        Opcode.INVOKE_VIRTUAL,
-        Opcode.NEW_INSTANCE,
-    )
     strings("LithoRVSLCBinder")
+    fieldAccess(
+        opcode = Opcode.IPUT_OBJECT,
+        definingClass = "this",
+        type = "Landroid/view/ViewTreeObserver\$OnDrawListener;"
+    )
 }
 
 private val ClassData.isObject

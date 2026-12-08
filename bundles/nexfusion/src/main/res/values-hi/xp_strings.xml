@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="application_name">YouTube</string>
+    <string name="morphe_settings">Morphe</string>
+    <string name="app_launcher_name">PLACEHOLDER</string>
+    <string name="morphe_pip_seek_buttons_title">पिक्चर-इन-पिक्चर सीक बटन</string>
+    <string name="morphe_pip_seek_buttons_summary">पिक्चर-इन-पिक्चर विंडो में पीछे और आगे (±5 सेकंड) जाने के बटन जोड़ता है</string>
+</resources>

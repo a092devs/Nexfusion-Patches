@@ -1,5 +1,6 @@
 package io.github.a092devs.nexfusion.morphe.youtube.misc.litho.rendernext
 
+import app.morphe.extension.youtube.patches.DisableRenderNextPatch as ExtensionDisableRenderNextPatch
 import io.github.a092devs.nexfusion.compat.XC_MethodReplacement
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.VersionCheck
 import io.github.a092devs.nexfusion.morphe.youtube.insertLiteralOverride
@@ -7,6 +8,7 @@ import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_20_29_or_
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_20_47_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_35_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_42_or_greater
+import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_49_or_greater
 import io.github.a092devs.nexfusion.patch
 import io.github.a092devs.nexfusion.scopedHook
 
@@ -17,15 +19,39 @@ val disableRenderNextPatch = patch(
     dependsOn(VersionCheck)
 
     // Do not provide ElementsServices to the section list, required to convert Litho components.
-    insertLiteralOverride(45661418L)
+    // 21.49+ never provides ElementsServices to the section list.
+    if (!is_21_49_or_greater) {
+        insertLiteralOverride(45661418L)
+    }
 
     // Do not present elements with RenderNext, even if the server enables it.
-    // An element is RenderNext if the enablement check of its proto
-    // or the RenderNext field of its config is true.
-    // Skipped on 21.42+ where forcing RenderNextEnablementCheck false crashes Shorts
-    // (ClassPropertiesConverter.nativeResolveStyle: FlexDirection must have an identifier value).
+    // On 21.42+, keep CSS-styled elements as RenderNext so Shorts doesn't crash,
+    // while returning an empty element for all other elements so LithoFilter/AdsFilter sees them.
     if (!is_21_42_or_greater) {
         RenderNextEnablementCheckFingerprint.hookMethod(XC_MethodReplacement.returnConstant(false))
+    } else {
+        runCatching {
+            val checkMethod = RenderNextEnablementCheckFingerprint.method
+            val checksBytes = checkMethod.parameterTypes.firstOrNull() == ByteArray::class.java
+            if (checksBytes) {
+                RenderNextEnablementCheckFingerprint.hookMethod {
+                    before { param ->
+                        val bytes = param.args.firstOrNull() as? ByteArray ?: return@before
+                        param.args[0] = ExtensionDisableRenderNextPatch.getRenderNextCheckElement(bytes)
+                    }
+                }
+            } else {
+                val readerHook = scopedHook(::renderNextProtoReaderMethod.method) {
+                    before { param ->
+                        val bytes = param.args.firstOrNull() as? ByteArray ?: return@before
+                        param.args[0] = ExtensionDisableRenderNextPatch.getRenderNextCheckElement(bytes)
+                    }
+                }
+                ::renderNextEnablementCheckCallers.dexMethodList.forEach { caller ->
+                    caller.hookMethod(readerHook)
+                }
+            }
+        }
     }
 
     // Mutating the shared RenderNextConfigField on the config object causes Shorts to crash on

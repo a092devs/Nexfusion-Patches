@@ -10,6 +10,7 @@ import io.github.a092devs.nexfusion.morphe.Match
 import io.github.a092devs.nexfusion.morphe.Opcode
 import io.github.a092devs.nexfusion.morphe.fieldAccess
 import io.github.a092devs.nexfusion.morphe.findFieldDirect
+import io.github.a092devs.nexfusion.morphe.findMethodDirect
 import io.github.a092devs.nexfusion.morphe.findMethodListDirect
 import io.github.a092devs.nexfusion.morphe.literal
 import io.github.a092devs.nexfusion.morphe.methodCall
@@ -29,6 +30,44 @@ internal object RenderNextEnablementCheckFingerprint : Fingerprint(
         string("Failed to read Element proto passed in to RenderNextEnablementCheck: ")
     )
 )
+
+internal val renderNextEnablementCheckCallers = findMethodListDirect {
+    val enablementCheck = RenderNextEnablementCheckFingerprint()
+    Fingerprint(
+        filters = listOf(
+            opcode(Opcode.ARRAY_LENGTH),
+            methodCall(
+                opcode = Opcode.INVOKE_STATIC,
+                parameters = listOf("[B", "I", "I", "Z"),
+                location = MatchAfterWithin(1)
+            ),
+            opcode(Opcode.MOVE_RESULT_OBJECT, location = MatchAfterImmediately()),
+            methodCall(
+                reference = enablementCheck,
+                location = MatchAfterImmediately()
+            )
+        )
+    ).matchAll().map { it.method }
+}
+
+internal val renderNextProtoReaderMethod = findMethodDirect {
+    val enablementCheck = RenderNextEnablementCheckFingerprint()
+    Fingerprint(
+        filters = listOf(
+            opcode(Opcode.ARRAY_LENGTH),
+            methodCall(
+                opcode = Opcode.INVOKE_STATIC,
+                parameters = listOf("[B", "I", "I", "Z"),
+                location = MatchAfterWithin(1)
+            ),
+            opcode(Opcode.MOVE_RESULT_OBJECT, location = MatchAfterImmediately()),
+            methodCall(
+                reference = enablementCheck,
+                location = MatchAfterImmediately()
+            )
+        )
+    ).matchAll().first().instructionMatches[1].instruction.methodRef!!
+}
 
 /**
  * Callers of the enablement check, that decide if an element is RenderNext.
