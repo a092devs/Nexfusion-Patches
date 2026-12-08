@@ -573,14 +573,6 @@ val GboardHideIncognitoIcon = patch(
     Unit
 }
 
-val GboardFrostedGlass = patch(
-    name = "Frosted Glass",
-    description = "Adds live background blur behind the keyboard with translucent surface styling and a seamless transparent navigation bar (Android 12+).",
-    use = false,
-) {
-    GboardFrostedGlassHook.install(classLoader)
-}
-
 val GboardCleanClipboardLinks = patch(
     name = "Clean clipboard links",
     description = "Strips common tracking parameters (such as utm_ tags, fbclid, gclid, and YouTube si) from URLs read from the clipboard.",
