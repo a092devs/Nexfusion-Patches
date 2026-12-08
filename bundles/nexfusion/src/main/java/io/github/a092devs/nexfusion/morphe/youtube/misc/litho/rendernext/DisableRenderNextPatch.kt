@@ -43,8 +43,24 @@ val disableRenderNextPatch = patch(
             } else {
                 val readerHook = scopedHook(::renderNextProtoReaderMethod.method) {
                     before { param ->
-                        val bytes = param.args.firstOrNull() as? ByteArray ?: return@before
-                        param.args[0] = ExtensionDisableRenderNextPatch.getRenderNextCheckElement(bytes)
+                        val bytes = param.args.getOrNull(0) as? ByteArray ?: return@before
+                        val off = param.args.getOrNull(1) as? Int ?: 0
+                        val len = param.args.getOrNull(2) as? Int ?: bytes.size
+                        val slice = if (off == 0 && len == bytes.size) {
+                            bytes
+                        } else if (off >= 0 && len >= 0 && off + len <= bytes.size) {
+                            bytes.copyOfRange(off, off + len)
+                        } else {
+                            bytes
+                        }
+                        val filtered = ExtensionDisableRenderNextPatch.getRenderNextCheckElement(slice) ?: return@before
+                        if (filtered !== slice) {
+                            param.args[0] = filtered
+                            if (param.args.size >= 3 && param.args[1] is Int && param.args[2] is Int) {
+                                param.args[1] = 0
+                                param.args[2] = filtered.size
+                            }
+                        }
                     }
                 }
                 ::renderNextEnablementCheckCallers.dexMethodList.forEach { caller ->

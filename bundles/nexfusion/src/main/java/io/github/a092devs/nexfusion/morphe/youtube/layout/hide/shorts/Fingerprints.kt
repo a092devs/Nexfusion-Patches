@@ -14,15 +14,9 @@ import io.github.a092devs.nexfusion.morphe.resourceLiteral
 import io.github.a092devs.nexfusion.morphe.string
 
 internal object ShortsBottomBarContainerFingerprint : Fingerprint(
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
     returnType = "V",
     parameters = listOf("Landroid/view/View;", "Landroid/os/Bundle;"),
-    filters = listOf(
-        string("r_pfvc"),
-        resourceLiteral(ResourceType.ID, "bottom_bar_container"),
-        methodCall(name = "getHeight"),
-        opcode(Opcode.MOVE_RESULT)
-    )
+    strings = listOf("r_pfvc"),
 )
 
 internal object ShortsExperimentalPlayerFeatureFlagFingerprint : Fingerprint(

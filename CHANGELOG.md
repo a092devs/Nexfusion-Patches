@@ -7,6 +7,15 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.41
+
+- **YouTube**
+  - Fixed feed network errors, Shorts player crashes, and patch compatibility on 21.49+ without breaking older versions.
+  - Improved hiding of sponsored cards and shopping ads in the feed.
+  - Added live chat timed reactions hiding, improved player button layout and minimal miniplayer behavior, and updated Daily Video Limit.
+- **Reddit**
+  - Improved navigation bar customization, search/chat button placement, and crossposted media handling.
+
 ## 5.1.40
 
 - **YouTube**

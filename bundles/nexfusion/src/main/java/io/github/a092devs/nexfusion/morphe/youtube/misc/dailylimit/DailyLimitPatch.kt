@@ -56,11 +56,11 @@ val DailyLimit = patch(
     )
 
     videoIdHooks += { videoId ->
-        DailyLimitManager.recordVideoId(videoId)
+        DailyLimitManager.setVideoId(videoId)
     }
     hookPlayerResponseVideoId { videoId, isShortAndOpeningOrPlaying ->
         if (isShortAndOpeningOrPlaying) {
-            DailyLimitManager.recordVideoId(videoId)
+            DailyLimitManager.setVideoId(videoId)
         }
     }
 
@@ -97,7 +97,7 @@ val DailyLimit = patch(
                         override fun patch_showBrowseId() {}
                     }
                     DailyLimitFeedBlocker.onBrowseViewCreated(page, view)
-                    DailyLimitFeedBlocker.onBrowseIdChanged(extractBrowseId(fragment))
+                    DailyLimitFeedBlocker.setBrowsePage(page, extractBrowseId(fragment))
                 }
             },
         )
@@ -113,7 +113,11 @@ val DailyLimit = patch(
                 object : XC_MethodHook() {
                     override fun afterHookedMethod(param: MethodHookParam) {
                         val fragment = param.thisObject ?: return
-                        DailyLimitFeedBlocker.onBrowseIdChanged(extractBrowseId(fragment))
+                        val page = object : NavigationBar.BrowsePage {
+                            override fun patch_getBrowseId(): String? = extractBrowseId(fragment)
+                            override fun patch_showBrowseId() {}
+                        }
+                        DailyLimitFeedBlocker.setBrowsePage(page, extractBrowseId(fragment))
                     }
                 },
             )

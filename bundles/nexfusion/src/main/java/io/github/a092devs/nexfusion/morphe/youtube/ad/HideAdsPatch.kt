@@ -131,37 +131,76 @@ val HideAds = patch(
         })
 
     // Dynamic feed sponsored card and ad view suppressor
+    val suppressedAdViews = java.util.Collections.synchronizedMap(java.util.WeakHashMap<View, Boolean>())
+
     fun isSponsoredText(text: CharSequence?): Boolean {
         if (text == null) return false
         val s = text.toString()
         return s.startsWith("Sponsored", ignoreCase = true) ||
             s.contains("Sponsored ·", ignoreCase = true) ||
-            s.contains("Sponsored -", ignoreCase = true)
+            s.contains("Sponsored -", ignoreCase = true) ||
+            s.contains("\nSponsored", ignoreCase = true) ||
+            s.contains("· Ad ·", ignoreCase = true)
+    }
+
+    fun isExactAdBadgeText(text: CharSequence?): Boolean {
+        if (text == null) return false
+        val s = text.toString().trim()
+        return s.equals("Sponsored", ignoreCase = true) ||
+            s.equals("Promoted", ignoreCase = true) ||
+            s.equals("Shop now", ignoreCase = true) ||
+            s.equals("Visit site", ignoreCase = true)
+    }
+
+    fun hasAdDescendant(view: View, depth: Int = 0): Boolean {
+        if (suppressedAdViews.containsKey(view)) return true
+        if (isSponsoredText(view.contentDescription)) return true
+        if (view is android.widget.TextView && isExactAdBadgeText(view.text)) return true
+        if (depth >= 6 || view !is ViewGroup) return false
+        for (i in 0 until view.childCount) {
+            val child = view.getChildAt(i) ?: continue
+            if (hasAdDescendant(child, depth + 1)) return true
+        }
+        return false
+    }
+
+    fun collapseCardView(card: View) {
+        suppressedAdViews[card] = true
+        card.visibility = View.GONE
+        val lp = card.layoutParams
+        if (lp != null && (lp.height != 0 || lp.width != 0)) {
+            lp.height = 0
+            lp.width = 0
+            card.layoutParams = lp
+        }
+        if (card.height > 0 || card.width > 0) {
+            card.layout(card.left, card.top, card.left, card.top)
+        }
+        val parentView = card.parent as? View
+        parentView?.post { parentView.requestLayout() } ?: card.requestLayout()
     }
 
     fun hideSponsoredCardTree(view: View) {
-        val cd = view.contentDescription
-        if (isSponsoredText(cd)) {
-            view.visibility = View.GONE
-            val lp = view.layoutParams
-            if (lp != null && lp.height != 0) {
-                lp.height = 0
-                view.layoutParams = lp
+        suppressedAdViews[view] = true
+        var cur: View = view
+        var parent = cur.parent
+        while (parent is View) {
+            val pName = parent.javaClass.name
+            if (pName.endsWith("RecyclerView")) {
+                collapseCardView(cur)
+                return
             }
-            var parent = view.parent
-            while (parent is View) {
-                val pName = parent.javaClass.name
-                if (pName.contains("RecyclerView") || pName.contains("ViewPager")) {
-                    break
-                }
-                parent.visibility = View.GONE
-                val plp = parent.layoutParams
-                if (plp != null && plp.height != 0) {
-                    plp.height = 0
-                    parent.layoutParams = plp
-                }
-                parent = parent.parent
+            if (pName.contains("ViewPager")) {
+                break
             }
+            cur = parent
+            parent = cur.parent
+        }
+        view.visibility = View.GONE
+        val lp = view.layoutParams
+        if (lp != null && lp.height != 0) {
+            lp.height = 0
+            view.layoutParams = lp
         }
     }
 
@@ -175,10 +214,106 @@ val HideAds = patch(
                 override fun afterHookedMethod(param: MethodHookParam) {
                     if (!AdsFilter.hideAds()) return
                     val view = param.thisObject as? View ?: return
-                    hideSponsoredCardTree(view)
+                    if (isSponsoredText(view.contentDescription)) {
+                        hideSponsoredCardTree(view)
+                    }
                 }
             }
         )
+    }
+
+    runCatching {
+        XposedHelpers.findAndHookMethod(
+            android.widget.TextView::class.java.name,
+            lpparam.classLoader,
+            "setText",
+            CharSequence::class.java.name,
+            android.widget.TextView.BufferType::class.java.name,
+            object : XC_MethodHook() {
+                override fun afterHookedMethod(param: MethodHookParam) {
+                    if (!AdsFilter.hideAds()) return
+                    val tv = param.thisObject as? android.widget.TextView ?: return
+                    if (isExactAdBadgeText(tv.text)) {
+                        hideSponsoredCardTree(tv)
+                    }
+                }
+            }
+        )
+    }
+
+    for (lmName in listOf(
+        "android.support.v7.widget.RecyclerView\$LayoutManager",
+        "androidx.recyclerview.widget.RecyclerView\$LayoutManager",
+    )) {
+        val lmClass = XposedHelpers.findClassIfExists(lmName, lpparam.classLoader) ?: continue
+        for (m in listOf("measureChildWithMargins", "measureChild")) {
+            runCatching {
+                io.github.a092devs.nexfusion.compat.XposedBridge.hookAllMethods(
+                    lmClass,
+                    m,
+                    object : XC_MethodHook() {
+                        override fun beforeHookedMethod(param: MethodHookParam) {
+                            if (!AdsFilter.hideAds()) return
+                            val child = param.args.firstOrNull() as? View ?: return
+                            if (hasAdDescendant(child)) {
+                                collapseCardView(child)
+                                child.measure(
+                                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.EXACTLY),
+                                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.EXACTLY),
+                                )
+                                param.result = null
+                            }
+                        }
+                    }
+                )
+            }
+        }
+        for (m in listOf("layoutDecoratedWithMargins", "layoutDecorated")) {
+            runCatching {
+                io.github.a092devs.nexfusion.compat.XposedBridge.hookAllMethods(
+                    lmClass,
+                    m,
+                    object : XC_MethodHook() {
+                        override fun beforeHookedMethod(param: MethodHookParam) {
+                            if (!AdsFilter.hideAds()) return
+                            val child = param.args.firstOrNull() as? View ?: return
+                            if (hasAdDescendant(child)) {
+                                collapseCardView(child)
+                                if (param.args.size >= 5) {
+                                    param.args[3] = param.args[1]
+                                    param.args[4] = param.args[2]
+                                }
+                            }
+                        }
+                    }
+                )
+            }
+        }
+    }
+
+    for (rvName in listOf(
+        "android.support.v7.widget.RecyclerView",
+        "androidx.recyclerview.widget.RecyclerView",
+    )) {
+        val rvClass = XposedHelpers.findClassIfExists(rvName, lpparam.classLoader) ?: continue
+        runCatching {
+            io.github.a092devs.nexfusion.compat.XposedBridge.hookAllMethods(
+                rvClass,
+                "onLayout",
+                object : XC_MethodHook() {
+                    override fun afterHookedMethod(param: MethodHookParam) {
+                        if (!AdsFilter.hideAds()) return
+                        val rv = param.thisObject as? ViewGroup ?: return
+                        for (i in 0 until rv.childCount) {
+                            val child = rv.getChildAt(i) ?: continue
+                            if (hasAdDescendant(child) && (child.height > 0 || child.visibility != View.GONE)) {
+                                collapseCardView(child)
+                            }
+                        }
+                    }
+                }
+            )
+        }
     }
 
     runCatching {
@@ -193,7 +328,7 @@ val HideAds = patch(
                 override fun beforeHookedMethod(param: MethodHookParam) {
                     if (!AdsFilter.hideAds()) return
                     val child = param.args[0] as? View ?: return
-                    if (isSponsoredText(child.contentDescription)) {
+                    if (isSponsoredText(child.contentDescription) || suppressedAdViews.containsKey(child)) {
                         child.visibility = View.GONE
                         val lp = param.args[2] as? ViewGroup.LayoutParams
                         if (lp != null) {

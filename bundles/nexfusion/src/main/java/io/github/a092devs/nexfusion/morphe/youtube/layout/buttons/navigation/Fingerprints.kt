@@ -206,8 +206,9 @@ internal object NavigationBarBlurDrawFingerprint : Fingerprint(
 )
 
 internal val shortsBottomRoomConstructor = findMethodDirect {
-    val match = ShortsBottomBarContainerFingerprint.match()
-    match.method.instructions.drop(match.instructionMatches[2].index + 1).first {
+    val method = ShortsBottomBarContainerFingerprint()
+    val getHeightIdx = method.instructions.indexOfFirst { it.methodRef?.name == "getHeight" }
+    method.instructions.drop(getHeightIdx + 1).first {
         it.opcode in listOf(Opcode.INVOKE_DIRECT.opCode, Opcode.INVOKE_DIRECT_RANGE.opCode) &&
                 it.methodRef?.name == "<init>"
     }.methodRef!!.also { constructor ->
