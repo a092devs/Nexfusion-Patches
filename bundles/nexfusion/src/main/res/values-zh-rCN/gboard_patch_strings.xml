@@ -54,4 +54,10 @@
     <string name="patch_desc_toolbar_access_points">启用重新设计的工具栏功能菜单、将工具栏按钮数固定为 6 个，并添加关闭主动建议的按钮。</string>
     <string name="patch_name_undo_action_controls">撤销操作按钮</string>
     <string name="patch_desc_undo_action_controls">在文本替换和自动纠错后的建议条中启用一键撤销按钮。</string>
+    <string name="patch_name_amoled_dark_keyboard">AMOLED 纯黑键盘</string>
+    <string name="patch_desc_amoled_dark_keyboard">在深色模式下将 Gboard 深色键盘背景变为纯黑 (#000000)。</string>
+    <string name="patch_name_clean_clipboard_links">清理剪贴板链接</string>
+    <string name="patch_desc_clean_clipboard_links">自动移除剪贴板链接中的常见追踪参数（如 utm_ 标签、fbclid、gclid 和 YouTube 的 si 参数）。</string>
+    <string name="patch_name_frosted_glass">毛玻璃效果 (Frosted Glass)</string>
+    <string name="patch_desc_frosted_glass">在键盘背后启用实时背景模糊、半透明表面及无缝透明导航栏（Android 12+）。</string>
 </resources>

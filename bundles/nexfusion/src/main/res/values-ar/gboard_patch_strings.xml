@@ -54,4 +54,10 @@
     <string name="patch_desc_toolbar_access_points">يفعل قائمة نقاط وصول شريط الأدوات المعاد تصميمها، ويثبت عدد عناصر شريط الأدوات عند 6، ويضيف زر إغلاق الاقتراحات الاستباقية.</string>
     <string name="patch_name_undo_action_controls">عناصر تحكم التراجع</string>
     <string name="patch_desc_undo_action_controls">يفعل أزرار التراجع الاستباقية بنقرة واحدة في شريط الاقتراحات بعد استبدال النص والتصحيح التلقائي.</string>
+    <string name="patch_name_amoled_dark_keyboard">لوحة مفاتيح AMOLED داكنة</string>
+    <string name="patch_desc_amoled_dark_keyboard">تحويل خلفية لوحة مفاتيح Gboard الداكنة إلى اللون الأسود النقي (#000000) في الوضع الداكن.</string>
+    <string name="patch_name_clean_clipboard_links">تنظيف روابط الحافظة</string>
+    <string name="patch_desc_clean_clipboard_links">إزالة معاملات التتبع الشائعة (مثل وسوم utm_ وfbclid وgclid ومعامل si في يوتيوب) من الروابط المقروءة من الحافظة.</string>
+    <string name="patch_name_frosted_glass">زجاج مصنفر (Frosted Glass)</string>
+    <string name="patch_desc_frosted_glass">إضافة تمويه خلفية مباشر خلف لوحة المفاتيح مع مظهر شبه شفاف وشريط تنقل شفاف متكامل (أندرويد 12+).</string>
 </resources>

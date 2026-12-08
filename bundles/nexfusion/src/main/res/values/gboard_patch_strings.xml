@@ -54,4 +54,10 @@
     <string name="patch_desc_toolbar_access_points">Enables the redesigned toolbar access-points menu, fixes toolbar count at 6, and adds the proactive suggestions close button.</string>
     <string name="patch_name_undo_action_controls">Undo action controls</string>
     <string name="patch_desc_undo_action_controls">Enables proactive 1-tap Undo buttons in the suggestion strip after text replacements and autocorrection.</string>
+    <string name="patch_name_amoled_dark_keyboard">AMOLED dark keyboard</string>
+    <string name="patch_desc_amoled_dark_keyboard">Turns Gboard\'s dark keyboard background pure black (#000000) in dark mode.</string>
+    <string name="patch_name_clean_clipboard_links">Clean clipboard links</string>
+    <string name="patch_desc_clean_clipboard_links">Strips common tracking parameters (such as utm_ tags, fbclid, gclid, and YouTube si) from URLs read from the clipboard.</string>
+    <string name="patch_name_frosted_glass">Frosted Glass</string>
+    <string name="patch_desc_frosted_glass">Adds live background blur behind the keyboard with translucent surface styling and a seamless transparent navigation bar (Android 12+).</string>
 </resources>

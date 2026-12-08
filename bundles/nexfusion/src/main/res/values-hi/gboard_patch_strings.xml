@@ -54,4 +54,10 @@
     <string name="patch_desc_toolbar_access_points">नया टूलबार एक्सेस-पॉइंट मेनू चालू करता है, टूलबार आइकन की संख्या 6 पर फ़िक्स करता है और सजेशन बंद करने का बटन जोड़ता है।</string>
     <string name="patch_name_undo_action_controls">Undo एक्शन कंट्रोल्स</string>
     <string name="patch_desc_undo_action_controls">टेक्स्ट बदलने और ऑटो-करेक्शन के बाद सजेशन बार में 1-टैप Undo बटन चालू करता है।</string>
+    <string name="patch_name_amoled_dark_keyboard">AMOLED डार्क कीबोर्ड</string>
+    <string name="patch_desc_amoled_dark_keyboard">डार्क मोड में Gboard की डार्क कीबोर्ड बैकग्राउंड को पूरी तरह काला (#000000) कर देता है।</string>
+    <string name="patch_name_clean_clipboard_links">क्लिपबोर्ड लिंक साफ़ करें</string>
+    <string name="patch_desc_clean_clipboard_links">क्लिपबोर्ड से पढ़े गए लिंक से सामान्य ट्रैकिंग पैरामीटर (जैसे utm_ टैग, fbclid, gclid और YouTube si) हटा देता है।</string>
+    <string name="patch_name_frosted_glass">फ़्रॉस्टेड ग्लास (Frosted Glass)</string>
+    <string name="patch_desc_frosted_glass">कीबोर्ड के पीछे लाइव बैकग्राउंड ब्लर, हल्की पारदर्शी सतह और पारदर्शी नेविगेशन बार जोड़ता है (Android 12+)।</string>
 </resources>

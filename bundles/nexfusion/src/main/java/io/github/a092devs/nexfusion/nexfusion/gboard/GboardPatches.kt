@@ -131,7 +131,7 @@ val GboardRamblerVoiceTyping = patch(
             "pref_key_always_show_agentic_dictation_promo_banner" to false,
         )
     )
-    GboardRamblerHook.install(classLoader)
+    GboardRamblerHook.install(this)
 }
 
 val GboardRoundedKeycaps = patch(
@@ -209,7 +209,7 @@ val GboardSpellCheckerChips = patch(
         "enable_spell_checker_highlight_on_web_input" to FlagOverride.forceTrue(),
         "enable_spell_checker_training_cache" to FlagOverride.forceTrue(),
     )
-    GboardRamblerHook.install(classLoader)
+    GboardRamblerHook.install(this)
 }
 
 val GboardSignToText = patch(
@@ -345,7 +345,7 @@ val GboardSignatureBypass = patch(
     description = "Bypasses internal signature checks for Google Play services and offline speech/AI models.",
     use = false,
 ) {
-    GboardSignatureBypassHook.install(classLoader)
+    GboardSignatureBypassHook.install(this)
 }
 
 val GboardGoogleSansTypography = patch(
@@ -509,11 +509,12 @@ val GboardWritingTools = patch(
         "writing_tools_p13n_app_allowlist" to FlagOverride.forceString("*"),
         "proofread_supported_apps" to FlagOverride.forceString("*"),
         "writing_helper_server_target" to FlagOverride.forceString("gboardimagen-pa.googleapis.com"),
-        "writing_helper_model_version" to FlagOverride.forceString("202408051448_prod_sd_config"),
-        "writing_helper_voice_input_model_version" to FlagOverride.forceString("202408051448_prod_sd_config"),
+        "writing_helper_model_version" to FlagOverride.forceString("202504090000_writing_tools_config"),
+        "writing_helper_voice_input_model_version" to FlagOverride.forceString("202504090000_writing_tools_config"),
         "writing_helper_text_stylization_model_version" to FlagOverride.forceString("202504090000_writing_tools_config"),
         "nga_lab_modeless_smartedit_regex_version" to FlagOverride.forceString("v3"),
     )
+    GboardWritingToolsHook.install(this)
     enableGboardPreferences(
         booleans = mapOf(
             "pref_key_writing_tools_opt_in" to true,
@@ -572,6 +573,30 @@ val GboardHideIncognitoIcon = patch(
     Unit
 }
 
+val GboardFrostedGlass = patch(
+    name = "Frosted Glass",
+    description = "Adds live background blur behind the keyboard with translucent surface styling and a seamless transparent navigation bar (Android 12+).",
+    use = false,
+) {
+    GboardFrostedGlassHook.install(classLoader)
+}
+
+val GboardCleanClipboardLinks = patch(
+    name = "Clean clipboard links",
+    description = "Strips common tracking parameters (such as utm_ tags, fbclid, gclid, and YouTube si) from URLs read from the clipboard.",
+    use = false,
+) {
+    GboardCleanClipboardLinksHook.install(classLoader)
+}
+
+val GboardAmoledDark = patch(
+    name = "AMOLED dark keyboard",
+    description = "Turns Gboard's dark keyboard background pure black (#000000) in dark mode.",
+    use = false,
+) {
+    GboardAmoledDarkHook.install(classLoader)
+}
+
 val GboardPatches = arrayOf(
     GboardSettingsMenu,
     GboardRamblerVoiceTyping,
@@ -587,7 +612,6 @@ val GboardPatches = arrayOf(
     GboardKeypressHaptics,
     GboardSplitKeyboard,
     GboardTerminalPasteAndSelectAll,
-    GboardSpacebarLogo,
     GboardDeveloperOptions,
     GboardBackupRestore,
     GboardWritingTools,
@@ -601,6 +625,8 @@ val GboardPatches = arrayOf(
     GboardSignToText,
     GboardIncognitoMode,
     GboardHideIncognitoIcon,
+    GboardCleanClipboardLinks,
+    GboardAmoledDark,
 )
 
 

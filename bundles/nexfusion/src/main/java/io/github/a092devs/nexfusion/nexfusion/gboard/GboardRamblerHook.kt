@@ -5,8 +5,11 @@ import android.content.Context
 import android.os.Build
 import android.preference.PreferenceManager
 import android.util.Log
+import io.github.a092devs.nexfusion.PatchExecutor
 import io.github.a092devs.nexfusion.compat.XC_MethodHook
 import io.github.a092devs.nexfusion.compat.XposedBridge
+import io.github.a092devs.nexfusion.morphe.findMethodListDirect
+import org.luckypray.dexkit.query.enums.StringMatchType
 
 /**
  * Implements Gemini "Rambler" Natural Voice Typing and companion lifecycle fixes:
@@ -33,6 +36,42 @@ import io.github.a092devs.nexfusion.compat.XposedBridge
  *    - Suppresses "Help improve voice typing" and Rambler feedback dropdown chips that clutter the toolbar
  *      and cause truncated/clipped visual bugs in landscape mode.
  */
+private val gboard_spellCheckerChipMethods = findMethodListDirect {
+    findMethod {
+        matcher {
+            paramTypes("android.content.Context", "android.view.textservice.TextServicesManager")
+            returnType("boolean")
+        }
+    }
+}
+
+private val gboard_voiceDonationPromoMethods = findMethodListDirect {
+    findClass {
+        matcher { usingStrings(listOf("VoiceDonationPromoManager"), StringMatchType.Equals) }
+    }.flatMap { cls ->
+        cls.methods.filter {
+            it.name == "createShowBannerTask" ||
+                (it.name == "a" && it.returnTypeName != "void" && !it.returnTypeName.startsWith("com.google.android.apps.inputmethod.libs.nga"))
+        }
+    }.filter { !it.declaredClassName.contains("NgaInputManager") }
+}
+
+private val gboard_ramblerFeedbackMethods = findMethodListDirect {
+    val cls = findClass {
+        matcher { usingStrings(listOf("RamblerAlToolbarFeedbackHandler"), StringMatchType.Contains) }
+    }.firstOrNull() ?: return@findMethodListDirect emptyList()
+    cls.methods.filter { it.name == "b" || it.name == "show" }
+}
+
+private val gboard_agenticPromoMethods = findMethodListDirect {
+    val cls = findClass {
+        matcher { usingStrings(listOf("DefaultAgenticDictationPromoManager"), StringMatchType.Contains) }
+    }.firstOrNull() ?: return@findMethodListDirect emptyList()
+    cls.methods.filter {
+        it.name.contains("show", ignoreCase = true) || it.name.contains("banner", ignoreCase = true)
+    }
+}
+
 object GboardRamblerHook {
 
     private const val TAG = "NexFusion"
@@ -41,10 +80,26 @@ object GboardRamblerHook {
     private const val PREF_ENABLE_AUTO_PUNCTUATION = "pref_key_enable_auto_punctuation"
     private const val PREF_USE_GOOGLE_VOICE = "pref_key_use_google_voice_typing"
 
+    private val installed = java.util.concurrent.atomic.AtomicBoolean(false)
     private val ramblerPreferencesEnsured = java.util.concurrent.atomic.AtomicBoolean(false)
     private val backgroundExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
 
+    fun install(executor: PatchExecutor) {
+        if (!installed.compareAndSet(false, true)) return
+        val classLoader = executor.classLoader
+        hookVoiceSettingsSelectors(classLoader)
+        hookMicActivation(classLoader)
+        hookVoiceTextPromptFix(classLoader)
+        hookNativeSplitReadiness(classLoader)
+        hookLanguageDownloadGuard(classLoader)
+        hookClipboardDataHandler(classLoader)
+        hookSpellCheckerChips(executor)
+        suppressPromoBanners(executor)
+        hookRamblerResetCleanup(classLoader)
+    }
+
     fun install(classLoader: ClassLoader) {
+        if (!installed.compareAndSet(false, true)) return
         hookVoiceSettingsSelectors(classLoader)
         hookMicActivation(classLoader)
         hookVoiceTextPromptFix(classLoader)
@@ -265,6 +320,28 @@ object GboardRamblerHook {
         }
     }
 
+    private fun hookSpellCheckerChips(executor: PatchExecutor) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        var hooked = 0
+        runCatching {
+            for (dm in executor.run { ::gboard_spellCheckerChipMethods.dexMethodList }) {
+                runCatching {
+                    val m = dm.getMethodInstance(executor.classLoader)
+                    XposedBridge.hookMethod(m, object : XC_MethodHook() {
+                        override fun beforeHookedMethod(param: MethodHookParam) {
+                            param.result = true
+                        }
+                    })
+                    hooked++
+                    Log.i(TAG, "NexFusion: Hooked Gboard spellchecker chips via DexKit ${m.declaringClass.name}.${m.name}()")
+                }
+            }
+        }
+        if (hooked == 0) {
+            hookSpellCheckerChips(executor.classLoader)
+        }
+    }
+
     private fun hookSpellCheckerChips(classLoader: ClassLoader) {
         // Spell checker utility class has a method: (Context, TextServicesManager) -> Boolean
         // On Android 12+ (Build.VERSION.SDK_INT >= 31), we force it to return true
@@ -289,6 +366,47 @@ object GboardRamblerHook {
                     }
                 }
             }
+        }
+    }
+
+    private fun suppressPromoBanners(executor: PatchExecutor) {
+        var hooked = 0
+        val nullHook = object : XC_MethodHook() {
+            override fun beforeHookedMethod(param: MethodHookParam) {
+                param.result = null
+            }
+        }
+        runCatching {
+            for (dm in executor.run { ::gboard_voiceDonationPromoMethods.dexMethodList }) {
+                runCatching {
+                    val m = dm.getMethodInstance(executor.classLoader)
+                    XposedBridge.hookMethod(m, nullHook)
+                    hooked++
+                    Log.i(TAG, "NexFusion: Suppressed voice donation promo via DexKit ${m.declaringClass.name}.${m.name}()")
+                }
+            }
+        }
+        runCatching {
+            for (dm in executor.run { ::gboard_ramblerFeedbackMethods.dexMethodList }) {
+                runCatching {
+                    val m = dm.getMethodInstance(executor.classLoader)
+                    XposedBridge.hookMethod(m, nullHook)
+                    hooked++
+                    Log.i(TAG, "NexFusion: Suppressed Rambler feedback via DexKit ${m.declaringClass.name}.${m.name}()")
+                }
+            }
+        }
+        runCatching {
+            for (dm in executor.run { ::gboard_agenticPromoMethods.dexMethodList }) {
+                runCatching {
+                    val m = dm.getMethodInstance(executor.classLoader)
+                    XposedBridge.hookMethod(m, nullHook)
+                    hooked++
+                }
+            }
+        }
+        if (hooked == 0) {
+            suppressPromoBanners(executor.classLoader)
         }
     }
 

@@ -52,6 +52,7 @@ class FlagOverride private constructor(
  * `actb`, `actq`, and `actf` are the plain flag, metadata, and flag interface on Gboard 18.4.1.
  */
 private val KNOWN_FLAG_CLASS_NAMES = listOf(
+    "ome", "omn", "ona",                    // Gboard 18.8.3 release
     "adfs",                                 // Gboard 18.8.1 beta
     "odo", "oki", "okj", "okl",           // Gboard 18.6.3, 18.5.9, 18.5.3 & 18.5.4 release
     "actb", "actq", "acug", "acul",         // Gboard 18.4.1 beta
@@ -74,6 +75,7 @@ private val overrides = ConcurrentHashMap<String, FlagOverride>()
 private val nameFields = ConcurrentHashMap<Class<*>, Field>()
 private val nameMethods = ConcurrentHashMap<Class<*>, java.lang.reflect.Method>()
 private val receiverNameCache = java.util.concurrent.ConcurrentHashMap<Int, String>()
+private val editorTargetCache = java.util.Collections.synchronizedMap(java.util.WeakHashMap<Any, Boolean>())
 private val dynamicBooleanPrefOverrides = ConcurrentHashMap<String, Boolean>()
 private val dynamicStringPrefOverrides = ConcurrentHashMap<String, String>()
 private var installed = false
@@ -102,11 +104,7 @@ private fun isTargetPreferences(sp: Any?): Boolean {
 
 private fun isTargetEditor(editor: Any?): Boolean {
     if (editor == null) return false
-    val outer = runCatching {
-        val f = editor.javaClass.getDeclaredField("this$0").apply { isAccessible = true }
-        f.get(editor)
-    }.getOrNull()
-    return if (outer != null) isTargetPreferences(outer) else true
+    return editorTargetCache[editor] ?: true
 }
 
 fun PatchExecutor.enableGboardPreferences(
@@ -251,6 +249,16 @@ fun PatchExecutor.enableGboardPreferences(
 
             // Intercept SharedPreferences.Editor writes to prevent background sync from wiping overridden flags
             runCatching {
+                XposedHelpers.findAndHookMethod(
+                    sharedPrefsImpl,
+                    "edit",
+                    object : XC_MethodHook() {
+                        override fun afterHookedMethod(param: MethodHookParam) {
+                            val editor = param.result ?: return
+                            editorTargetCache[editor] = isTargetPreferences(param.thisObject)
+                        }
+                    }
+                )
                 val editorImpl = runCatching { classLoader.loadClass("android.app.SharedPreferencesImpl\$EditorImpl") }.getOrNull()
                     ?: Class.forName("android.app.SharedPreferencesImpl\$EditorImpl")
                 XposedHelpers.findAndHookMethod(
@@ -335,11 +343,24 @@ fun PatchExecutor.enableGboardRoundedKeysPreference() {
 }
 
 private val gboard_flagGetterMethods = findMethodListDirect {
-    val clinit = findMethod {
-        matcher { usingStrings(listOf("enable_clipboard_history"), StringMatchType.Equals) }
-    }.firstOrNull() ?: return@findMethodListDirect emptyList()
+    val probeFlags = listOf(
+        "free_cursor",
+        "enable_access_points_menu_redesign",
+        "enable_grammar_checker",
+        "enable_clipboard_history",
+    )
+    val clinits = probeFlags.flatMap { flagName ->
+        findMethod {
+            matcher {
+                name("<clinit>")
+                usingStrings(listOf(flagName), StringMatchType.Equals)
+            }
+        }
+    }
+    if (clinits.isEmpty()) return@findMethodListDirect emptyList()
 
-    val retTypes = clinit.invokes
+    val retTypes = clinits
+        .flatMap { it.invokes }
         .map { it.returnTypeName }
         .filter { it.isNotBlank() && it != "void" && !it.startsWith("java.") }
         .distinct()
@@ -347,11 +368,16 @@ private val gboard_flagGetterMethods = findMethodListDirect {
     val flagClasses = retTypes.flatMap { retType ->
         val retCls = findClass { matcher { className(retType) } }.firstOrNull() ?: return@flatMap emptyList()
         if (Modifier.isInterface(retCls.modifiers)) {
-            findClass { matcher { interfaces { add(retCls.name) } } }
+            val direct = findClass { matcher { interfaces { add(retCls.name) } } }
+            val subIfaces = direct.filter { Modifier.isInterface(it.modifiers) }
+            val indirect = subIfaces.flatMap { sub ->
+                findClass { matcher { interfaces { add(sub.name) } } }
+            }
+            (direct + indirect).filter { !Modifier.isInterface(it.modifiers) && !Modifier.isAbstract(it.modifiers) }
         } else {
             listOf(retCls)
         }
-    }
+    }.distinctBy { it.name }
 
     val directCandidates = flagClasses.flatMap { cls ->
         cls.methods.filter { m ->
@@ -438,9 +464,11 @@ fun PatchExecutor.gboardFlagOverrides(vararg entries: Pair<String, FlagOverride>
     }
 
     if (hooked == 0) {
+        android.util.Log.w("NexFusion", "Gboard flag getter not found among known classes in this build")
         PatcherLog.info { "NexFusion: Gboard flag getter not found among known classes in this build" }
     } else {
         installed = true
+        android.util.Log.i("NexFusion", "Gboard flag hook installed on $hooked class(es): ${hookedMethods.joinToString { "${it.declaringClass.name}.${it.name}" }}")
         PatcherLog.info { "NexFusion: Gboard flag hook installed on $hooked class(es)" }
     }
 }

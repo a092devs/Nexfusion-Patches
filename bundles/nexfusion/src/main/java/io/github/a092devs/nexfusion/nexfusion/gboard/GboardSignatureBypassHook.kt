@@ -2,31 +2,78 @@ package io.github.a092devs.nexfusion.nexfusion.gboard
 
 import android.content.Context
 import android.util.Log
+import io.github.a092devs.nexfusion.PatchExecutor
 import io.github.a092devs.nexfusion.compat.XC_MethodHook
 import io.github.a092devs.nexfusion.compat.XposedBridge
+import io.github.a092devs.nexfusion.morphe.findMethodListDirect
+import java.lang.reflect.Modifier
 
 /**
  * Bypasses Gboard internal Google Play services and speech component signature whitelist checks.
- * Ported from Akshay Kadam's PixelBoard (GPL-3.0).
+ * Ported from Akshay Kadam's PixelBoard (GPL-3.0) and GLYPHCHEMY (18.8+).
  *
  * Known signature verification classes across Gboard releases:
+ * - Gboard 18.8.0 / 18.8.1 / 18.8.3: `rzu.a(Context, String): boolean`
  * - Gboard 18.5.3 / 18.5.4: `sfr.a(Context, String): boolean`
  * - Gboard 18.4.1: `ryi.a(Context, String): boolean`
  * - Gboard 18.3.1 release: `rvl.a(Context, String): boolean`
  * - Gboard 18.3.1 beta: `ajpz.a(Context, String): boolean`
  * - Gboard 18.0.3: `rpv.a(Context, String): boolean`
  */
+private val gboard_signatureBypassMethods = findMethodListDirect {
+    findMethod {
+        matcher {
+            paramTypes("android.content.Context", "java.lang.String")
+            returnType("boolean")
+            addInvoke {
+                declaredClass("java.util.Arrays")
+                name("equals")
+            }
+        }
+    }.filter { Modifier.isStatic(it.modifiers) }
+}
+
 object GboardSignatureBypassHook {
 
     private const val TAG = "NexFusion"
 
     private val SIGNATURE_CHECK_CLASSES = listOf(
+        "rzu",  // 18.8.0 / 18.8.1 / 18.8.3
         "sfr",  // 18.5.3 & 18.5.4 release
         "ryi",  // 18.4.1 release
         "rvl",  // 18.3.1 release
         "ajpz", // 18.3.1 beta
         "rpv",  // 18.0.3 release
     )
+
+    fun install(executor: PatchExecutor) {
+        var hooked = 0
+        val hookedMembers = HashSet<java.lang.reflect.Member>()
+        val hook = object : XC_MethodHook() {
+            override fun beforeHookedMethod(param: MethodHookParam) {
+                param.result = true
+            }
+        }
+
+        runCatching {
+            for (dm in executor.run { ::gboard_signatureBypassMethods.dexMethodList }) {
+                runCatching {
+                    val m = dm.getMethodInstance(executor.classLoader)
+                    if (hookedMembers.add(m)) {
+                        XposedBridge.hookMethod(m, hook)
+                        hooked++
+                        Log.i(TAG, "NexFusion: Hooked Gboard signature bypass via DexKit in ${m.declaringClass.name}.${m.name}")
+                    }
+                }
+            }
+        }
+
+        if (hooked == 0) {
+            install(executor.classLoader)
+        } else {
+            Log.i(TAG, "NexFusion: Gboard signature bypass active on $hooked class(es)")
+        }
+    }
 
     fun install(classLoader: ClassLoader) {
         var hooked = 0

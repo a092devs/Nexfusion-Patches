@@ -356,23 +356,6 @@ object GboardSettingsDialog {
             }
         )
 
-        addDivider(context, card, dividerCol)
-
-        // Action Row: Frosted Glass & Navigation Bar FAQ
-        addActionRow(
-            context = context,
-            container = card,
-            title = "Frosted Glass & Navigation Bar FAQ",
-            summary = "Troubleshooting guide for transparent navigation bar, theme contrast, and hardware acceleration.",
-            onSurface = onSurface,
-            onSurfaceVariant = onSurfaceVariant,
-            onClick = {
-                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/jasonwu1994/Gboard-patches"))
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                runCatching { context.startActivity(intent) }
-            }
-        )
-
         scrollContent.addView(card)
 
         // Footer attribution ("NexFusion")
