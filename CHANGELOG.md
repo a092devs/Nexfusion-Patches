@@ -7,6 +7,21 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.42
+
+- **Gboard**
+  - Fixed **AI Writing Tools** so the toolbar button appears and stays active, enabling compose, proofread, rephrase, tone styles, and custom edits on 18.8+.
+  - Updated internal flag detection, signature bypass, and spell-checker chip support for newer Gboard versions, and removed the unused FAQ entry from Advanced settings.
+  - Removed the **G Logo on Spacebar** patch.
+  - Added **AMOLED dark keyboard** and **Clean clipboard links** options.
+- **YouTube**
+  - Fixed an app crash on launch with **Disable auto feed refresh** on newer YouTube versions.
+  - Fixed landscape tablet taps not working on descriptions, buttons, and comments after expanding the minimal miniplayer.
+  - Fixed top bar and search bar appearing behind the status bar on Android 10 and lower when opening pages from Home, Subscriptions, or search results.
+  - Refined custom caption formatting/viewport handling and ambient lighting behavior.
+- **YouTube Music**
+  - Updated lyrics background styling, cover style rendering, and audio/video switch behavior.
+
 ## 5.1.41
 
 - **YouTube**
