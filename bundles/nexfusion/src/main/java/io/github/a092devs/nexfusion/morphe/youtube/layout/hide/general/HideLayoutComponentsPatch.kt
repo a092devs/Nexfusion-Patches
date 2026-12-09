@@ -148,6 +148,7 @@ val HideLayoutComponents = patch(
                 SwitchPreference("morphe_hide_live_chat_timed_reactions", summary = true),
                 SwitchPreference("morphe_hide_comments_timestamp_button"),
                 SwitchPreference("morphe_hide_live_chat_top_fans_button"),
+                SwitchPreference("morphe_show_live_chat_all_messages", summary = true),
                 SwitchPreference("morphe_hide_comments_translate_button", titleKey = "morphe_hide_translate_button_title"),
 //                SwitchPreference("morphe_sanitize_comments_highlighted_search_links", summary = true)
             ),
@@ -714,6 +715,31 @@ val HideLayoutComponents = patch(
             }
         }
     }
+
+    // region show all live chat messages
+
+    runCatching {
+        val continuationDataClassName = ::liveChatContinuationDataField.field.type.name
+        val continuationDataClass = classLoader.loadClass(continuationDataClassName)
+        val stringField = continuationDataClass.declaredFields.single { it.type == String::class.java }
+            .apply { isAccessible = true }
+        LiveChatControllerStartFingerprint.hookMethod(
+            scopedHook(::liveChatCreateContinuationMethod.member) {
+                before { param ->
+                    val data = param.args.getOrNull(0) ?: return@before
+                    if (continuationDataClass.isInstance(data)) {
+                        val current = stringField.get(data) as? String
+                        val updated = CommentsFilter.setLiveChatInitialFilter(current)
+                        if (updated != current) {
+                            stringField.set(data, updated)
+                        }
+                    }
+                }
+            },
+        )
+    }
+
+    // endregion
 
     // layout hook
     DexMethod("Landroid/view/LayoutInflater;->inflate(ILandroid/view/ViewGroup;)Landroid/view/View;").hookMethod {

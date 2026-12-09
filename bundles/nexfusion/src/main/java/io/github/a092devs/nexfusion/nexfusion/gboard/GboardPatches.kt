@@ -142,7 +142,6 @@ val GboardRoundedKeycaps = patch(
     gboardFlagOverrides(
         "belka_rounded_keyboard" to FlagOverride.forceTrue(),
         "belka_ui" to FlagOverride.forceTrue(),
-        "belka_background" to FlagOverride.forceTrue(),
         "more_pill_keys" to FlagOverride.forceTrue(),
         "enable_rounded_keys" to FlagOverride.forceTrue(),
         "enable_rounded_key_by_default" to FlagOverride.forceTrue(),

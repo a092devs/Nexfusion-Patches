@@ -162,7 +162,12 @@ val Theme = patch(
         runCatching {
             ::pageBackgroundFlagReaders.dexMethodList.forEach { reader ->
                 reader.hookMethod {
-                    after { param -> if (param.args.any { it == 45874937L }) param.result = false }
+                    after { param ->
+                        if (param.args.any { it == 45874937L }) {
+                            val original = param.result as? Boolean ?: false
+                            param.result = app.morphe.extension.youtube.patches.theme.ThemePatch.usePageServerBackgroundColor(original)
+                        }
+                    }
                 }
             }
         }.onFailure { Logger.printDebug { "Theme: server page background flag unavailable" } }

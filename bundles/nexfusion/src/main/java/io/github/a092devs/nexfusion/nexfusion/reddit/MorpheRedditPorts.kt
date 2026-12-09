@@ -579,6 +579,16 @@ val PortedVideoPlaybackSpeed = patch(
                 }
             },
         )
+        val versionName = runCatching {
+            appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName ?: ""
+        }.getOrDefault("")
+        val parts = versionName.split(".").mapNotNull { it.toIntOrNull() }
+        val is202641OrGreater = parts.size >= 2 && (parts[0] > 2026 || (parts[0] == 2026 && parts[1] >= 41))
+        if (is202641OrGreater) {
+            val holdMethod = app.morphe.extension.reddit.patches.VideoPlaybackSpeedPatch::class.java
+                .getDeclaredMethod("isHoldToSpeedSupported")
+            XposedBridge.hookMethod(holdMethod, io.github.a092devs.nexfusion.compat.XC_MethodReplacement.returnConstant(true))
+        }
     }.onFailure { io.github.a092devs.nexfusion.PatcherLog.info(it) { "NexFusion Reddit: VideoPlaybackSpeed hook skipped" } }
 }
 

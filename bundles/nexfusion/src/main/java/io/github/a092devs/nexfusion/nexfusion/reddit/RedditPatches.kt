@@ -13,7 +13,13 @@ import io.github.a092devs.nexfusion.compat.XC_MethodReplacement
 import io.github.a092devs.nexfusion.compat.XposedBridge
 import io.github.a092devs.nexfusion.compat.XposedHelpers
 import io.github.a092devs.nexfusion.PatcherLog
+import io.github.a092devs.nexfusion.hookMethod
+import io.github.a092devs.nexfusion.morphe.AccessFlags
+import io.github.a092devs.nexfusion.morphe.Fingerprint
+import io.github.a092devs.nexfusion.morphe.literal
+import io.github.a092devs.nexfusion.morphe.methodCall
 import io.github.a092devs.nexfusion.patch
+import io.github.a092devs.nexfusion.scopedHook
 import java.lang.reflect.Method
 import java.util.concurrent.Executor
 
@@ -248,7 +254,7 @@ val HighQualityAvatars = patch(
 
 val RemoveSubRedditDialog = patch(
     name = "Remove subreddit dialog",
-    description = "Automatically dismisses NSFW community warnings, mature post dialogs, and notification suggestion dialogs.",
+    description = "Automatically dismisses NSFW community/profile warnings, mature post dialogs, and notification suggestion dialogs.",
     use = false,
 ) {
     runCatching {
@@ -256,10 +262,39 @@ val RemoveSubRedditDialog = patch(
             runCatching {
                 val clazz = classLoader.loadClass(className)
                 XposedHelpers.findMethodExactIfExists(clazz, "getHasBeenVisited")?.let { m ->
-                    XposedBridge.hookMethod(m, XC_MethodReplacement.returnConstant(true))
+                    XposedBridge.hookMethod(
+                        m,
+                        object : XC_MethodHook() {
+                            override fun afterHookedMethod(param: MethodHookParam) {
+                                val orig = param.result as? Boolean ?: return
+                                param.result = app.morphe.extension.reddit.patches.RemoveSubRedditDialogPatch
+                                    .spoofHasBeenVisitedStatus(orig)
+                            }
+                        },
+                    )
                 }
             }
         }
+    }
+    listOf(NsfwWarningTargetDialogFingerprint, NsfwLegacyDialogFingerprint).forEach { fp ->
+        runCatching {
+            XposedBridge.hookMethod(
+                fp.method,
+                object : XC_MethodHook() {
+                    override fun afterHookedMethod(param: MethodHookParam) {
+                        if (!app.morphe.extension.reddit.patches.RemoveSubRedditDialogPatch.spoofHasBeenVisitedStatus(false)) {
+                            return
+                        }
+                        val dialog = param.result as? android.app.Dialog ?: return
+                        val positiveListener = param.args.getOrNull(1) as? android.content.DialogInterface.OnClickListener
+                        runCatching {
+                            positiveListener?.onClick(dialog, android.content.DialogInterface.BUTTON_POSITIVE)
+                        }
+                        app.morphe.extension.reddit.patches.RemoveSubRedditDialogPatch.dismissNSFWDialog(dialog)
+                    }
+                },
+            )
+        }.onFailure { PatcherLog.info(it) { "Reddit: RemoveSubRedditDialog ${fp::class.simpleName} hook skipped" } }
     }
     runCatching {
         val handlerClass = classLoader.loadClass(
@@ -510,6 +545,21 @@ val DownloadLocation = patch(
         "which can use the subreddit, author, post id, index and account, and can be set per account.",
     use = false,
 ) {
+    runCatching {
+        val redditVideoClass = classLoader.loadClass("com.reddit.domain.model.RedditVideo")
+        XposedBridge.hookAllMethods(
+            redditVideoClass,
+            "getDownloadUrl",
+            object : XC_MethodHook() {
+                override fun afterHookedMethod(param: MethodHookParam) {
+                    val video = param.thisObject as? com.reddit.domain.model.RedditVideo ?: return
+                    val current = param.result as? String
+                    param.result = app.morphe.extension.reddit.patches.AllowVideoDownloadsPatch.getDownloadUrl(video, current)
+                }
+            },
+        )
+    }.onFailure { PatcherLog.info(it) { "Reddit: AllowVideoDownloads RedditVideo hook skipped" } }
+
     runCatching {
         val linkClass = classLoader.loadClass("com.reddit.domain.model.Link")
         XposedBridge.hookAllConstructors(
@@ -1032,6 +1082,62 @@ val ImmersiveMode = patch(
     }.onFailure { PatcherLog.info(it) { "NexFusion Reddit: ImmersiveMode hook skipped" } }
 }
 
+val CollapsedHeaders = patch(
+    name = "Collapsed page headers",
+    description = "Adds an option to open communities, custom feeds and profiles with the header collapsed into the top bar.",
+    use = false,
+) {
+    runCatching {
+        Fingerprint(
+            accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.CONSTRUCTOR),
+            returnType = "V",
+            parameters = listOf("Z"),
+            filters = listOf(literal(1.0f)),
+        ).hookMethod {
+            before { param ->
+                val expanded = param.args.getOrNull(0) as? Boolean ?: return@before
+                param.args[0] = app.morphe.extension.reddit.patches.CollapsedHeadersPatch.initialHeaderExpanded(expanded)
+            }
+        }
+    }.onFailure { PatcherLog.info(it) { "NexFusion: CollapsedHeaders TopAppBarState skipped" } }
+
+    runCatching {
+        val vmMethod = Fingerprint(
+            definingClass = "Lcom/reddit/screens/pager/v2/SubredditPagerViewModel;",
+            returnType = "V",
+            filters = listOf(
+                methodCall(definingClass = "Lcom/reddit/domain/model/Subreddit;", name = "getUserIsSubscriber"),
+                methodCall(definingClass = "Lcom/reddit/domain/model/Subreddit;", name = "getUserIsModerator"),
+            ),
+        ).memberOrNull ?: return@runCatching
+        val subCls = classLoader.loadClass("com.reddit.domain.model.Subreddit")
+        val getSub = subCls.getMethod("getUserIsSubscriber")
+        val getMod = subCls.getMethod("getUserIsModerator")
+        XposedBridge.hookMethod(
+            vmMethod,
+            scopedHook(getSub) {
+                after { param ->
+                    val actual = param.result as? Boolean ?: false
+                    if (app.morphe.extension.reddit.patches.CollapsedHeadersPatch.collapseSubredditHeader(actual, false)) {
+                        param.result = true
+                    }
+                }
+            },
+        )
+        XposedBridge.hookMethod(
+            vmMethod,
+            scopedHook(getMod) {
+                after { param ->
+                    val actual = param.result as? Boolean ?: false
+                    if (actual && app.morphe.extension.reddit.patches.CollapsedHeadersPatch.collapseSubredditHeader(true, true)) {
+                        param.result = false
+                    }
+                }
+            },
+        )
+    }.onFailure { PatcherLog.info(it) { "NexFusion: CollapsedHeaders SubredditPagerViewModel skipped" } }
+}
+
 val MediaViewerStatusBarFix = patch(
     name = "Hide media viewer status bar",
     description = "Restores status bar toggling in the media viewer on HyperOS and Android 14+.",
@@ -1113,6 +1219,7 @@ val RedditPatches = arrayOf(
     FinerTextSize,
     SharePostContent,
     HideCommunityMenuBadge,
+    CollapsedHeaders,
     HideInteractivePosts,
 )
 

@@ -154,3 +154,28 @@ internal val showFloatingMicrophoneButtonMethods = findMethodListDirect {
         }
     }
 }
+
+internal object LiveChatControllerStartFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL, AccessFlags.DECLARED_SYNCHRONIZED),
+    returnType = "V",
+    parameters = listOf("L"),
+    filters = listOf(
+        methodCall(name = "get", parameters = listOf("I"), returnType = "Ljava/lang/Object;"),
+        opcode(Opcode.CHECK_CAST, InstructionLocation.MatchAfterWithin(4)),
+        fieldAccess(opcode = Opcode.IGET_OBJECT, location = InstructionLocation.MatchAfterWithin(5)),
+        methodCall(
+            opcode = Opcode.INVOKE_STATIC,
+            parameters = listOf("Ljava/lang/Object;"),
+            location = InstructionLocation.MatchAfterWithin(6),
+        ),
+        methodCall(definingClass = "Ljava/lang/String;", name = "equals", location = InstructionLocation.MatchAfterWithin(10)),
+    ),
+)
+
+internal val liveChatContinuationDataField = findFieldDirect {
+    LiveChatControllerStartFingerprint.instructionMatches[2].instruction.fieldRef!!
+}
+
+internal val liveChatCreateContinuationMethod = findMethodDirect {
+    LiveChatControllerStartFingerprint.instructionMatches[3].instruction.methodRef!!
+}

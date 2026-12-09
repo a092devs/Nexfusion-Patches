@@ -298,7 +298,7 @@ private object NavScreenContentStateToStringFingerprint : Fingerprint(
 internal object NavScreenContentStateConstructorFingerprint : Fingerprint(
     classFingerprint = NavScreenContentStateToStringFingerprint,
     name = "<init>",
-    parameters = listOf("Z", "Z", "Z", "F", "Z"),
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.CONSTRUCTOR),
 )
 
 internal object BottomNavBarPlacementFingerprint : Fingerprint(

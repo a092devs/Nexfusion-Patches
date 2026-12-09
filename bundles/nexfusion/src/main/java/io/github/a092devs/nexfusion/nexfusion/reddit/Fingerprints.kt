@@ -484,6 +484,42 @@ internal val SettingsRowComposableMethod = findMethodDirect {
     PrivacyPolicySettingRowContentFingerprint.instructionMatches.last().instruction.methodRef!!
 }
 
+/**
+ * NSFW warning dialog builder for subreddits, posts, and profiles (Reddit 2026.46.0+).
+ */
+internal object NsfwWarningTargetDialogFingerprint : Fingerprint(
+    parameters = listOf(
+        "Landroid/content/Context;",
+        "Landroid/content/DialogInterface\$OnClickListener;",
+        "Landroid/content/DialogInterface\$OnClickListener;",
+        "Lcom/reddit/nsfw/NsfwWarningTarget;",
+    ),
+    filters = listOf(
+        methodCall(
+            name = "setPositiveButton",
+            parameters = listOf("I", "Landroid/content/DialogInterface\$OnClickListener;"),
+        ),
+    ),
+)
+
+/**
+ * Legacy NSFW warning dialog builder (pre-2026.46.0).
+ */
+internal object NsfwLegacyDialogFingerprint : Fingerprint(
+    parameters = listOf(
+        "Landroid/content/Context;",
+        "Landroid/content/DialogInterface\$OnClickListener;",
+        "Landroid/content/DialogInterface\$OnClickListener;",
+    ),
+    filters = listOf(
+        resourceLiteral(ResourceType.STRING, "nsfw_dialog_title"),
+        methodCall(
+            name = "setPositiveButton",
+            parameters = listOf("I", "Landroid/content/DialogInterface\$OnClickListener;"),
+        ),
+    ),
+)
+
 
 
 

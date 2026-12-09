@@ -235,7 +235,7 @@ Nexfusion-Patches is developed and maintained by **a092devs**. We gratefully ack
 | **[heyymichii](https://github.com/heyymichii/michii-patches)** | Share-link cleaning, direct navigation, and tracking removal |
 | **[jkennethcarino](https://github.com/jkennethcarino/adobo)** | Screenshot-banner suppression, link sanitization, and UI hooks |
 | **[gnadgnaoh](https://github.com/gnadgnaoh/SexAlloy)** | Inbox promotion and Discover feed ad filtering |
-| **[revenge-mod](https://github.com/revenge-mod/revenge-xposed)** | Discord Revenge bundle loader, JS-to-Native bridge, themes, fonts, and system colors |
+| **[Valenced](https://github.com/Valenced/valenced)** | Discord Valenced client mod, plugin/repository manager, Themes API, and native bridge architecture |
 
 </details>
 

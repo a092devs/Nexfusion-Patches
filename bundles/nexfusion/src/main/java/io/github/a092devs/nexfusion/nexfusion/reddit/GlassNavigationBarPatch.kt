@@ -261,6 +261,13 @@ val GlassNavigationBar = patch(
         homeTopBarMember != null &&
         screenAttach != null &&
         screenDetach != null
+    if (searchButtonSupported) {
+        ExtGlassNav.FeatureSupport.searchButtonSupported = true
+        runCatching {
+            val supportedMethod = ExtGlassNav::class.java.getDeclaredMethod("isSearchButtonSupported")
+            XposedBridge.hookMethod(supportedMethod, XC_MethodReplacement.returnConstant(true))
+        }
+    }
 
     // Side rail
     SideNavRailContentFingerprint.memberOrNull?.let { sideRailMember ->
@@ -631,13 +638,8 @@ val GlassNavigationBar = patch(
                     },
                 )
             }
-            ExtGlassNav.FeatureSupport.searchButtonSupported = true
-            runCatching {
-                val supportedMethod = ExtGlassNav::class.java.getDeclaredMethod("isSearchButtonSupported")
-                XposedBridge.hookMethod(supportedMethod, XC_MethodReplacement.returnConstant(true))
-            }
         }.onFailure {
-            PatcherLog.info(it) { "NexFusion: GlassNavigationBar optional search button hooks skipped" }
+            PatcherLog.error(it) { "NexFusion: GlassNavigationBar optional search button hooks skipped" }
         }
     }
 }

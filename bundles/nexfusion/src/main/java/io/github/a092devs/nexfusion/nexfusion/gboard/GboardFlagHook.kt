@@ -333,7 +333,6 @@ fun PatchExecutor.enableGboardRoundedKeysPreference() {
             "enable_rounded_keys" to true,
             "belka_rounded_keyboard" to true,
             "belka_ui" to true,
-            "belka_background" to true,
             "more_pill_keys" to true,
             "enable_rounded_key_by_default" to true,
             "rounded_key_banner" to true,

@@ -55,6 +55,7 @@ val RedditSettings = patch(
 
     // 0.1 Enable all Morphe extension settings categories by hooking isPatchIncluded
     val redditExtensionPatches = listOf(
+        "app.morphe.extension.reddit.patches.AllowVideoDownloadsPatch",
         "app.morphe.extension.reddit.patches.AlwaysShowHidePatch",
         "app.morphe.extension.reddit.patches.AppDowngradeNoticePatch",
         "app.morphe.extension.reddit.patches.AppIconPatch",
