@@ -8,12 +8,11 @@ import app.morphe.extension.music.settings.preference.LyricsAiPromptPreference
 import app.morphe.extension.music.settings.preference.LyricsBackgroundPreference
 import app.morphe.extension.music.settings.preference.LyricsClearCachePreference
 import app.morphe.extension.music.settings.preference.LyricsCustomFontPreference
-import app.morphe.extension.music.settings.preference.LyricsDuetColorsPreference
 import app.morphe.extension.music.settings.preference.LyricsEncapsulationPreference
 import app.morphe.extension.music.settings.preference.LyricsLineLimitsPreference
 import app.morphe.extension.music.settings.preference.LyricsOrderedListPreference
 import app.morphe.extension.music.settings.preference.LyricsTargetLanguagePreference
-import app.morphe.extension.music.settings.preference.LyricsTextColorPreference
+import app.morphe.extension.music.settings.preference.LyricsTextSizeColorPreference
 import app.morphe.extension.music.settings.preference.LyricsTrackFormatPreference
 import app.morphe.extension.music.settings.preference.LyricsWordHighlightPreference
 import app.morphe.extension.shared.settings.preference.SeekBarPreference
@@ -192,18 +191,10 @@ val ThirdPartyLyrics = patch(
                     dependency = "morphe_music_lyrics_enabled"
                 ),
                 NonInteractivePreference(
-                    key = "morphe_music_lyrics_text_color_slot",
-                    titleKey = "morphe_music_lyrics_text_color_title",
-                    summaryKey = "morphe_music_lyrics_text_color_summary",
-                    tag = LyricsTextColorPreference::class.java,
-                    selectable = true,
-                    dependency = "morphe_music_lyrics_enabled"
-                ),
-                NonInteractivePreference(
-                    key = "morphe_music_lyrics_duet_colors_enabled",
-                    titleKey = "morphe_music_lyrics_duet_colors_title",
-                    summaryKey = "morphe_music_lyrics_duet_colors_summary",
-                    tag = LyricsDuetColorsPreference::class.java,
+                    key = "morphe_music_lyrics_text_size",
+                    titleKey = "morphe_music_lyrics_text_size_title",
+                    summaryKey = "morphe_music_lyrics_text_size_summary",
+                    tag = LyricsTextSizeColorPreference::class.java,
                     selectable = true,
                     dependency = "morphe_music_lyrics_enabled"
                 ),

@@ -497,6 +497,10 @@ internal val barHeightFieldRef = findFieldDirect {
     BottomNavBarPlacementFingerprint.instructionMatches[2].instruction.fieldRef!!
 }
 
+internal val barPlaceMethodRef = findMethodDirect {
+    BottomNavBarPlacementFingerprint.instructionMatches[6].instruction.methodRef!!
+}
+
 internal val roundToIntMethodRef = findMethodDirect {
     BottomNavBarPlacementFingerprint.instructionMatches[5].instruction.methodRef!!
 }

@@ -25,11 +25,11 @@ android {
 
     defaultConfig {
         applicationId = "io.github.a092devs.nexfusion"
-        versionCode = 183
+        versionCode = 184
         val patchVersion = Properties().apply {
             rootProject.file("morphe-patches/gradle.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
         }["version"]
-        versionName = "5.1.45"
+        versionName = "5.1.46"
         buildConfigField("String", "PATCH_VERSION", "\"$patchVersion\"")
         resourceConfigurations += listOf(
             "en",
@@ -64,6 +64,7 @@ android {
         named("main") {
             val srcDirs = arrayOf(
                 "../../morphe-patches/extensions/shared/library/src/main/java",
+                "../../morphe-patches/extensions/assistant/library/src/main/java",
                 "../../morphe-patches/extensions/shared-youtube/library/src/main/java",
                 "../../morphe-patches/extensions/youtube/src/main/java",
                 "../../morphe-patches/extensions/music/src/main/java",
@@ -106,10 +107,26 @@ tasks.withType<JavaCompile>().configureEach {
     )
 }
 
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+    compilerOptions {
+        freeCompilerArgs.add("-Xskip-metadata-version-check")
+    }
+}
+
 dependencies {
     compileOnly(libs.nexfusion.patcher)
     compileOnly(project(":stub"))
     compileOnly("androidx.core:core:1.15.0")
+    compileOnly("androidx.concurrent:concurrent-futures:1.2.0")
+    compileOnly("com.google.mlkit:genai-prompt:1.0.0-beta5") {
+        exclude(group = "androidx.appcompat")
+        exclude(group = "org.jetbrains.kotlin")
+        exclude(group = "org.jetbrains.kotlinx")
+    }
+    compileOnly("com.google.ai.edge.litertlm:litertlm-android:0.19.1") {
+        exclude(group = "org.jetbrains.kotlin")
+        exclude(group = "org.jetbrains.kotlinx")
+    }
     implementation(libs.annotation)
     implementation(libs.gson)
     implementation(libs.kotlinx.coroutines.android)
@@ -296,6 +313,12 @@ android.sourceSets.named("test") {
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
     systemProperty("java.library.path", file("../testing/jniLibs").path)
+}
+
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+    compilerOptions {
+        freeCompilerArgs.add("-Xskip-metadata-version-check")
+    }
 }
 
 dependencies {

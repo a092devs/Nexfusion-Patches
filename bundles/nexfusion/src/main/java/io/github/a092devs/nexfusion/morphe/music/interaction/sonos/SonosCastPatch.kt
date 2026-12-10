@@ -2,7 +2,7 @@ package io.github.a092devs.nexfusion.morphe.music.interaction.sonos
 
 import android.media.AudioTrack
 import android.view.View
-import app.morphe.extension.music.patches.sonos.SonosCastPatch
+import app.morphe.extension.music.patches.casting.CastingPatch
 import app.morphe.extension.shared.Logger
 import io.github.a092devs.nexfusion.hookMethod
 import io.github.a092devs.nexfusion.morphe.Fingerprint
@@ -100,7 +100,7 @@ val SonosCast = patch(
                 after { param ->
                     if (innerDepth != 0) return@after
                     val orig = param.result as? Boolean ?: return@after
-                    param.result = SonosCastPatch.isCastButtonAvailable(orig)
+                    param.result = CastingPatch.isCastButtonAvailable(orig)
                 }
             }
         )
@@ -111,7 +111,7 @@ val SonosCast = patch(
     runCatching {
         MdxMediaRouteButtonPerformClickFingerprint.hookMethod {
             before { param ->
-                if (SonosCastPatch.onCastButtonClick(param.thisObject as View)) {
+                if (CastingPatch.onCastButtonClick(param.thisObject as View)) {
                     param.result = true
                 }
             }
@@ -126,7 +126,7 @@ val SonosCast = patch(
             scopedHook(setVolume) {
                 before { param ->
                     if (innerDepth != 0) return@before
-                    param.result = SonosCastPatch.setVolume(
+                    param.result = CastingPatch.setVolume(
                         param.thisObject as AudioTrack,
                         param.args[0] as Float
                     )
@@ -144,7 +144,7 @@ val SonosCast = patch(
             scopedHook(write) {
                 before { param ->
                     if (innerDepth != 0) return@before
-                    param.result = SonosCastPatch.writeAudio(
+                    param.result = CastingPatch.writeAudio(
                         param.thisObject as AudioTrack,
                         param.args[0] as ByteBuffer,
                         param.args[1] as Int,
@@ -158,6 +158,6 @@ val SonosCast = patch(
     }
 
     setMetadataWithSessionHooks.add { session, metadata ->
-        SonosCastPatch.onSetMetadata(session, metadata)
+        CastingPatch.onSetMetadata(session, metadata)
     }
 }

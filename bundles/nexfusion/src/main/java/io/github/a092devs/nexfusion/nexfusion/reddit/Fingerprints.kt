@@ -520,6 +520,18 @@ internal object NsfwLegacyDialogFingerprint : Fingerprint(
     ),
 )
 
+/**
+ * Shows the NSFW bottom sheet or the NSFW dialog, based on a feature flag (2026.46.0+).
+ */
+internal object ShowNsfwAlertFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf("Lkotlin/jvm/functions/Function0;"),
+    filters = listOf(
+        methodCall(smali = "Ljava/lang/Boolean;->booleanValue()Z"),
+        newInstance("Lcom/reddit/safety/roadblocks/nsfw/NsfwCommunityBottomSheet;"),
+    ),
+)
+
 
 
 

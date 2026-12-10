@@ -276,6 +276,23 @@ val RemoveSubRedditDialog = patch(
             }
         }
     }
+    runCatching {
+        XposedBridge.hookMethod(
+            ShowNsfwAlertFingerprint.method,
+            object : XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    if (!app.morphe.extension.reddit.patches.RemoveSubRedditDialogPatch.spoofHasBeenVisitedStatus(false)) {
+                        return
+                    }
+                    val onContinue = param.args.getOrNull(0) ?: return
+                    runCatching {
+                        onContinue.javaClass.getMethod("invoke").invoke(onContinue)
+                        param.result = null
+                    }
+                }
+            },
+        )
+    }.onFailure { PatcherLog.info(it) { "Reddit: RemoveSubRedditDialog ShowNsfwAlertFingerprint hook skipped" } }
     listOf(NsfwWarningTargetDialogFingerprint, NsfwLegacyDialogFingerprint).forEach { fp ->
         runCatching {
             XposedBridge.hookMethod(
