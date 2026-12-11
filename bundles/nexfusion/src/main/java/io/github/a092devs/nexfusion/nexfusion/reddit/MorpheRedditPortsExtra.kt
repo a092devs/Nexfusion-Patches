@@ -245,8 +245,9 @@ val HideInteractivePosts = patch(
 ) {
     runCatching {
         val listingClass = classLoader.loadClass("com.reddit.domain.model.listing.Listing")
+        val linkClass = classLoader.loadClass("com.reddit.domain.model.Link")
         val childrenField = listingClass.getDeclaredField("children").apply { isAccessible = true }
-        val customPostField = Link::class.java.declaredFields.firstOrNull {
+        val customPostField = linkClass.declaredFields.firstOrNull {
             it.name == "isDevPlatformCustomPost" && it.type == Boolean::class.javaPrimitiveType
         }?.apply { isAccessible = true }
 
@@ -259,7 +260,8 @@ val HideInteractivePosts = patch(
                         @Suppress("UNCHECKED_CAST")
                         val children = childrenField.get(listing) as? List<Any?> ?: return
                         val filtered = children.filterNot { item ->
-                            item is Link && runCatching { customPostField.getBoolean(item) }.getOrDefault(false)
+                            item != null && linkClass.isInstance(item) &&
+                                runCatching { customPostField.getBoolean(item) }.getOrDefault(false)
                         }
                         if (filtered.size != children.size) {
                             val testCustom = Proxy.newProxyInstance(

@@ -34,6 +34,9 @@ private class ModifierAdapter(var raw: Any) : ComposeUtils.Modifier {
     override fun patch_windowInsetsPadding(insets: ComposeUtils.WindowInsets): Any = this
 
     override fun patch_clip(shape: Any): Any = this
+
+    override fun patch_then(other: Any): Any =
+        bridge.thenMethod?.let { m -> bridge.wrapModifier(m.invoke(raw, unwrapModifier(other))!!) } ?: this
 }
 
 private fun unwrapModifier(obj: Any): Any =
@@ -98,6 +101,12 @@ private class FastComposeBridge(
     private val railBackgroundMethod: Method,
 ) {
     private val appFunction1Class: Class<*> = drawWithContentMethod.parameterTypes[1]
+    val thenMethod: Method? = runCatching {
+        val modCls = drawWithContentMethod.parameterTypes[0]
+        modCls.declaredMethods.firstOrNull {
+            it.parameterCount == 1 && it.parameterTypes[0] == modCls && it.returnType == modCls
+        }?.apply { isAccessible = true }
+    }.getOrNull()
     private val sameFunction1Type: Boolean = appFunction1Class === Function1::class.java
     private val drawProxyCache = IdentityHashMap<Function1<*, *>, Any>()
     private val scopeThreadLocal = ThreadLocal.withInitial { ContentDrawScopeAdapter() }

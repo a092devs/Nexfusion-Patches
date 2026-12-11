@@ -579,12 +579,16 @@ val DownloadLocation = patch(
 
     runCatching {
         val linkClass = classLoader.loadClass("com.reddit.domain.model.Link")
+        val onLinkCreatedMethod = app.morphe.extension.reddit.patches.DownloadLocationPatch::class.java
+            .getMethod("onLinkCreated", linkClass)
         XposedBridge.hookAllConstructors(
             linkClass,
             object : io.github.a092devs.nexfusion.compat.XC_MethodHook() {
                 override fun afterHookedMethod(param: MethodHookParam) {
-                    val link = param.thisObject as? com.reddit.domain.model.Link ?: return
-                    app.morphe.extension.reddit.patches.DownloadLocationPatch.onLinkCreated(link)
+                    val obj = param.thisObject ?: return
+                    if (linkClass.isInstance(obj)) {
+                        onLinkCreatedMethod.invoke(null, obj)
+                    }
                 }
             },
         )

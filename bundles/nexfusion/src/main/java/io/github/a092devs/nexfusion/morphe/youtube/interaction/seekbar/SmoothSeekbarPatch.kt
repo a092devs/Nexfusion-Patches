@@ -35,9 +35,8 @@ private object SeekbarProgressScaleFingerprint : Fingerprint(
         methodCall(parameters = listOf(), returnType = "J", location = MatchAfterImmediately()),
         opcode(Opcode.MOVE_RESULT_WIDE, location = MatchAfterImmediately()),
         // Whether the thumb is dragged. Then the thumb is at the time of the thumb, else at the time of the played part.
-        methodCall(opcode = Opcode.INVOKE_VIRTUAL, parameters = listOf(), returnType = "Z"),
+        methodCall(parameters = listOf(), returnType = "Z"),
         opcode(Opcode.MOVE_RESULT, location = MatchAfterImmediately()),
-        opcode(Opcode.IF_EQ, location = MatchAfterWithin(1)),
         fieldAccess(opcode = Opcode.IGET_OBJECT, definingClass = "this"),
         fieldAccess(opcode = Opcode.IGET_WIDE, type = "J", location = MatchAfterImmediately()),
         opcode(Opcode.CMP_LONG, location = MatchAfterImmediately()),

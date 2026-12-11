@@ -393,7 +393,8 @@ val PortedKeepMediaViewerInSubreddit = patch(
             scopedHook(getListingType) {
                 after { param ->
                     val ctx = param.thisObject as? MediaContext ?: return@after
-                    param.result = KeepMediaViewerInSubredditPatch.getListingType(ctx)
+                    val listingType = param.result as? com.reddit.listing.common.ListingType ?: return@after
+                    param.result = KeepMediaViewerInSubredditPatch.getListingType(ctx, listingType)
                 }
             },
         )
@@ -418,7 +419,8 @@ val PortedKeepMediaViewerInSubreddit = patch(
             scopedHook(getListingType) {
                 after { param ->
                     val ctx = param.thisObject as? MediaContext ?: return@after
-                    param.result = KeepMediaViewerInSubredditPatch.getListingType(ctx)
+                    val listingType = param.result as? com.reddit.listing.common.ListingType ?: return@after
+                    param.result = KeepMediaViewerInSubredditPatch.getListingType(ctx, listingType)
                 }
             },
         )
@@ -443,7 +445,7 @@ val PortedFullScreenReply = patch(
     use = false,
 ) {
     RedditFeatureFlagBridge.enableFullScreenReply = true
-    RedditFeatureFlagBridge.ensureHooked { FeatureFlagLegacyFingerprint.memberOrNull ?: FeatureFlagFingerprint.memberOrNull }
+    RedditFeatureFlagBridge.ensureHooked { FeatureFlagFingerprint.memberOrNull ?: FeatureFlagLegacyFingerprint.memberOrNull }
 }
 
 val PortedHideAskButton = patch(
@@ -452,7 +454,7 @@ val PortedHideAskButton = patch(
     use = false,
 ) {
     RedditFeatureFlagBridge.enableHideAskButton = true
-    RedditFeatureFlagBridge.ensureHooked { FeatureFlagLegacyFingerprint.memberOrNull ?: FeatureFlagFingerprint.memberOrNull }
+    RedditFeatureFlagBridge.ensureHooked { FeatureFlagFingerprint.memberOrNull ?: FeatureFlagLegacyFingerprint.memberOrNull }
 }
 
 val PortedShowViewCount = patch(
@@ -461,7 +463,7 @@ val PortedShowViewCount = patch(
     use = false,
 ) {
     RedditFeatureFlagBridge.enableShowViewCount = true
-    RedditFeatureFlagBridge.ensureHooked { FeatureFlagLegacyFingerprint.memberOrNull ?: FeatureFlagFingerprint.memberOrNull }
+    RedditFeatureFlagBridge.ensureHooked { FeatureFlagFingerprint.memberOrNull ?: FeatureFlagLegacyFingerprint.memberOrNull }
 }
 
 val PortedEnableDebugging = patch(
@@ -470,7 +472,7 @@ val PortedEnableDebugging = patch(
     use = false,
 ) {
     RedditFeatureFlagBridge.enableDebugging = true
-    RedditFeatureFlagBridge.ensureHooked { FeatureFlagLegacyFingerprint.memberOrNull ?: FeatureFlagFingerprint.memberOrNull }
+    RedditFeatureFlagBridge.ensureHooked { FeatureFlagFingerprint.memberOrNull ?: FeatureFlagLegacyFingerprint.memberOrNull }
 }
 
 val PortedHideCommentFlairsAndBadges = patch(

@@ -73,14 +73,17 @@ val PlaybackBuffer = patch(
     }
 
     runCatching {
+        val scaledInstances = java.util.Collections.synchronizedMap(java.util.WeakHashMap<Any, Boolean>())
         TracksSelectedFingerprint.hookMethod {
             after { param ->
                 val thiz = param.thisObject ?: return@after
+                if (scaledInstances.put(thiz, true) != null) return@after
                 thiz.javaClass.declaredFields.filter { it.type == Int::class.javaPrimitiveType }.forEach { f ->
                     runCatching {
                         f.isAccessible = true
                         val value = f.getInt(thiz)
-                        if (value > 0) {
+                        // Only scale byte-limit fields (>= 512 KiB), never flags/indices/counts, and only once per instance.
+                        if (value >= 512 * 1024) {
                             f.setInt(thiz, PlaybackBufferPatch.scaleByteLimit(value))
                         }
                     }

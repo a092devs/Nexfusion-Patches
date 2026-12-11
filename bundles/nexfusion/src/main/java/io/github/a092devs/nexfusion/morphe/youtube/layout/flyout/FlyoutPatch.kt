@@ -79,7 +79,7 @@ val flyoutPatch = patch(
         ContextualMenuItemBuilderFingerprint.hookMethod(scopedHook(::contextualMenuItemTextFingerprint.member) {
             val textViewField = ::contextualMenuItemTextViewField.field
             after {
-                val textView = textViewField.get(outerParam.thisObject) as TextView?
+                val textView = textViewField.get(outerParam.thisObject) as? TextView
 
                 val messageLite = it.args[0]
                 val enumValue = enumMethodCall(null, enumIntField.get(getSubMessageMethod(messageLite)))

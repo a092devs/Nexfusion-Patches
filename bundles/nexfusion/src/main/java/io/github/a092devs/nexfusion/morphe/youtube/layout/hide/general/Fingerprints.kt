@@ -88,22 +88,18 @@ val bottomSheetMenuItemTextFingerprint = findMethodDirect {
 */
 
 internal object ContextualMenuItemBuilderFingerprint : Fingerprint(
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL, AccessFlags.SYNTHETIC),
     returnType = "V",
+    parameters = listOf("L", "L"),
     filters = listOf(
         methodCall(
             opcode = Opcode.INVOKE_STATIC,
             returnType = "Ljava/lang/CharSequence;",
         ),
-        fieldAccess(
-            opcode = Opcode.IGET_OBJECT,
-            type = "Landroid/view/View;",
-            location = MatchAfterWithin(6)
-        ),
-        checkCast("Landroid/widget/TextView;", location = MatchAfterWithin(6)),
+        checkCast("Landroid/widget/TextView;", location = MatchAfterWithin(3)),
         methodCall(
             smali = "Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V",
-            location = MatchAfterWithin(8)
+            location = MatchAfterWithin(5)
         ),
         methodCall(
             opcode = Opcode.INVOKE_STATIC,
@@ -115,7 +111,9 @@ internal object ContextualMenuItemBuilderFingerprint : Fingerprint(
 )
 
 val contextualMenuItemTextViewField = findFieldDirect {
-    ContextualMenuItemBuilderFingerprint.instructionMatches[1].instruction.fieldRef!!
+    ContextualMenuItemBuilderFingerprint.match().method.declaredClass!!.fields.first { f ->
+        f.typeName == "android.widget.TextView" || f.typeName == "android.view.View"
+    }
 }
 
 val contextualMenuItemTextFingerprint = findMethodDirect {

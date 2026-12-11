@@ -59,7 +59,7 @@ private val reloadPlayerResponseMethod = findMethodDirect {
 @SkipTest
 private object OnesieResponseCompatibilityFingerprint : Fingerprint(
     definingClass = $$"Lcom/google/android/libraries/youtube/media/interfaces/OnesieResponseSelector$CppProxy;",
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    accessFlags = listOf(AccessFlags.PUBLIC),
     returnType = "Z",
     parameters = listOf(
         "Ljava/lang/String;",
@@ -200,7 +200,7 @@ private val cronetUrlRequestHttpMethodField = findFieldDirect {
     Fingerprint(
         definingClass = "L" + builderClass.replace('.', '/') + ";",
         name = "setHttpMethod",
-        accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+        accessFlags = listOf(AccessFlags.PUBLIC),
         returnType = $$"Lorg/chromium/net/ExperimentalUrlRequest$Builder;",
         parameters = listOf("Ljava/lang/String;"),
         filters = listOf(
@@ -302,7 +302,7 @@ private val nerdsStatsVideoFormatBuilderMethod = findMethodDirect {
 
 @SkipTest
 private object HlsCurrentTimeFingerprint : Fingerprint(
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    accessFlags = listOf(AccessFlags.PUBLIC),
     parameters = listOf("Z", "L"),
     filters = listOf(literal(45355374L))
 )
@@ -414,15 +414,22 @@ val SpoofVideoStreams = patch(
         }
     }
 
-    runCatching {
+    val hasOnesieSelector = runCatching {
         classLoader.loadClass("com.google.android.libraries.youtube.media.interfaces.OnesieResponseSelector\$CppProxy")
-        OnesieResponseCompatibilityFingerprint.hookMethod {
-            before {
-                val arg = it.args.firstOrNull() as? String
-                if (SharedSpoofVideoStreamsPatch.skipOnesieCompatibilityCheck(arg)) {
-                    it.result = false
+        true
+    }.getOrDefault(false)
+    if (hasOnesieSelector) {
+        runCatching {
+            OnesieResponseCompatibilityFingerprint.hookMethod {
+                before {
+                    val arg = it.args.firstOrNull() as? String
+                    if (SharedSpoofVideoStreamsPatch.skipOnesieCompatibilityCheck(arg)) {
+                        it.result = false
+                    }
                 }
             }
+        }.onFailure { err ->
+            PatcherLog.error(err) { "NexFusion Music: OnesieResponseCompatibilityFingerprint failed (streaming continues with fallback)" }
         }
     }
 

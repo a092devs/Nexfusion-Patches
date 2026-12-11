@@ -14,6 +14,7 @@ import io.github.a092devs.nexfusion.compat.XposedBridge
 import io.github.a092devs.nexfusion.morphe.AccessFlags
 import io.github.a092devs.nexfusion.morphe.Fingerprint
 import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterImmediately
+import io.github.a092devs.nexfusion.morphe.StringComparisonType
 import io.github.a092devs.nexfusion.morphe.Opcode
 import io.github.a092devs.nexfusion.morphe.fieldAccess
 import io.github.a092devs.nexfusion.morphe.findFieldDirect
@@ -35,11 +36,15 @@ import java.lang.reflect.Method
 
 private object PlaybackStartDescriptorToStringFingerprint : Fingerprint(
     name = "toString",
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
     returnType = "Ljava/lang/String;",
-    parameters = listOf(),
     filters = listOf(
-        string("PlaybackStartDescriptor:"),
-        methodCall(parameters = listOf(), returnType = "Ljava/lang/String;"),
+        methodCall(smali = "Ljava/util/Locale;->getDefault()Ljava/util/Locale;"),
+        methodCall(returnType = "Ljava/lang/String;", parameters = listOf()),
+        string(
+            "PlaybackStartDescriptor:\n  VideoId:%s\n  PlaylistId:%s\n  Index:%d\n  VideoIds:%s",
+            StringComparisonType.STARTS_WITH,
+        ),
     ),
 )
 

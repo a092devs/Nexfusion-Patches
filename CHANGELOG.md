@@ -7,6 +7,16 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.47
+
+- **YouTube**
+  - Fixed miniplayer playback tracking, smooth seekbar, playback buffer scaling, and contextual flyout menu compatibility.
+- **YouTube Music**
+  - Fixed video stream spoofing compatibility on newer YouTube Music versions with safer fallback handling.
+- **Reddit**
+  - Fixed crashes and repeated errors when filtering posts and loading media.
+  - Improved glass navigation bar behavior, media viewer subreddit handling, and feature flag compatibility.
+
 ## 5.1.46
 
 - **YouTube & YouTube Music**
