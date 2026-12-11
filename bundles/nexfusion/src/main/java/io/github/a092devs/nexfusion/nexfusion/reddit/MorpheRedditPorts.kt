@@ -109,8 +109,6 @@ internal object HomeBackPressedFingerprint : Fingerprint(
         ),
         opcode(Opcode.MOVE_RESULT, location = MatchAfterImmediately()),
         newInstance("Lcom/reddit/feedslegacy/switcher/impl/exitapp/ExitAppToastSharedPreferences\$toastSeenTotalCount\$1;"),
-        opcode(Opcode.IF_EQZ, location = MatchAfterWithin(5)),
-        string("onBackPressedHandler"),
         newInstance("Lcom/reddit/feedslegacy/switcher/impl/exitapp/RedditExitAppOnDoubleBackClickDelegate\$handleAppExit\$1;"),
     ),
 )

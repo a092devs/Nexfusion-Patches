@@ -94,20 +94,20 @@ internal object ContextualMenuItemBuilderFingerprint : Fingerprint(
     filters = listOf(
         methodCall(
             opcode = Opcode.INVOKE_STATIC,
-            returnType = "Ljava/lang/CharSequence;",
+            parameters = listOf("Landroid/content/Context;", "L", "I", "L", "L"),
         ),
-        checkCast("Landroid/widget/TextView;", location = MatchAfterWithin(3)),
         methodCall(
             smali = "Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V",
-            location = MatchAfterWithin(5)
+            location = MatchAfterWithin(10)
         ),
-        methodCall(
-            opcode = Opcode.INVOKE_STATIC,
-            returnType = "I",
-            location = MatchAfterWithin(12),
-        ),
-        resourceLiteral(ResourceType.DIMEN, "poster_art_width_default"),
-    )
+    ),
+    custom = {
+        declaredClass {
+            addField {
+                type = "android.widget.CheckBox"
+            }
+        }
+    },
 )
 
 val contextualMenuItemTextViewField = findFieldDirect {

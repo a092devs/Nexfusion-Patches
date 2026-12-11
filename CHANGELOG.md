@@ -7,59 +7,67 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.48
+
+- **YouTube**
+    - Fixed compatibility on newer YouTube versions for smooth seekbar animations and menu item hiding.
+- **Reddit**
+    - Fixed the glass navigation bar and floating search button so they hide and slide smoothly together while scrolling.
+    - Fixed navigation rail background styling, back navigation handling, and improved overall scrolling smoothness (needs more work).
+
 ## 5.1.47
 
 - **YouTube**
-  - Fixed miniplayer playback tracking, smooth seekbar, playback buffer scaling, and contextual flyout menu compatibility.
+    - Fixed miniplayer playback tracking, smooth seekbar, playback buffer scaling, and contextual flyout menu compatibility.
 - **YouTube Music**
-  - Fixed video stream spoofing compatibility on newer YouTube Music versions with safer fallback handling.
+    - Fixed video stream spoofing compatibility on newer YouTube Music versions with safer fallback handling.
 - **Reddit**
-  - Fixed crashes and repeated errors when filtering posts and loading media.
-  - Improved glass navigation bar behavior, media viewer subreddit handling, and feature flag compatibility.
+    - Fixed crashes and repeated errors when filtering posts and loading media.
+    - Improved glass navigation bar behavior, media viewer subreddit handling, and feature flag compatibility.
 
 ## 5.1.46
 
 - **YouTube & YouTube Music**
-  - Updated patches and fixes from upstream for newer app versions, including smooth seekbar, lyrics, and Sonos cast improvements.
+    - Updated patches and fixes from upstream for newer app versions, including smooth seekbar, lyrics, and Sonos cast improvements.
 - **Reddit**
-  - Fixed a launch crash on newer Reddit versions.
-  - Restored the floating **Search** button next to the bottom navigation bar and kept navigation tabs aligned.
-  - Updated NSFW warning popup dismissal to handle newer Reddit alert sheets.
+    - Fixed a launch crash on newer Reddit versions.
+    - Restored the floating **Search** button next to the bottom navigation bar and kept navigation tabs aligned.
+    - Updated NSFW warning popup dismissal to handle newer Reddit alert sheets.
 
 ## 5.1.45
 
 - **YouTube**
-  - Fixed a startup/restart crash (`Invalid CSSValue type`) on YouTube 21.46+ and fixed missing player menu items on downloaded videos.
-  - Improved Enhanced Ambient mode performance, fixed pure-black/search leaks, and added a battery-saving mode.
-  - Added **Hide Posts menu** under layout components, fixed Explore tabs at the top of Home, and improved DeArrow icon toggle visibility.
-  - Merged upstream **Discord Rich Presence** and **Playlist cleanup** updates.
+    - Fixed a startup/restart crash (`Invalid CSSValue type`) on YouTube 21.46+ and fixed missing player menu items on downloaded videos.
+    - Improved Enhanced Ambient mode performance, fixed pure-black/search leaks, and added a battery-saving mode.
+    - Added **Hide Posts menu** under layout components, fixed Explore tabs at the top of Home, and improved DeArrow icon toggle visibility.
+    - Merged upstream **Discord Rich Presence** and **Playlist cleanup** updates.
 - **YouTube Music**
-  - Improved Glass navigation bar selected button alignment, touch feedback, width, and corner rounding.
-  - Fixed the third-party lyrics temporary offset hint covering the lyrics buttons.
-  - Added playlist link support to **Open other music player links** and merged **Gradient effects** support.
+    - Improved Glass navigation bar selected button alignment, touch feedback, width, and corner rounding.
+    - Fixed the third-party lyrics temporary offset hint covering the lyrics buttons.
+    - Added playlist link support to **Open other music player links** and merged **Gradient effects** support.
 - **Reddit**
-  - Updated **Remove NSFW warning dialog** to automatically accept and dismiss mature content warnings on user profiles as well as subreddits.
-  - Matched action button spacing in **Collapse all comments** and merged upstream feed post text updates.
+    - Updated **Remove NSFW warning dialog** to automatically accept and dismiss mature content warnings on user profiles as well as subreddits.
+    - Matched action button spacing in **Collapse all comments** and merged upstream feed post text updates.
 - **Gboard**
-  - Removed the `belka_background` override from **Rounded keycaps & shapes** to prevent diagonal streak/line rendering artifacts.
+    - Removed the `belka_background` override from **Rounded keycaps & shapes** to prevent diagonal streak/line rendering artifacts.
 
 ## 5.1.44
 
 - **Reddit**
-  - Fixed the **Separate search button** option not appearing in **Morphe -> Navigation -> Bar style** on `2026.48.2+`, and fixed the top-bar avatar modifier hook.
-  - Raised the Inbox **Create chat** button above the floating glass navigation bar so it is no longer hidden behind it.
+    - Fixed the **Separate search button** option not appearing in **Morphe -> Navigation -> Bar style** on `2026.48.2+`, and fixed the top-bar avatar modifier hook.
+    - Raised the Inbox **Create chat** button above the floating glass navigation bar so it is no longer hidden behind it.
 
 ## 5.1.43
 
 - **YouTube**
-  - Fixed the `morphe_pip_overlay_button` error toast in settings by matching the Picture-in-Picture toggle keys to Morphe's internal settings.
-  - Fixed missing icons and left-shifted text alignment on the **About** and **Shorts** rows in Morphe settings.
+    - Fixed the `morphe_pip_overlay_button` error toast in settings by matching the Picture-in-Picture toggle keys to Morphe's internal settings.
+    - Fixed missing icons and left-shifted text alignment on the **About** and **Shorts** rows in Morphe settings.
 - **YouTube Music**
-  - Fixed the missing icon and left-shifted text alignment on the **About** row in Morphe settings.
+    - Fixed the missing icon and left-shifted text alignment on the **About** row in Morphe settings.
 - **Morphe & Reddit**
-  - Added a contributor popout menu in **About -> Credits** showing commit counts and GitHub profile links.
-  - Fixed Reddit feed snap scrolling in custom feeds.
-  - Fixed a Reddit Settings Assistant crash when Gemini Nano fails to download.
+    - Added a contributor popout menu in **About -> Credits** showing commit counts and GitHub profile links.
+    - Fixed Reddit feed snap scrolling in custom feeds.
+    - Fixed a Reddit Settings Assistant crash when Gemini Nano fails to download.
 
 ## 5.1.42
 

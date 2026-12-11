@@ -278,8 +278,8 @@ val GlassNavigationBar = patch(
         }
     }
 
-    // Side rail
-    SideNavRailContentFingerprint.memberOrNull?.let { sideRailMember ->
+    // Side rail (tablet layout only — avoids hooking Dp.compareTo / Modifier.then globally on phones)
+    if (appContext.resources.configuration.smallestScreenWidthDp >= 600) SideNavRailContentFingerprint.memberOrNull?.let { sideRailMember ->
         val dpCompareMember = ::sideRailDpCompareMethodRef.member
         val railModifierThenMember = ::sideRailModifierThenMethodRef.member
         val labelCtor = ::sideRailLabelCtorRef.member
@@ -506,6 +506,9 @@ val GlassNavigationBar = patch(
     if (needsPlacementHook) {
         BottomNavBarPlacementFingerprint.memberOrNull?.let { placementMember ->
             val barHeightField = ::barHeightFieldRef.field.apply { isAccessible = true }
+            var cachedHolderField = placementMember.declaringClass.declaredFields.firstOrNull {
+                it.type == barHeightField.declaringClass
+            }?.apply { isAccessible = true }
             val roundToIntMember = ::roundToIntMethodRef.member
             val currentThis = ThreadLocal<Any?>()
             XposedBridge.hookMethod(
@@ -525,8 +528,18 @@ val GlassNavigationBar = patch(
                 scopedHook(roundToIntMember) {
                     before { param ->
                         val outer = currentThis.get() ?: return@before
-                        if (!barHeightField.declaringClass.isInstance(outer)) return@before
-                        val barHeight = barHeightField.getInt(outer).toFloat()
+                        val holder = if (barHeightField.declaringClass.isInstance(outer)) {
+                            outer
+                        } else {
+                            val field = cachedHolderField ?: outer.javaClass.declaredFields.firstOrNull { f ->
+                                !f.type.isPrimitive && runCatching {
+                                    f.isAccessible = true
+                                    barHeightField.declaringClass.isInstance(f.get(outer))
+                                }.getOrDefault(false)
+                            }?.also { cachedHolderField = it }
+                            field?.get(outer)
+                        } ?: return@before
+                        val barHeight = barHeightField.getInt(holder).toFloat()
                         param.args[0] = ExtGlassNav.getBarSlide(param.args[0] as Float, barHeight)
                     }
                 },
@@ -563,8 +576,8 @@ val GlassNavigationBar = patch(
         )
     }
 
-    // Create button offset (2026.45.0+)
-    CreateButtonOffsetFingerprint.memberOrNull?.let { createBtnMember ->
+    // Create button offset (2026.45.0+) — only needed when bar position > 0
+    if (Settings.GLASS_NAVIGATION_BAR.get() && Settings.GLASS_NAVIGATION_BAR_POSITION.get() > 0) CreateButtonOffsetFingerprint.memberOrNull?.let { createBtnMember ->
         val mathMaxMember = ::createBtnMathMaxMethodRef.member
         XposedBridge.hookMethod(
             createBtnMember,

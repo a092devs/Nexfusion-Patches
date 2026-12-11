@@ -248,7 +248,8 @@ internal object RailBackgroundFingerprint : Fingerprint(
     returnType = "V",
     filters = listOf(
         newInstance("Lcom/reddit/launch/bottomnav/BottomNavScreen\$NavStackHostContent\$2\$1;"),
-    ) + themeBackgroundFilters,
+        methodCall(parameters = listOf(), returnType = "J"),
+    ),
 )
 
 internal object BottomNavStackHostFingerprint : Fingerprint(
@@ -470,7 +471,7 @@ internal val legacyBackgroundMethodRef = findMethodDirect {
 }
 
 internal val railBackgroundMethodRef = findMethodDirect {
-    RailBackgroundFingerprint.instructionMatches[3].instruction.methodRef!!
+    RailBackgroundFingerprint.instructionMatches[1].instruction.methodRef!!
 }
 
 internal val sideRailDpCompareMethodRef = findMethodDirect {

@@ -22,7 +22,7 @@ import io.github.a092devs.nexfusion.morphe.youtube.shared.seekbarOnDrawFingerpri
 import io.github.a092devs.nexfusion.morphe.youtube.video.information.SeekFingerprint
 import io.github.a092devs.nexfusion.patch
 
-private object SeekbarProgressScaleFingerprint : Fingerprint(
+internal object SeekbarProgressScaleFingerprint : Fingerprint(
     classFingerprint = SeekbarFingerprint,
     returnType = "V",
     parameters = listOf(),
@@ -32,16 +32,13 @@ private object SeekbarProgressScaleFingerprint : Fingerprint(
         methodCall(smali = "Landroid/graphics/Rect;->set(Landroid/graphics/Rect;)V", location = MatchAfterImmediately()),
         methodCall(parameters = listOf(), returnType = "J"),
         opcode(Opcode.MOVE_RESULT_WIDE, location = MatchAfterImmediately()),
-        methodCall(parameters = listOf(), returnType = "J", location = MatchAfterImmediately()),
+        methodCall(parameters = listOf(), returnType = "J", location = MatchAfterWithin(6)),
         opcode(Opcode.MOVE_RESULT_WIDE, location = MatchAfterImmediately()),
         // Whether the thumb is dragged. Then the thumb is at the time of the thumb, else at the time of the played part.
         methodCall(parameters = listOf(), returnType = "Z"),
         opcode(Opcode.MOVE_RESULT, location = MatchAfterImmediately()),
         fieldAccess(opcode = Opcode.IGET_OBJECT, definingClass = "this"),
-        fieldAccess(opcode = Opcode.IGET_WIDE, type = "J", location = MatchAfterImmediately()),
-        opcode(Opcode.CMP_LONG, location = MatchAfterImmediately()),
-        opcode(Opcode.IF_EQZ, location = MatchAfterImmediately()),
-        fieldAccess(opcode = Opcode.IPUT_WIDE, type = "J", location = MatchAfterImmediately()),
+        fieldAccess(opcode = Opcode.IPUT_WIDE, type = "J"),
     ),
 )
 
@@ -75,7 +72,7 @@ private val smoothSeekbarBoundsField = findFieldDirect {
 }
 
 private val smoothSeekbarDurationHolderField = findFieldDirect {
-    SeekbarProgressScaleFingerprint.instructionMatches[10].instruction.fieldRef!!
+    SeekbarProgressScaleFingerprint.instructionMatches[9].instruction.fieldRef!!
 }
 
 private val smoothSeekbarDurationField = findFieldDirect {
