@@ -7,6 +7,17 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.51
+
+- **YouTube**
+    - Fixed an error pop-up when using the smooth seekbar during video playback.
+- **YouTube Music**
+    - Fixed navigation bar button loading on newer app versions and improved share sheet compatibility.
+- **Reddit**
+    - Fixed a background error when filtering interactive posts in feeds.
+- **General**
+    - Improved stability when dismissing bottom sheets after a screen closes.
+
 ## 5.1.50
 
 - **YouTube**

@@ -29,7 +29,7 @@ internal object ShareEntityServiceEndpointCommandFingerprint : Fingerprint(
         methodCall(
             returnType = "Z",
             parameters = listOf(),
-            location = MatchAfterImmediately()
+            location = MatchAfterWithin(1)
         ),
         opcode(Opcode.MOVE_RESULT, location = MatchAfterImmediately()),
         fieldAccess(

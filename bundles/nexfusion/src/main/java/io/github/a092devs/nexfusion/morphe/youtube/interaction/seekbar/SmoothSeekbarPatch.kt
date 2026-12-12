@@ -21,6 +21,34 @@ import io.github.a092devs.nexfusion.morphe.youtube.shared.SeekbarFingerprint
 import io.github.a092devs.nexfusion.morphe.youtube.shared.seekbarOnDrawFingerprint
 import io.github.a092devs.nexfusion.morphe.youtube.video.information.SeekFingerprint
 import io.github.a092devs.nexfusion.patch
+import java.lang.reflect.Field
+import java.util.concurrent.atomic.AtomicReference
+
+private fun resolveSeekbarReceiver(
+    seekbar: Any,
+    expectedClass: Class<*>,
+    cachedField: AtomicReference<Field?>,
+): Any? {
+    if (expectedClass.isInstance(seekbar)) return seekbar
+    var field = cachedField.get()
+    if (field == null) {
+        var cls: Class<*>? = seekbar.javaClass
+        while (cls != null && cls != Any::class.java) {
+            val candidate = cls.declaredFields.firstOrNull { f ->
+                f.isAccessible = true
+                expectedClass.isAssignableFrom(f.type) ||
+                    runCatching { f.get(seekbar)?.let { expectedClass.isInstance(it) } == true }.getOrDefault(false)
+            }
+            if (candidate != null) {
+                field = candidate
+                cachedField.compareAndSet(null, candidate)
+                break
+            }
+            cls = cls.superclass
+        }
+    }
+    return field?.get(seekbar)
+}
 
 internal object SeekbarProgressScaleFingerprint : Fingerprint(
     classFingerprint = SeekbarFingerprint,
@@ -118,8 +146,10 @@ val smoothSeekbarPatch = patch(
         val draggedGetter = ::smoothSeekbarThumbDraggedGetter.method.apply { isAccessible = true }
         val thumbXField = ::smoothSeekbarThumbXField.field.apply { isAccessible = true }
         val originalThumb = ThreadLocal<Int?>()
-        var playedRectHolderField: java.lang.reflect.Field? = null
-        var playedRectHolderChecked = false
+        val playedRectHolderRef = AtomicReference<Field?>()
+        val durationHolderRef = AtomicReference<Field?>()
+        val draggedHolderRef = AtomicReference<Field?>()
+        val thumbXHolderRef = AtomicReference<Field?>()
 
         SeekbarCopyPlayedRectFingerprint.hookMethod {
             after { param ->
@@ -131,31 +161,34 @@ val smoothSeekbarPatch = patch(
                             boundsField.get(seekbar) as? Rect ?: Rect()
 
                         override fun patch_getProgressDuration(): Long {
-                            val holder = durationHolderField.get(seekbar) ?: return 0L
-                            return durationField.getLong(holder)
+                            val holder = resolveSeekbarReceiver(seekbar, durationField.declaringClass, durationHolderRef)
+                                ?: durationHolderField.get(seekbar)
+                                ?: return 0L
+                            return if (durationField.declaringClass.isInstance(holder)) {
+                                durationField.getLong(holder)
+                            } else {
+                                0L
+                            }
                         }
 
                         override fun patch_getProgressTime(): Long =
                             (timeGetter.invoke(seekbar) as? Long) ?: 0L
 
-                        override fun patch_isThumbDragged(): Boolean =
-                            draggedGetter.invoke(seekbar) as Boolean
+                        override fun patch_isThumbDragged(): Boolean {
+                            val target = resolveSeekbarReceiver(seekbar, draggedGetter.declaringClass, draggedHolderRef)
+                                ?: return false
+                            return draggedGetter.invoke(target) as Boolean
+                        }
 
-                        override fun patch_getThumbX(): Int =
-                            thumbXField.getInt(seekbar)
+                        override fun patch_getThumbX(): Int {
+                            val target = resolveSeekbarReceiver(seekbar, thumbXField.declaringClass, thumbXHolderRef)
+                                ?: return 0
+                            return thumbXField.getInt(target)
+                        }
                     },
                 )
-                val playedTarget = if (playedRectField.declaringClass.isInstance(seekbar)) {
-                    seekbar
-                } else {
-                    if (!playedRectHolderChecked) {
-                        playedRectHolderField = seekbar.javaClass.declaredFields
-                            .firstOrNull { it.type == playedRectField.declaringClass }
-                            ?.apply { isAccessible = true }
-                        playedRectHolderChecked = true
-                    }
-                    playedRectHolderField?.get(seekbar) ?: return@after
-                }
+                val playedTarget = resolveSeekbarReceiver(seekbar, playedRectField.declaringClass, playedRectHolderRef)
+                    ?: return@after
                 val played = playedRectField.get(playedTarget) as? Rect ?: return@after
                 ExtSmoothSeekbar.setPlayedRect(seekbar, played)
             }
@@ -165,13 +198,17 @@ val smoothSeekbarPatch = patch(
             before { param ->
                 val seekbar = param.thisObject as? View ?: return@before
                 ExtSmoothSeekbar.onSeekbarDraw(seekbar)
-                val thumb = thumbXField.getInt(seekbar)
+                val target = resolveSeekbarReceiver(seekbar, thumbXField.declaringClass, thumbXHolderRef) ?: return@before
+                val thumb = thumbXField.getInt(target)
                 originalThumb.set(thumb)
-                thumbXField.setInt(seekbar, ExtSmoothSeekbar.getThumbX(seekbar, thumb))
+                thumbXField.setInt(target, ExtSmoothSeekbar.getThumbX(seekbar, thumb))
             }
             after { param ->
                 val seekbar = param.thisObject as? View ?: return@after
-                originalThumb.get()?.let { thumbXField.setInt(seekbar, it) }
+                val target = resolveSeekbarReceiver(seekbar, thumbXField.declaringClass, thumbXHolderRef)
+                if (target != null) {
+                    originalThumb.get()?.let { thumbXField.setInt(target, it) }
+                }
                 originalThumb.remove()
             }
         }

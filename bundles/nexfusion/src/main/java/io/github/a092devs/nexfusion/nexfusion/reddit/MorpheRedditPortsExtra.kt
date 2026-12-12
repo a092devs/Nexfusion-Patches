@@ -265,7 +265,7 @@ val HideInteractivePosts = patch(
                         }
                         if (filtered.size != children.size) {
                             val testCustom = Proxy.newProxyInstance(
-                                classLoader,
+                                HideInteractivePostsPatch.CustomPostLink::class.java.classLoader,
                                 arrayOf(HideInteractivePostsPatch.CustomPostLink::class.java)
                             ) { _, method, _ ->
                                 if (method.name == "patch_isDevPlatformCustomPost") true else null
@@ -288,7 +288,7 @@ val HideInteractivePosts = patch(
                     obj.javaClass.getMethod("getLinkId").invoke(obj) as? String
                 }.getOrNull() ?: return@after
                 val proxy = Proxy.newProxyInstance(
-                    classLoader,
+                    HideInteractivePostsPatch.FeedElement::class.java.classLoader,
                     arrayOf(HideInteractivePostsPatch.FeedElement::class.java)
                 ) { _, method, _ ->
                     if (method.name == "getLinkId") linkId else null

@@ -528,7 +528,21 @@ val NavigationBar = patch(
 
         NavigationButtonsListFingerprint.hookMethod {
             after { param ->
-                val target = param.thisObject ?: return@after
+                val receiver = param.thisObject ?: return@after
+                val target = if (listField.declaringClass.isInstance(receiver)) {
+                    receiver
+                } else {
+                    navButtonFactoryReceiver?.takeIf { listField.declaringClass.isInstance(it) }
+                        ?: receiver.javaClass.declaredFields
+                            .firstOrNull { listField.declaringClass.isAssignableFrom(it.type) }
+                            ?.apply { isAccessible = true }
+                            ?.get(receiver)
+                        ?: param.args.firstOrNull { listField.declaringClass.isInstance(it) }
+                        ?: return@after
+                }
+                if (navButtonFactoryReceiver == null && navButtonFactory.declaringClass.isInstance(target)) {
+                    navButtonFactoryReceiver = target
+                }
                 val current = listField.get(target) as? List<*> ?: return@after
                 @Suppress("UNCHECKED_CAST")
                 listField.set(target, ExtNavBar.addNavigationButtons(current as List<Any?>))
