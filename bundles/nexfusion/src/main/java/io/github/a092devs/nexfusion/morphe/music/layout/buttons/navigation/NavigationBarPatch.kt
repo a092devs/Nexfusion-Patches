@@ -15,7 +15,10 @@ import app.morphe.extension.shared.Logger
 import app.morphe.extension.shared.ResourceType as ExtResourceType
 import app.morphe.extension.shared.ResourceUtils
 import app.morphe.extension.shared.settings.preference.SeekBarPreference
+import io.github.a092devs.nexfusion.compat.XC_MethodReplacement
+import io.github.a092devs.nexfusion.compat.XposedBridge
 import io.github.a092devs.nexfusion.hookMethod
+import io.github.a092devs.nexfusion.morphe.findFieldDirect
 import io.github.a092devs.nexfusion.morphe.AccessFlags
 import io.github.a092devs.nexfusion.morphe.Fingerprint
 import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterImmediately
@@ -235,6 +238,9 @@ val NavigationBar = patch(
                 SwitchPreference("morphe_music_hide_navigation_bar_explore_button"),
                 SwitchPreference("morphe_music_hide_navigation_bar_library_button"),
                 SwitchPreference("morphe_music_hide_navigation_bar_upgrade_button"),
+                SwitchPreference("morphe_music_show_navigation_bar_downloads_button"),
+                SwitchPreference("morphe_music_show_navigation_bar_settings_button", titleKey = "morphe_show_settings_button_title"),
+                SwitchPreference("morphe_music_show_navigation_bar_settings_button_type", titleKey = "morphe_show_settings_button_type_title", summary = true),
                 SwitchPreference("morphe_music_hide_navigation_bar", titleKey = "morphe_hide_navigation_bar_title"),
                 SwitchPreference("morphe_music_hide_navigation_bar_labels", titleKey = "morphe_hide_navigation_button_labels_title"),
                 SwitchPreference("morphe_music_navigation_bar_glass", titleKey = "morphe_navigation_bar_glass_title", summary = true),
@@ -390,15 +396,17 @@ val NavigationBar = patch(
     runCatching {
         val findViewById = View::class.java.getMethod("findViewById", Int::class.javaPrimitiveType)
         val playerOverlayChipId = ResourceUtils.getIdentifier(ExtResourceType.ID, "player_overlay_chip")
-        PlayerOverlayChipFingerprint.hookMethod(
-            scopedHook(findViewById) {
-                after { param ->
-                    if (innerDepth == 0 && (param.args[0] as? Int) == playerOverlayChipId) {
-                        (param.result as? View)?.let { ExtNavBar.hideCastButton(it) }
+        if (playerOverlayChipId > 0) {
+            PlayerOverlayChipFingerprint.hookMethod(
+                scopedHook(findViewById) {
+                    after { param ->
+                        if (innerDepth == 0 && (param.args[0] as? Int) == playerOverlayChipId) {
+                            (param.result as? View)?.let { ExtNavBar.hideCastButton(it) }
+                        }
                     }
                 }
-            }
-        )
+            )
+        }
     }.onFailure {
         Logger.printException({ "NavigationBar: PlayerOverlayChip hook failed" }, it)
     }
@@ -478,4 +486,83 @@ val NavigationBar = patch(
     } catch (t: Throwable) {
         Logger.printException({ "NavigationBar: PlayerAskMusicButton hook failed" }, t)
     }
+
+    // Downloads and Settings buttons in navigation bar.
+    runCatching {
+        val navButtonFactory = ::navigationButtonFactoryMethod.method.apply { isAccessible = true }
+        val iconTypeLookup = ::navigationIconTypeLookupMethod.method.apply { isAccessible = true }
+        val listField = ::navigationButtonsListField.field.apply { isAccessible = true }
+
+        val createBtnMethod = ExtNavBar::class.java.getDeclaredMethod(
+            "createNavigationButton",
+            String::class.java,
+            String::class.java,
+            Int::class.javaPrimitiveType,
+        )
+        XposedBridge.hookMethod(
+            createBtnMethod,
+            object : XC_MethodReplacement() {
+                override fun replaceHookedMethod(param: MethodHookParam): Any? {
+                    val iconTypeObj = iconTypeLookup.invoke(null, param.args[2] as Int)
+                    return navButtonFactory.invoke(null, param.args[0], param.args[1], iconTypeObj)
+                }
+            },
+        )
+
+        NavigationButtonsListFingerprint.hookMethod {
+            after { param ->
+                val target = param.thisObject ?: return@after
+                val current = listField.get(target) as? List<*> ?: return@after
+                @Suppress("UNCHECKED_CAST")
+                listField.set(target, ExtNavBar.addNavigationButtons(current as List<Any?>))
+            }
+        }
+    }.onFailure {
+        Logger.printException({ "NavigationBar: AddNavigationButtons hook failed" }, it)
+    }
+}
+
+internal object NavigationButtonsListFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf("Ljava/lang/Object;"),
+    filters = listOf(
+        newInstance("Ljava/util/ArrayList;"),
+        fieldAccess(
+            opcode = Opcode.IPUT_OBJECT,
+            type = "Ljava/util/List;",
+            location = MatchAfterWithin(5),
+        ),
+        resourceLiteral(ResourceType.LAYOUT, "image_with_text_tab"),
+    ),
+)
+
+internal object DefaultNavigationButtonsFingerprint : Fingerprint(
+    filters = listOf(
+        resourceLiteral(ResourceType.STRING, "pivot_home"),
+        string("FEmusic_home"),
+        methodCall(
+            opcode = Opcode.INVOKE_STATIC,
+            parameters = listOf("Ljava/lang/String;", "Ljava/lang/String;", "L"),
+            location = MatchAfterWithin(5),
+        ),
+    ),
+)
+
+private val navigationButtonsListField = findFieldDirect {
+    NavigationButtonsListFingerprint.instructionMatches[1].instruction.fieldRef!!
+}
+
+private val navigationButtonFactoryMethod = findMethodDirect {
+    DefaultNavigationButtonsFingerprint.instructionMatches.last().instruction.methodRef!!
+}
+
+private val navigationIconTypeLookupMethod = findMethodDirect {
+    val factory = DefaultNavigationButtonsFingerprint.instructionMatches.last().instruction.methodRef!!
+    val iconType = "L" + factory.paramTypeNames[2].replace('.', '/') + ";"
+    Fingerprint(
+        definingClass = iconType,
+        accessFlags = listOf(AccessFlags.STATIC),
+        returnType = iconType,
+        parameters = listOf("I"),
+    ).run()!!
 }

@@ -1224,6 +1224,7 @@ val RedditPatches = arrayOf(
     PortedDisableBottomBarAutoHide,
     GlassNavigationBar,
     HighContrastNavigationButtons,
+    NavigationLabelSize,
     HideNavigationButtons,
     PortedHideAskButton,
     PortedShowViewCount,

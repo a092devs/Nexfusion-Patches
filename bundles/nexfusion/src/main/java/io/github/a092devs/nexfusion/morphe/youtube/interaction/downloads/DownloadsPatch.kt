@@ -122,7 +122,7 @@ val Downloads = patch(
 
     OfflineVideoEndpointFingerprint.hookMethod {
         before {
-            if (DownloadsPatch.inAppDownloadButtonOnClick(it.args[2] as String)) it.result = null
+            if (DownloadsPatch.inAppDownloadButtonOnClick(it.args[2] as String, it.args[3] as? Enum<*>)) it.result = null
         }
     }
 

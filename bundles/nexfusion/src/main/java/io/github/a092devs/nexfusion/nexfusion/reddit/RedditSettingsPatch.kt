@@ -111,6 +111,7 @@ val RedditSettings = patch(
         "app.morphe.extension.reddit.patches.HideTrendingShelvesPatch",
         "app.morphe.extension.reddit.patches.HideVideosForYouShelfPatch",
         "app.morphe.extension.reddit.patches.HighContrastNavigationButtonsPatch",
+        "app.morphe.extension.reddit.patches.NavigationLabelSizePatch",
         "app.morphe.extension.reddit.patches.HighQualityAvatarsPatch",
         "app.morphe.extension.reddit.patches.HomeFeedTabsPatch",
         "app.morphe.extension.reddit.patches.ImmersiveModePatch",

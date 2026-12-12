@@ -331,7 +331,7 @@ val GlassNavigationBar = patch(
     }
 
     // Bottom navigation bar backdrop color
-    XposedBridge.hookMethod(
+    if (Settings.GLASS_NAVIGATION_BAR.get()) XposedBridge.hookMethod(
         backdropMember,
         scopedHook(backgroundMethod) {
             after { param ->
@@ -344,56 +344,62 @@ val GlassNavigationBar = patch(
         ::modifierCompanionFieldRef.field.apply { isAccessible = true }.get(null)
     }.getOrNull()
 
-    // Older layouts reserve a bottom inset for the screen and paint behind it.
-    if (modernBackdrop == null && Settings.GLASS_NAVIGATION_BAR.get()) {
-        BottomNavScaffoldBackdropFingerprint.memberOrNull?.let { scaffold ->
-            val background = ::bottomNavScaffoldBackgroundMethodRef.memberOrNull ?: return@let
-            XposedBridge.hookMethod(
-                scaffold,
-                scopedHook(background) {
-                    before { param -> param.args[1] = 0L }
-                },
-            )
+    // Screens that use BottomNavScreen scaffold reserve a bottom inset and paint behind it.
+    if (Settings.GLASS_NAVIGATION_BAR.get()) {
+        runCatching {
+            BottomNavScaffoldBackdropFingerprint.memberOrNull?.let { scaffold ->
+                val background = ::bottomNavScaffoldBackgroundMethodRef.memberOrNull ?: return@let
+                XposedBridge.hookMethod(
+                    scaffold,
+                    scopedHook(background) {
+                        before { param -> param.args[1] = 0L }
+                    },
+                )
+            }
         }
-        BottomNavScreenPaddingFingerprint.memberOrNull?.let { content ->
-            val padding = ::bottomNavScreenPaddingMethodRef.memberOrNull ?: return@let
-            XposedBridge.hookMethod(
-                content,
-                scopedHook(padding) {
-                    before { param ->
-                        if (param.args[4] == 50f && appContext.resources.configuration.smallestScreenWidthDp < 600) {
-                            param.args[4] = 0f
+        if (modernBackdrop == null) runCatching {
+            BottomNavScreenPaddingFingerprint.memberOrNull?.let { content ->
+                val padding = ::bottomNavScreenPaddingMethodRef.memberOrNull ?: return@let
+                XposedBridge.hookMethod(
+                    content,
+                    scopedHook(padding) {
+                        before { param ->
+                            if (param.args[4] == 50f && appContext.resources.configuration.smallestScreenWidthDp < 600) {
+                                param.args[4] = 0f
+                            }
                         }
-                    }
-                },
-            )
+                    },
+                )
+            }
         }
     }
 
     // Bottom navigation bar Surface + drawWithContent
-    XposedBridge.hookMethod(
-        bottomNavBarMember,
-        scopedHook(drawWithContentMethod) {
-            before { param ->
-                val barDraw = ExtGlassNav.getBarDraw(null) ?: return@before
-                param.args[1] = bridge.wrapDrawFunction(barDraw)
-            }
-        },
-    )
-    XposedBridge.hookMethod(
-        bottomNavBarMember,
-        scopedHook(surfaceMember) {
-            before { param ->
-                val rawMod = param.args[0] ?: return@before
-                param.args[0] = unwrapModifier(ExtGlassNav.getBarModifier(bridge.wrapModifier(rawMod)))
-                param.args[2] = ExtGlassNav.getBarElevation(param.args[2] as Float)
-                param.args[3] = ExtGlassNav.getBarColor(param.args[3] as Long)
-            }
-        },
-    )
+    if (Settings.GLASS_NAVIGATION_BAR.get()) {
+        XposedBridge.hookMethod(
+            bottomNavBarMember,
+            scopedHook(drawWithContentMethod) {
+                before { param ->
+                    val barDraw = ExtGlassNav.getBarDraw(null) ?: return@before
+                    param.args[1] = bridge.wrapDrawFunction(barDraw)
+                }
+            },
+        )
+        XposedBridge.hookMethod(
+            bottomNavBarMember,
+            scopedHook(surfaceMember) {
+                before { param ->
+                    val rawMod = param.args[0] ?: return@before
+                    param.args[0] = unwrapModifier(ExtGlassNav.getBarModifier(bridge.wrapModifier(rawMod)))
+                    param.args[2] = ExtGlassNav.getBarElevation(param.args[2] as Float)
+                    param.args[3] = ExtGlassNav.getBarColor(param.args[3] as Long)
+                }
+            },
+        )
+    }
 
     // BottomNavRowHeight (capsule height + sliding selection row modifier)
-    BottomNavRowHeightFingerprint.memberOrNull?.let { rowHeightMember ->
+    if (Settings.GLASS_NAVIGATION_BAR.get()) BottomNavRowHeightFingerprint.memberOrNull?.let { rowHeightMember ->
         val heightMethod = ::bottomNavRowHeightMethodRef.member
         XposedBridge.hookMethod(
             rowHeightMember,
@@ -401,7 +407,9 @@ val GlassNavigationBar = patch(
                 before { param ->
                     val h = param.args[1] as? Float ?: return@before
                     if (h == 50f) {
-                        param.args[1] = ExtGlassNav.getBarRowHeight(h)
+                        param.args[1] = ExtGlassNav.getBarRowHeight(
+                            app.morphe.extension.reddit.patches.NavigationLabelSizePatch.getBarRowHeight(h),
+                        )
                     }
                 }
                 after { param ->
@@ -415,9 +423,13 @@ val GlassNavigationBar = patch(
     }
 
     // BottomNavButton (selected pill highlight + top spacing + labels)
-    runCatching {
+    if (Settings.GLASS_NAVIGATION_BAR.get()) runCatching {
         val btnHeightMethod = ::bottomNavButtonHeightMethodRef.member
         val hiddenLabels = java.util.WeakHashMap<Any, Any>()
+        var cachedLabelClass: Class<*>? = null
+        var cachedTextField: Field? = null
+        var cachedShownField: Field? = null
+        var cachedLabelCtor: java.lang.reflect.Constructor<*>? = null
         ::bottomNavButtonMethods.dexMethodList.forEach { dexMethod ->
             val btnMethod = dexMethod.toMethod()
             XposedBridge.hookMethod(
@@ -428,12 +440,22 @@ val GlassNavigationBar = patch(
                         val selected = param.args.getOrNull(3) as? Boolean ?: return
                         if (labelObj != null) {
                             runCatching {
-                                val textField = labelObj.javaClass.declaredFields
-                                    .firstOrNull { it.type == String::class.java }
-                                    ?.apply { isAccessible = true }
-                                val shownField = labelObj.javaClass.declaredFields
-                                    .firstOrNull { it.type == Boolean::class.javaPrimitiveType }
-                                    ?.apply { isAccessible = true }
+                                val cls = labelObj.javaClass
+                                if (cachedLabelClass !== cls) {
+                                    cachedTextField = cls.declaredFields
+                                        .firstOrNull { it.type == String::class.java }
+                                        ?.apply { isAccessible = true }
+                                    cachedShownField = cls.declaredFields
+                                        .firstOrNull { it.type == Boolean::class.javaPrimitiveType }
+                                        ?.apply { isAccessible = true }
+                                    cachedLabelCtor = cls.getDeclaredConstructor(
+                                        String::class.java,
+                                        Boolean::class.javaPrimitiveType,
+                                    ).apply { isAccessible = true }
+                                    cachedLabelClass = cls
+                                }
+                                val textField = cachedTextField
+                                val shownField = cachedShownField
                                 val barLabel = ExtGlassNav.BarLabel { textField?.get(labelObj) as? String }
                                 ExtGlassNav.onBarButton(barLabel, selected)
                                 if (shownField != null && shownField.getBoolean(labelObj) &&
@@ -441,11 +463,7 @@ val GlassNavigationBar = patch(
                                 ) {
                                     val hidden = synchronized(hiddenLabels) {
                                         hiddenLabels.getOrPut(labelObj) {
-                                            val ctor = labelObj.javaClass.getDeclaredConstructor(
-                                                String::class.java,
-                                                Boolean::class.javaPrimitiveType,
-                                            ).apply { isAccessible = true }
-                                            ctor.newInstance(textField?.get(labelObj), false)
+                                            cachedLabelCtor!!.newInstance(textField?.get(labelObj), false)
                                         }
                                     }
                                     param.args[0] = hidden
@@ -476,7 +494,7 @@ val GlassNavigationBar = patch(
     }
 
     // BottomNavStackHost content modifier (frosted blur) — hook ALL matches (phone + tablet layouts)
-    runCatching {
+    if (Settings.GLASS_NAVIGATION_BAR.get()) runCatching {
         val navStackHostMember = ::navStackHostMethodRef.member
         ::bottomNavStackHostMethods.dexMethodList.forEach { dexMethod ->
             XposedBridge.hookMethod(
@@ -547,8 +565,8 @@ val GlassNavigationBar = patch(
         }
     }
 
-    // Static bottom navigation bar (Inbox / You tabs) - disabled temporarily to isolate native crash
-    if (false) StaticBottomNavBarFingerprint.memberOrNull?.let { staticBarMember ->
+    // Static bottom navigation bar (Inbox / You tabs)
+    if (Settings.GLASS_NAVIGATION_BAR.get()) StaticBottomNavBarFingerprint.memberOrNull?.let { staticBarMember ->
         val staticBarModMethod = ::staticBarModifierMethodRef.member
         val appliedInStaticBar = ThreadLocal.withInitial { false }
         XposedBridge.hookMethod(
@@ -568,9 +586,9 @@ val GlassNavigationBar = patch(
             scopedHook(staticBarModMethod) {
                 before { param ->
                     if (appliedInStaticBar.get() == true) return@before
-                    val rawMod = param.args.getOrNull(0) ?: return@before
+                    val rawMod = param.args.getOrNull(1) ?: return@before
                     appliedInStaticBar.set(true)
-                    param.args[0] = unwrapModifier(ExtGlassNav.getStaticBarModifier(bridge.wrapModifier(rawMod)))
+                    param.args[1] = unwrapModifier(ExtGlassNav.getStaticBarModifier(bridge.wrapModifier(rawMod)))
                 }
             },
         )
@@ -615,6 +633,33 @@ val GlassNavigationBar = patch(
                 }
             },
         )
+    }
+    if (navScreenStateCtor != null) {
+        val navScreenContentFp = io.github.a092devs.nexfusion.morphe.Fingerprint(
+            returnType = "V",
+            filters = listOf(
+                io.github.a092devs.nexfusion.morphe.checkCast("Lcom/reddit/screen/BaseScreen;"),
+                io.github.a092devs.nexfusion.morphe.newInstance(
+                    "L" + navScreenStateCtor.declaringClass.name.replace('.', '/') + ";",
+                ),
+            ),
+        )
+        navScreenContentFp.memberOrNull?.let { navScreenContentMember ->
+            val baseScreenClass = runCatching {
+                classLoader.loadClass("com.reddit.screen.BaseScreen")
+            }.getOrNull()
+            if (baseScreenClass != null) {
+                XposedBridge.hookMethod(
+                    navScreenContentMember,
+                    object : XC_MethodHook() {
+                        override fun beforeHookedMethod(param: MethodHookParam) {
+                            val screen = param.args.firstOrNull { baseScreenClass.isInstance(it) } ?: return
+                            ExtGlassNav.setComposingScreen(screen)
+                        }
+                    },
+                )
+            }
+        }
     }
     // Search button hooks (2026.47.0+)
     if (searchButtonSupported) {

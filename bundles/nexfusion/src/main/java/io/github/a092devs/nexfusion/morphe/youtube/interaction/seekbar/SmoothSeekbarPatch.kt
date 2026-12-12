@@ -54,6 +54,14 @@ private object SeekbarOnDrawThumbXFingerprint : Fingerprint(
     ),
 )
 
+private object SeekbarOnDrawThumbXFallbackFingerprint : Fingerprint(
+    classFingerprint = SeekbarFingerprint,
+    name = "onDraw",
+    filters = listOf(
+        fieldAccess(opcode = Opcode.IGET, definingClass = "this", type = "I"),
+    ),
+)
+
 private object SeekbarCopyPlayedRectFingerprint : Fingerprint(
     classFingerprint = SeekbarFingerprint,
     returnType = "V",
@@ -84,7 +92,8 @@ private val smoothSeekbarThumbDraggedGetter = findMethodDirect {
 }
 
 private val smoothSeekbarThumbXField = findFieldDirect {
-    SeekbarOnDrawThumbXFingerprint.instructionMatches[1].instruction.fieldRef!!
+    runCatching { SeekbarOnDrawThumbXFingerprint.instructionMatches[1].instruction.fieldRef!! }.getOrNull()
+        ?: SeekbarOnDrawThumbXFallbackFingerprint.instructionMatches[0].instruction.fieldRef!!
 }
 
 private val smoothSeekbarTimeGetter = findMethodDirect {
@@ -97,13 +106,9 @@ private val smoothSeekbarPlayedRectField = findFieldDirect {
 
 val smoothSeekbarPatch = patch(
     name = "Smooth seekbar",
-    description = "Adds an option to move the seekbar progress continuously while the video plays.",
+    description = "Moves the seekbar progress continuously while the video plays.",
     use = false,
 ) {
-    PreferenceScreen.SEEKBAR.addPreferences(
-        SwitchPreference("morphe_smooth_seekbar", summary = true),
-    )
-
     runCatching {
         val boundsField = ::smoothSeekbarBoundsField.field.apply { isAccessible = true }
         val durationHolderField = ::smoothSeekbarDurationHolderField.field.apply { isAccessible = true }

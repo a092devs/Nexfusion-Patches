@@ -7,6 +7,21 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.49
+
+- **YouTube**
+    - Fixed a settings error popup caused by an outdated smooth seekbar option.
+    - Fixed removing in-app downloaded videos when the download mode is changed.
+    - Updated ambient colors, captions, and miniplayer rotation handling from upstream.
+- **YouTube Music**
+    - Added options to show the **Downloads** and **Settings** buttons in the navigation bar.
+    - Updated compatibility for newer YouTube Music versions across Downloads, Skip silence, and Navigation bar.
+    - Added support for importing TTML lyrics files, improved opening Lyrics when the button is scrolled off-screen, and fixed third-party lyrics mode persistence.
+- **Reddit**
+    - Added the **Navigation label size** option to adjust navigation bar label text size.
+    - Fixed glass navigation bar initialization and static bar handling on the Inbox and You tabs.
+    - Updated Private browsing mode to skip gracefully on newer Reddit versions where Anonymous Browsing was removed.
+
 ## 5.1.48
 
 - **YouTube**

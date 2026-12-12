@@ -34,6 +34,21 @@ internal object ApplySkipSilenceFingerprint : Fingerprint(
     )
 )
 
+internal object ApplySkipSilence950Fingerprint : Fingerprint(
+    classFingerprint = Fingerprint(
+        filters = listOf(
+            string("AudioTrackAudioOutput"),
+            string("Failed to set playback params")
+        )
+    ),
+    returnType = "V",
+    parameters = listOf("J", "Z"),
+    filters = listOf(
+        fieldAccess(opcode = Opcode.IGET_BOOLEAN, definingClass = "this"),
+        fieldAccess(definingClass = "this", opcode = Opcode.IPUT_BOOLEAN, location = io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterAnywhere())
+    )
+)
+
 internal object SilenceSkippingProcessorConstructorFingerprint : Fingerprint(
     classFingerprint = Fingerprint(
         filters = listOf(string("bytesConsumed is not aligned to frame size: %s"))
@@ -59,7 +74,8 @@ internal object SilenceSkippingProcessorFlushFingerprint : Fingerprint(
 )
 
 private val skipSilenceBoolField = findFieldDirect {
-    ApplySkipSilenceFingerprint.instructionMatches[1].instruction.fieldRef!!
+    runCatching { ApplySkipSilence950Fingerprint.instructionMatches[0].instruction.fieldRef!! }.getOrNull()
+        ?: ApplySkipSilenceFingerprint.instructionMatches[1].instruction.fieldRef!!
 }
 
 val SkipSilence = patch(
@@ -78,9 +94,14 @@ val SkipSilence = patch(
 
     try {
         val boolField = ::skipSilenceBoolField.field.apply { isAccessible = true }
-        val audioSinkClass = ApplySkipSilenceFingerprint.method.declaringClass
+        val applyTarget = if (ApplySkipSilence950Fingerprint.memberOrNull != null) {
+            ApplySkipSilence950Fingerprint
+        } else {
+            ApplySkipSilenceFingerprint
+        }
+        val audioSinkClass = applyTarget.method.declaringClass
 
-        ApplySkipSilenceFingerprint.hookMethod {
+        applyTarget.hookMethod {
             before { param ->
                 val cur = boolField.getBoolean(param.thisObject)
                 val next = SkipSilencePatch.isSkipSilenceEnabled(cur)

@@ -279,6 +279,13 @@ val PortedPrivateBrowsingMode = patch(
     description = "Adds an option to choose whether private browsing uses Anonymous Browsing or Incognito.",
     use = false,
 ) {
+    val ver = runCatching {
+        appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName
+    }.getOrNull()
+    val parts = ver?.split('.')?.mapNotNull { it.toIntOrNull() }
+    if (parts != null && parts.size >= 2 && (parts[0] > 2026 || (parts[0] == 2026 && parts[1] >= 48))) {
+        return@patch
+    }
     val member = IncognitoRevampEnabledFingerprint.memberOrNull ?: return@patch
     XposedBridge.hookMethod(
         member,

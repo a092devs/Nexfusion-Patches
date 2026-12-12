@@ -57,6 +57,27 @@ private val musicSaveOfflineVideoMethod = findMethodDirect {
     }
 }
 
+private object MusicOfflinePlayerResponse949Fingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "L",
+    parameters = listOf("L"),
+    filters = listOf(
+        string("Shared in-flight offline player request did not complete for "),
+        methodCall(
+            opcode = Opcode.INVOKE_DIRECT,
+            parameters = listOf("L", "I"),
+            returnType = "L",
+        ),
+        methodCall(
+            opcode = Opcode.INVOKE_VIRTUAL,
+            parameters = listOf("L"),
+            returnType = "L",
+            location = io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterWithin(10),
+        ),
+        opcode(Opcode.MOVE_RESULT_OBJECT, location = io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterImmediately()),
+    ),
+)
+
 private object MusicOfflinePlayerResponseFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
     returnType = "L",
@@ -160,7 +181,12 @@ val Downloads = patch(
     runCatching {
         var cachedFromBytesMethod: java.lang.reflect.Method? = null
         var cachedProtoGetter: java.lang.reflect.Method? = null
-        MusicOfflinePlayerResponseFingerprint.hookMethod {
+        val offlineResponseFp = listOf(
+            MusicOfflinePlayerResponse949Fingerprint,
+            MusicOfflinePlayerResponseFingerprint,
+        ).firstOrNull { fp -> runCatching { fp.method }.isSuccess }
+            ?: MusicOfflinePlayerResponse949Fingerprint
+        offlineResponseFp.hookMethod {
             after { param ->
                 val model = param.result ?: return@after
                 val protoGetter = cachedProtoGetter ?: model.javaClass.methods.firstOrNull { m ->

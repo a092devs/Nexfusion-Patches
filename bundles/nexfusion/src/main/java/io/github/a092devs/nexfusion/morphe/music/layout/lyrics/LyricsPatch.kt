@@ -16,6 +16,13 @@ import app.morphe.extension.music.settings.preference.LyricsTextSizeColorPrefere
 import app.morphe.extension.music.settings.preference.LyricsTrackFormatPreference
 import app.morphe.extension.music.settings.preference.LyricsWordHighlightPreference
 import app.morphe.extension.shared.settings.preference.SeekBarPreference
+import io.github.a092devs.nexfusion.PatcherLog
+import io.github.a092devs.nexfusion.hookMethod
+import io.github.a092devs.nexfusion.morphe.AccessFlags
+import io.github.a092devs.nexfusion.morphe.Fingerprint
+import io.github.a092devs.nexfusion.morphe.anyInstruction
+import io.github.a092devs.nexfusion.morphe.shared.misc.proto.parseWithHostRegistry
+import io.github.a092devs.nexfusion.morphe.string
 import io.github.a092devs.nexfusion.morphe.music.misc.litho.filter.LithoFilter
 import io.github.a092devs.nexfusion.morphe.music.misc.mediasession.MediaSessionHook
 import io.github.a092devs.nexfusion.morphe.music.misc.mediasession.setMetadataHooks
@@ -291,4 +298,35 @@ val ThirdPartyLyrics = patch(
     setPlaybackStateHooks.add {
         LockScreenLyrics.onPlaybackState(it)
     }
+
+    runCatching {
+        val resolveMethod = MusicResolveCommandFingerprint.method
+        val commandType = resolveMethod.parameterTypes.firstOrNull()
+        if (commandType != null) {
+            MusicResolveCommandFingerprint.hookMethod {
+                before { param ->
+                    val receiver = param.thisObject ?: return@before
+                    LyricsButtonPatch.setCommandResolver(
+                        LyricsButtonPatch.CommandResolver { commandBytes ->
+                            val parsed = parseWithHostRegistry(classLoader, commandType, commandBytes)
+                                ?: return@CommandResolver
+                            resolveMethod.invoke(receiver, parsed, HashMap<Any?, Any?>())
+                        }
+                    )
+                }
+            }
+        }
+    }.onFailure { PatcherLog.error(it) { "YTMusic: Lyrics command resolver hook failed" } }
 }
+
+private object MusicResolveCommandFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = listOf("L", "Ljava/util/Map;"),
+    filters = listOf(
+        anyInstruction(
+            string("Unknown command not resolved"),
+            string("Unknown command not resolved %s"),
+        ),
+    ),
+)
