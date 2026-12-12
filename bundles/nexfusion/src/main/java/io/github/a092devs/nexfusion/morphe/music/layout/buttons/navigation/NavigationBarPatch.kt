@@ -396,7 +396,10 @@ val NavigationBar = patch(
     runCatching {
         val findViewById = View::class.java.getMethod("findViewById", Int::class.javaPrimitiveType)
         val playerOverlayChipId = ResourceUtils.getIdentifier(ExtResourceType.ID, "player_overlay_chip")
-        if (playerOverlayChipId > 0) {
+        val hasMappedChipId = runCatching {
+            io.github.a092devs.nexfusion.morphe.getResourceId(ResourceType.ID, "player_overlay_chip")
+        }.isSuccess
+        if (playerOverlayChipId > 0 && hasMappedChipId) {
             PlayerOverlayChipFingerprint.hookMethod(
                 scopedHook(findViewById) {
                     after { param ->
@@ -492,6 +495,15 @@ val NavigationBar = patch(
         val navButtonFactory = ::navigationButtonFactoryMethod.method.apply { isAccessible = true }
         val iconTypeLookup = ::navigationIconTypeLookupMethod.method.apply { isAccessible = true }
         val listField = ::navigationButtonsListField.field.apply { isAccessible = true }
+        var navButtonFactoryReceiver: Any? = null
+
+        if (!java.lang.reflect.Modifier.isStatic(navButtonFactory.modifiers)) {
+            DefaultNavigationButtonsFingerprint.hookMethod {
+                before { param ->
+                    navButtonFactoryReceiver = param.thisObject
+                }
+            }
+        }
 
         val createBtnMethod = ExtNavBar::class.java.getDeclaredMethod(
             "createNavigationButton",
@@ -503,8 +515,13 @@ val NavigationBar = patch(
             createBtnMethod,
             object : XC_MethodReplacement() {
                 override fun replaceHookedMethod(param: MethodHookParam): Any? {
+                    val receiver = if (java.lang.reflect.Modifier.isStatic(navButtonFactory.modifiers)) {
+                        null
+                    } else {
+                        navButtonFactoryReceiver ?: return null
+                    }
                     val iconTypeObj = iconTypeLookup.invoke(null, param.args[2] as Int)
-                    return navButtonFactory.invoke(null, param.args[0], param.args[1], iconTypeObj)
+                    return navButtonFactory.invoke(receiver, param.args[0], param.args[1], iconTypeObj)
                 }
             },
         )
@@ -541,7 +558,6 @@ internal object DefaultNavigationButtonsFingerprint : Fingerprint(
         resourceLiteral(ResourceType.STRING, "pivot_home"),
         string("FEmusic_home"),
         methodCall(
-            opcode = Opcode.INVOKE_STATIC,
             parameters = listOf("Ljava/lang/String;", "Ljava/lang/String;", "L"),
             location = MatchAfterWithin(5),
         ),

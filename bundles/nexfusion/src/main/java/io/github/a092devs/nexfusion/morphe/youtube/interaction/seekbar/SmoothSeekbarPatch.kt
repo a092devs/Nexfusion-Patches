@@ -118,6 +118,8 @@ val smoothSeekbarPatch = patch(
         val draggedGetter = ::smoothSeekbarThumbDraggedGetter.method.apply { isAccessible = true }
         val thumbXField = ::smoothSeekbarThumbXField.field.apply { isAccessible = true }
         val originalThumb = ThreadLocal<Int?>()
+        var playedRectHolderField: java.lang.reflect.Field? = null
+        var playedRectHolderChecked = false
 
         SeekbarCopyPlayedRectFingerprint.hookMethod {
             after { param ->
@@ -143,7 +145,18 @@ val smoothSeekbarPatch = patch(
                             thumbXField.getInt(seekbar)
                     },
                 )
-                val played = playedRectField.get(seekbar) as? Rect ?: return@after
+                val playedTarget = if (playedRectField.declaringClass.isInstance(seekbar)) {
+                    seekbar
+                } else {
+                    if (!playedRectHolderChecked) {
+                        playedRectHolderField = seekbar.javaClass.declaredFields
+                            .firstOrNull { it.type == playedRectField.declaringClass }
+                            ?.apply { isAccessible = true }
+                        playedRectHolderChecked = true
+                    }
+                    playedRectHolderField?.get(seekbar) ?: return@after
+                }
+                val played = playedRectField.get(playedTarget) as? Rect ?: return@after
                 ExtSmoothSeekbar.setPlayedRect(seekbar, played)
             }
         }

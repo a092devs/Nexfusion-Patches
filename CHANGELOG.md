@@ -7,6 +7,13 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.50
+
+- **YouTube**
+    - Fixed an issue where the smooth seekbar could repeatedly log errors during video playback.
+- **YouTube Music**
+    - Improved navigation bar compatibility on newer app versions.
+
 ## 5.1.49
 
 - **YouTube**
