@@ -1243,6 +1243,7 @@ val RedditPatches = arrayOf(
     HideCommunityMenuBadge,
     CollapsedHeaders,
     HideInteractivePosts,
+    HideInAppToasts,
 )
 
 

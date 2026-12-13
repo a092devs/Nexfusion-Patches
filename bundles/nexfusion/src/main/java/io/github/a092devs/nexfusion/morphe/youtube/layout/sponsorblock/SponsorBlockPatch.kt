@@ -36,11 +36,10 @@ import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.Prefe
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.TextPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.screenInfoPreferenceCategory
-import io.github.a092devs.nexfusion.morphe.youtube.misc.playercontrols.ControlInitializer
+import io.github.a092devs.nexfusion.morphe.youtube.layout.player.buttons.playerOverlayButtonsHook
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playercontrols.LegacyPlayerControls
-import io.github.a092devs.nexfusion.morphe.youtube.misc.playercontrols.addTopControl
+import io.github.a092devs.nexfusion.morphe.youtube.misc.playercontrols.addPlayerTopButton
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playercontrols.disableNewPlayerControlsFeatureFlag
-import io.github.a092devs.nexfusion.morphe.youtube.misc.playercontrols.initializeTopControl
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playertype.PlayerTypeHook
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_36_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.PreferenceScreen
@@ -178,11 +177,8 @@ val SponsorBlock = patch(
         )
     )
 
-    addTopControl(
-        R.layout.morphe_sb_button,
-        R.id.morphe_sb_voting_button,
-        R.id.morphe_sb_create_segment_button
-    )
+    addPlayerTopButton(CreateSegmentButton::initializeTopButton)
+    addPlayerTopButton(VotingButton::initializeTopButton)
 
     // Hook the video time methods.
     videoTimeHooks.add { YouTubeSponsorBlockConfig.setVideoTime(it) }
@@ -245,18 +241,7 @@ val SponsorBlock = patch(
     }
 
     // Change visibility of the buttons.
-    initializeTopControl(
-        ControlInitializer(
-            R.id.morphe_sb_create_segment_button,
-            CreateSegmentButton::initializeLegacyButton
-        )
-    )
-    initializeTopControl(
-        ControlInitializer(
-            R.id.morphe_sb_voting_button,
-            VotingButton::initializeLegacyButton
-        )
-    )
+    // Initialized via addPlayerTopButton above.
 
     // Append the new time to the player layout.
     runCatching {

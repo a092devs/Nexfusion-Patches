@@ -33,6 +33,7 @@ private data class TopControlLayout(
 
 private val topControlLayouts = mutableListOf<TopControlLayout>()
 private val bottomControlLayouts = mutableListOf<Int>()
+private val topButtonInitializers = mutableListOf<(View) -> Unit>()
 private val topControls = mutableListOf<ControlInitializer>()
 private val bottomControls = mutableListOf<ControlInitializer>()
 
@@ -57,6 +58,10 @@ internal fun disableNewPlayerControlsFeatureFlag() {
     if (is_21_04_or_greater) {
         insertLiteralOverride(45752335L)
     }
+}
+
+fun addPlayerTopButton(initializeTopButton: (View) -> Unit) {
+    topButtonInitializers.add(initializeTopButton)
 }
 
 fun initializeTopControl(control: ControlInitializer) {
@@ -92,6 +97,9 @@ private fun onTopContainerInflate(viewStub: ViewStub, root: ViewGroup) {
 
     topControls.forEach { control ->
         control.initializeButton(root)
+    }
+    topButtonInitializers.forEach { initializeTopButton ->
+        initializeTopButton(root)
     }
 }
 

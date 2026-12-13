@@ -7,6 +7,23 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.52
+
+- **YouTube**
+    - Added an option to move and arrange player overlay buttons between the top and bottom of the player.
+    - Fixed an empty gap appearing above the top bar when hiding the status bar, and removed the redundant layout fix setting.
+    - Fixed several layout and visual bugs (Shorts status bar blending, search results ambient glow transition, channel-to-settings transparency, tinted icon state, watch-later duration badge positioning, and hiding members-only, movies, and Premium shelves).
+    - Improved keyword filtering to also match channel handles on Home and Subscriptions, and improved Discord Rich Presence fallback when the Discord app isn't installed.
+- **YouTube Music**
+    - Added an option to customize the order of navigation bar buttons.
+    - Added a playback speed and pitch menu option directly in the player menu and speed sheet.
+    - Fixed Smart Downloads saving the next song's title on the previous song after skipping, and stopped Canvas from appearing on podcast episodes.
+    - Minor third-party lyrics bug fixes.
+- **Reddit**
+    - Added a new option to hide Reddit's in-app toast popups (such as post saved or image downloaded messages).
+- **General**
+    - Unified the look and design across all dialogs and bottom sheets.
+
 ## 5.1.51
 
 - **YouTube**

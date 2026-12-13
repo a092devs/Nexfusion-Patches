@@ -3,10 +3,14 @@ package io.github.a092devs.nexfusion.nexfusion.reddit
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.view.WindowManager
 import app.morphe.extension.reddit.patches.HideCommunityMenuBadgePatch
+import app.morphe.extension.reddit.patches.HideInAppToastsPatch
 import app.morphe.extension.reddit.patches.HideInteractivePostsPatch
 import app.morphe.extension.reddit.patches.SharePostContentPatch
 import com.reddit.domain.model.Link
+import io.github.a092devs.nexfusion.HookDsl
+import io.github.a092devs.nexfusion.IScopedHookCallback
 import io.github.a092devs.nexfusion.PatcherLog
 import io.github.a092devs.nexfusion.compat.XC_MethodHook
 import io.github.a092devs.nexfusion.compat.XposedBridge
@@ -336,4 +340,73 @@ val HideInteractivePosts = patch(
             }
         }
     }.onFailure { PatcherLog.error(it) { "Reddit: HideInteractivePosts FeedElementProcessor hook failed" } }
+}
+
+private object ComposeToastPlacementFingerprint : Fingerprint(
+    returnType = "Ljava/lang/Object;",
+    parameters = listOf("Ljava/lang/Object;"),
+    filters = listOf(
+        fieldAccess(opcode = Opcode.IGET_OBJECT, type = "Lcom/reddit/ui/compose/ds/ToastPosition;"),
+        methodCall(smali = "Ljava/lang/System;->nanoTime()J"),
+        methodCall(
+            name = "setValue",
+            parameters = listOf("Ljava/lang/Object;"),
+            returnType = "V",
+            location = MatchAfterWithin(12)
+        ),
+        fieldAccess(
+            opcode = Opcode.SGET_OBJECT,
+            smali = "Landroidx/compose/ui/unit/LayoutDirection;->Ltr:Landroidx/compose/ui/unit/LayoutDirection;"
+        ),
+    )
+)
+
+private object ToastWindowFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf("L", "I"),
+    filters = listOf(
+        string("Toast"),
+        methodCall(definingClass = "Landroid/view/WindowManager\$LayoutParams;", name = "setTitle"),
+        string("Can't show an already-dismissed toast")
+    )
+)
+
+private val composeToastPlaceMethods = findMethodListDirect {
+    ComposeToastPlacementFingerprint.match().method.instructions
+        .mapNotNull { it.methodRef }
+        .filter { it.className.contains("PlacementScope") }
+        .distinct()
+}
+
+val HideInAppToasts = patch(
+    name = "Hide in-app toasts",
+    description = "Adds an option to hide Reddit's in-app toast messages.",
+    use = false,
+) {
+    runCatching {
+        ToastWindowFingerprint.hookMethod(
+            scopedHook(DexMethod("Landroid/view/WindowManager\$LayoutParams;->setTitle(Ljava/lang/CharSequence;)V").toMember()) {
+                after { param ->
+                    val params = param.thisObject as? WindowManager.LayoutParams ?: return@after
+                    HideInAppToastsPatch.hideToastWindow(params)
+                }
+            }
+        )
+    }.onFailure { PatcherLog.error(it) { "Reddit: HideInAppToasts ToastWindow hook failed" } }
+
+    runCatching {
+        val placeHook: HookDsl<IScopedHookCallback>.() -> Unit = {
+            before { param ->
+                if (HideInAppToastsPatch.hideToasts()) {
+                    param.result = null
+                }
+            }
+        }
+        val placeHooks = ::composeToastPlaceMethods.dexMethodList.map { placeMethod ->
+            placeMethod.toMember() to placeHook
+        }.toTypedArray()
+        if (placeHooks.isNotEmpty()) {
+            ComposeToastPlacementFingerprint.hookMethod(scopedHook(*placeHooks))
+        }
+    }.onFailure { PatcherLog.error(it) { "Reddit: HideInAppToasts ComposeToastPlacement hook failed" } }
 }

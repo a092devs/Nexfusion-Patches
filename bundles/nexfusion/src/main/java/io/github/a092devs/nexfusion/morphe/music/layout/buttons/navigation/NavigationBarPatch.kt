@@ -11,6 +11,7 @@ import android.widget.TextView
 import app.morphe.extension.music.patches.MusicGlassNavigationBar
 import app.morphe.extension.music.patches.NavigationBarPatch as ExtNavBar
 import app.morphe.extension.music.settings.preference.MusicGlassNavigationBarPreference
+import app.morphe.extension.music.settings.preference.NavigationButtonsOrderPreference
 import app.morphe.extension.shared.Logger
 import app.morphe.extension.shared.ResourceType as ExtResourceType
 import app.morphe.extension.shared.ResourceUtils
@@ -242,6 +243,13 @@ val NavigationBar = patch(
                 SwitchPreference("morphe_music_show_navigation_bar_settings_button", titleKey = "morphe_show_settings_button_title"),
                 SwitchPreference("morphe_music_show_navigation_bar_settings_button_type", titleKey = "morphe_show_settings_button_type_title", summary = true),
                 SwitchPreference("morphe_music_hide_navigation_bar", titleKey = "morphe_hide_navigation_bar_title"),
+                NonInteractivePreference(
+                    "morphe_music_navigation_buttons_order",
+                    titleKey = "morphe_navigation_buttons_order_title",
+                    summaryKey = "morphe_navigation_buttons_order_summary",
+                    tag = NavigationButtonsOrderPreference::class.java,
+                    selectable = true
+                ),
                 SwitchPreference("morphe_music_hide_navigation_bar_labels", titleKey = "morphe_hide_navigation_button_labels_title"),
                 SwitchPreference("morphe_music_navigation_bar_glass", titleKey = "morphe_navigation_bar_glass_title", summary = true),
                 NonInteractivePreference(
@@ -507,6 +515,7 @@ val NavigationBar = patch(
 
         val createBtnMethod = ExtNavBar::class.java.getDeclaredMethod(
             "createNavigationButton",
+            Any::class.java,
             String::class.java,
             String::class.java,
             Int::class.javaPrimitiveType,
@@ -518,10 +527,12 @@ val NavigationBar = patch(
                     val receiver = if (java.lang.reflect.Modifier.isStatic(navButtonFactory.modifiers)) {
                         null
                     } else {
-                        navButtonFactoryReceiver ?: return null
+                        param.args[0]?.takeIf { navButtonFactory.declaringClass.isInstance(it) }
+                            ?: navButtonFactoryReceiver
+                            ?: return null
                     }
-                    val iconTypeObj = iconTypeLookup.invoke(null, param.args[2] as Int)
-                    return navButtonFactory.invoke(receiver, param.args[0], param.args[1], iconTypeObj)
+                    val iconTypeObj = iconTypeLookup.invoke(null, param.args[3] as Int)
+                    return navButtonFactory.invoke(receiver, param.args[1], param.args[2], iconTypeObj)
                 }
             },
         )
@@ -545,7 +556,7 @@ val NavigationBar = patch(
                 }
                 val current = listField.get(target) as? List<*> ?: return@after
                 @Suppress("UNCHECKED_CAST")
-                listField.set(target, ExtNavBar.addNavigationButtons(current as List<Any?>))
+                listField.set(target, ExtNavBar.addNavigationButtons(navButtonFactoryReceiver ?: target, current as List<Any?>))
             }
         }
     }.onFailure {

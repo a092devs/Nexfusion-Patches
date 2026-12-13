@@ -23,10 +23,9 @@ import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListP
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceScreenPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.TextPreference
-import io.github.a092devs.nexfusion.morphe.youtube.misc.playercontrols.ControlInitializer
+import io.github.a092devs.nexfusion.morphe.youtube.layout.player.buttons.playerOverlayButtonsHook
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playercontrols.LegacyPlayerControls
-import io.github.a092devs.nexfusion.morphe.youtube.misc.playercontrols.addTopControl
-import io.github.a092devs.nexfusion.morphe.youtube.misc.playercontrols.initializeTopControl
+import io.github.a092devs.nexfusion.morphe.youtube.misc.playercontrols.addPlayerTopButton
 import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.PreferenceScreen
 import io.github.a092devs.nexfusion.morphe.youtube.video.information.VideoInformationPatch
 import io.github.a092devs.nexfusion.patch
@@ -70,6 +69,7 @@ val Downloads = patch(
 ) {
     dependsOn(
         LegacyPlayerControls,
+        playerOverlayButtonsHook,
         VideoInformationPatch,
     )
 
@@ -105,20 +105,9 @@ val Downloads = patch(
         ),
     )
 
-    addTopControl(
-        R.layout.morphe_external_download_button,
-        R.id.morphe_external_download_button,
-        R.id.morphe_external_download_button
-    )
-
     io.github.a092devs.nexfusion.morphe.setExtensionIsPatchIncluded(DownloadsPatch::class.java)
 
-    initializeTopControl(
-        ControlInitializer(
-            R.id.morphe_external_download_button,
-            ExternalDownloadButton::initializeLegacyButton
-        )
-    )
+    addPlayerTopButton(ExternalDownloadButton::initializeTopButton)
 
     OfflineVideoEndpointFingerprint.hookMethod {
         before {
