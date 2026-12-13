@@ -7,6 +7,20 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.53
+
+- **YouTube**
+    - Added an optional sleep timer button for the video player.
+    - Fixed a crash that could happen while browsing certain screens.
+    - Fixed the miniplayer not staying docked when resuming playback on startup.
+    - Updated player button compatibility with the latest changes.
+- **YouTube Music**
+    - Added options to turn off background gradients in the player, Home tab, and playlist or album headers.
+    - Added support for opening TIDAL links from other apps.
+- **General**
+    - Reduced unnecessary background work while browsing and switching tabs to make scrolling feel a bit smoother across YouTube, YouTube Music, and Reddit.
+    - Added stricter checks when importing settings and better crash reporting.
+
 ## 5.1.52
 
 - **YouTube**
