@@ -438,12 +438,15 @@ val NavigationBar = patch(
         val optionalField = topBarClass.declaredFields.firstOrNull {
             it.type.name == "j$.util.Optional" || it.type.name == "java.util.Optional"
         }?.apply { isAccessible = true }
+        val isPresentMethod = optionalField?.type?.let {
+            runCatching { it.getMethod("isPresent") }.getOrNull()
+        }
 
         TopBarMenuItemImageViewFingerprint.hookMethod {
             after { param ->
                 val view = param.result as? View ?: return@after
-                val opt = optionalField?.get(param.thisObject)
-                val isPresent = opt?.javaClass?.getMethod("isPresent")?.invoke(opt) as? Boolean ?: false
+                val opt = optionalField?.get(param.thisObject) ?: return@after
+                val isPresent = isPresentMethod?.invoke(opt) as? Boolean ?: false
                 if (isPresent) {
                     ExtNavBar.hideActivityButton(view)
                 }

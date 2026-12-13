@@ -85,14 +85,6 @@ val VideoDelay = patch(
 
     addPlayerBottomButton(VideoDelayDialogButton::initializeButton)
 
-    addLegacyBottomControl(R.layout.morphe_video_delay_dialog_button_container)
-    initializeLegacyBottomControl(
-        ControlInitializer(
-            R.id.morphe_video_delay_dialog_button_container,
-            VideoDelayDialogButton::initializeLegacyButton,
-        )
-    )
-
     // Activate the extension side feature gating of the delay and its flyout button.
     setExtensionIsPatchIncluded(VideoDelayPatch::class.java)
 

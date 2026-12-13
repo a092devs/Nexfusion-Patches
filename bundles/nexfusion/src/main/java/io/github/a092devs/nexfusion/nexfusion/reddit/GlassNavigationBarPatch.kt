@@ -109,6 +109,9 @@ private class FastComposeBridge(
     }.getOrNull()
     private val sameFunction1Type: Boolean = appFunction1Class === Function1::class.java
     private val drawProxyCache = IdentityHashMap<Function1<*, *>, Any>()
+    private val mainScopeAdapter = ContentDrawScopeAdapter()
+    private var mainThreadInContentDraw = false
+    private val mainThread = android.os.Looper.getMainLooper().thread
     private val scopeThreadLocal = ThreadLocal.withInitial { ContentDrawScopeAdapter() }
     private val inContentDraw = ThreadLocal.withInitial { false }
 
@@ -119,6 +122,7 @@ private class FastComposeBridge(
         drawContentMethod.isAccessible = true
         drawContextMethod.isAccessible = true
         drawContextCanvasMethod.isAccessible = true
+        internalCanvasField.isAccessible = true
         drawScopeSizeMethod.isAccessible = true
         drawRoundRectMethod.isAccessible = true
         backgroundMethod.isAccessible = true
@@ -139,17 +143,18 @@ private class FastComposeBridge(
 
         fun invokeWithScope(rawScope: Any?): Any? {
             if (rawScope == null) return null
+            val onMain = Thread.currentThread() === mainThread
             if (isPageContentDraw) {
-                if (inContentDraw.get() == true) {
+                if (if (onMain) mainThreadInContentDraw else inContentDraw.get() == true) {
                     drawContentMethod.invoke(rawScope)
                     return null
                 }
-                inContentDraw.set(true)
+                if (onMain) mainThreadInContentDraw = true else inContentDraw.set(true)
                 try {
                     if (rawScope is ComposeUtils.ContentDrawScope) {
                         typedFn.invoke(rawScope)
                     } else {
-                        val adapter = scopeThreadLocal.get()!!
+                        val adapter = if (onMain) mainScopeAdapter else scopeThreadLocal.get()!!
                         val prevRaw = adapter.raw
                         adapter.raw = rawScope
                         try {
@@ -159,12 +164,12 @@ private class FastComposeBridge(
                         }
                     }
                 } finally {
-                    inContentDraw.set(false)
+                    if (onMain) mainThreadInContentDraw = false else inContentDraw.set(false)
                 }
             } else if (rawScope is ComposeUtils.ContentDrawScope) {
                 typedFn.invoke(rawScope)
             } else {
-                val adapter = scopeThreadLocal.get()!!
+                val adapter = if (onMain) mainScopeAdapter else scopeThreadLocal.get()!!
                 val prevRaw = adapter.raw
                 adapter.raw = rawScope
                 try {
@@ -347,8 +352,9 @@ val GlassNavigationBar = patch(
     // Screens that use BottomNavScreen scaffold reserve a bottom inset and paint behind it.
     if (Settings.GLASS_NAVIGATION_BAR.get()) {
         runCatching {
-            BottomNavScaffoldBackdropFingerprint.memberOrNull?.let { scaffold ->
-                val background = ::bottomNavScaffoldBackgroundMethodRef.memberOrNull ?: return@let
+            val scaffold = BottomNavScaffoldBackdropFingerprint.memberOrNull
+            val background = if (scaffold != null) ::bottomNavScaffoldBackgroundMethodRef.memberOrNull else null
+            if (scaffold != null && background != null) {
                 XposedBridge.hookMethod(
                     scaffold,
                     scopedHook(background) {
@@ -356,10 +362,12 @@ val GlassNavigationBar = patch(
                     },
                 )
             }
+            PatcherLog.info { "NexFusion: GlassNav scaffoldBackdrop=${scaffold != null} bg=${background != null}" }
         }
         if (modernBackdrop == null) runCatching {
-            BottomNavScreenPaddingFingerprint.memberOrNull?.let { content ->
-                val padding = ::bottomNavScreenPaddingMethodRef.memberOrNull ?: return@let
+            val content = BottomNavScreenPaddingFingerprint.memberOrNull
+            val padding = if (content != null) ::bottomNavScreenPaddingMethodRef.memberOrNull else null
+            if (content != null && padding != null) {
                 XposedBridge.hookMethod(
                     content,
                     scopedHook(padding) {
@@ -416,6 +424,26 @@ val GlassNavigationBar = patch(
                     val rawMod = param.result ?: return@after
                     ExtGlassNav.getBarRowModifier(bridge.wrapModifier(rawMod))?.let {
                         param.result = unwrapModifier(it)
+                    }
+                }
+            },
+        )
+    }
+
+    // BottomNavBarHeight (total bar height = 50dp row + system nav bar inset)
+    // Prevents the floating capsule from clipping/truncating before sliding down on scroll.
+    if (Settings.GLASS_NAVIGATION_BAR.get()) BottomNavBarHeightFingerprint.memberOrNull?.let { barHeightMember ->
+        XposedBridge.hookMethod(
+            barHeightMember,
+            object : XC_MethodHook() {
+                override fun afterHookedMethod(param: MethodHookParam) {
+                    val totalDp = param.result as? Float ?: return
+                    val baseRow = 50f
+                    val newRow = ExtGlassNav.getBarRowHeight(
+                        app.morphe.extension.reddit.patches.NavigationLabelSizePatch.getBarRowHeight(baseRow),
+                    )
+                    if (newRow != baseRow) {
+                        param.result = totalDp - baseRow + newRow
                     }
                 }
             },
@@ -524,9 +552,16 @@ val GlassNavigationBar = patch(
     if (needsPlacementHook) {
         BottomNavBarPlacementFingerprint.memberOrNull?.let { placementMember ->
             val barHeightField = ::barHeightFieldRef.field.apply { isAccessible = true }
-            var cachedHolderField = placementMember.declaringClass.declaredFields.firstOrNull {
-                it.type == barHeightField.declaringClass
-            }?.apply { isAccessible = true }
+            val holderClass = barHeightField.declaringClass
+            val placementIsHolder = holderClass.isAssignableFrom(placementMember.declaringClass)
+            var cachedHolderField: Field? = if (!placementIsHolder) {
+                placementMember.declaringClass.declaredFields.firstOrNull {
+                    it.type == holderClass
+                }?.apply { isAccessible = true }
+            } else {
+                null
+            }
+            var holderFieldResolved = placementIsHolder || cachedHolderField != null
             val roundToIntMember = ::roundToIntMethodRef.member
             val currentThis = ThreadLocal<Any?>()
             XposedBridge.hookMethod(
@@ -546,16 +581,19 @@ val GlassNavigationBar = patch(
                 scopedHook(roundToIntMember) {
                     before { param ->
                         val outer = currentThis.get() ?: return@before
-                        val holder = if (barHeightField.declaringClass.isInstance(outer)) {
+                        val holder = if (placementIsHolder) {
                             outer
                         } else {
-                            val field = cachedHolderField ?: outer.javaClass.declaredFields.firstOrNull { f ->
-                                !f.type.isPrimitive && runCatching {
-                                    f.isAccessible = true
-                                    barHeightField.declaringClass.isInstance(f.get(outer))
-                                }.getOrDefault(false)
-                            }?.also { cachedHolderField = it }
-                            field?.get(outer)
+                            if (!holderFieldResolved) {
+                                cachedHolderField = outer.javaClass.declaredFields.firstOrNull { f ->
+                                    !f.type.isPrimitive && runCatching {
+                                        f.isAccessible = true
+                                        holderClass.isInstance(f.get(outer))
+                                    }.getOrDefault(false)
+                                }
+                                holderFieldResolved = true
+                            }
+                            cachedHolderField?.get(outer)
                         } ?: return@before
                         val barHeight = barHeightField.getInt(holder).toFloat()
                         param.args[0] = ExtGlassNav.getBarSlide(param.args[0] as Float, barHeight)
@@ -623,8 +661,9 @@ val GlassNavigationBar = patch(
         )
     }
 
-    // The content padding is independent of the search button.
-    if (navScreenStateCtor != null) {
+    // Only track composing screen / showBottomNav when the search button feature is actually enabled
+    val searchButtonActive = searchButtonSupported && Settings.GLASS_NAVIGATION_BAR_SEARCH_BUTTON.get()
+    if (searchButtonActive && navScreenStateCtor != null) {
         XposedBridge.hookMethod(
             navScreenStateCtor,
             object : XC_MethodHook() {
@@ -634,7 +673,7 @@ val GlassNavigationBar = patch(
             },
         )
     }
-    if (navScreenStateCtor != null) {
+    if (searchButtonActive && navScreenStateCtor != null) {
         val navScreenContentFp = io.github.a092devs.nexfusion.morphe.Fingerprint(
             returnType = "V",
             filters = listOf(
@@ -662,7 +701,7 @@ val GlassNavigationBar = patch(
         }
     }
     // Search button hooks (2026.47.0+)
-    if (searchButtonSupported) {
+    if (searchButtonSupported && Settings.GLASS_NAVIGATION_BAR_SEARCH_BUTTON.get()) {
         runCatching {
             val menuInvoke = ::homeMenuInvokeMethodRef.member
             val searchFieldMethod = ::homeSearchFieldMethodRef.method
@@ -684,69 +723,67 @@ val GlassNavigationBar = patch(
                     }
                 },
             )
-            if (false) {
-                if (!java.lang.reflect.Modifier.isAbstract(menuInvoke.modifiers)) {
-                    XposedBridge.hookMethod(
-                        homeTopBarMember!!,
-                        scopedHook(menuInvoke) {
-                            before { param ->
-                                val rawMod = param.args.getOrNull(0) ?: return@before
-                                if (modifierClass.isInstance(rawMod)) {
-                                    param.args[0] = unwrapModifier(ExtGlassNav.getTopBarButtonModifier(bridge.wrapModifier(rawMod)))
-                                }
-                            }
-                        },
-                    )
-                }
-                val fieldParams = searchFieldMethod.parameterTypes
-                val clickIdx = fieldParams.indexOfFirst { it.name == "kotlin.jvm.functions.Function0" }
-                val modIdx = fieldParams.indexOfFirst { it == modifierClass }
+            if (!java.lang.reflect.Modifier.isAbstract(menuInvoke.modifiers)) {
                 XposedBridge.hookMethod(
                     homeTopBarMember!!,
-                    scopedHook(searchFieldMethod) {
+                    scopedHook(menuInvoke) {
                         before { param ->
-                            if (clickIdx >= 0) {
-                                val rawFn = param.args[clickIdx]
-                                if (rawFn != null) {
-                                    val fn0Class = fieldParams[clickIdx]
-                                    val invokeMethod = fn0Class.getMethod("invoke")
-                                    val wrappedFn: () -> Any? = { invokeMethod.invoke(rawFn) }
-                                    val resultFn = ExtGlassNav.getSearchFieldClick(wrappedFn)
-                                    param.args[clickIdx] = Proxy.newProxyInstance(
-                                        fn0Class.classLoader,
-                                        arrayOf(fn0Class),
-                                    ) { proxy, method, mArgs ->
-                                        when (method.name) {
-                                            "invoke" -> resultFn.invoke()
-                                            "equals" -> proxy === mArgs?.getOrNull(0)
-                                            "hashCode" -> System.identityHashCode(proxy)
-                                            "toString" -> "NexFusionSearchClickProxy"
-                                            else -> null
-                                        }
-                                    }
-                                }
-                            }
-                            if (modIdx >= 0) {
-                                val rawMod = param.args[modIdx]
-                                if (rawMod != null) {
-                                    param.args[modIdx] = unwrapModifier(ExtGlassNav.getSearchFieldModifier(bridge.wrapModifier(rawMod)))
-                                }
+                            val rawMod = param.args.getOrNull(0) ?: return@before
+                            if (modifierClass.isInstance(rawMod)) {
+                                param.args[0] = unwrapModifier(ExtGlassNav.getTopBarButtonModifier(bridge.wrapModifier(rawMod)))
                             }
                         }
                     },
                 )
-                val avatarModIdx = (avatarMember as? Method)?.parameterTypes?.indexOfFirst { it == modifierClass } ?: 2
-                if (avatarModIdx >= 0) {
-                    XposedBridge.hookMethod(
-                        homeTopBarMember,
-                        scopedHook(avatarMember) {
-                            before { param ->
-                                val rawMod = param.args[avatarModIdx] ?: return@before
-                                param.args[avatarModIdx] = unwrapModifier(ExtGlassNav.getTopBarButtonModifier(bridge.wrapModifier(rawMod)))
+            }
+            val fieldParams = searchFieldMethod.parameterTypes
+            val clickIdx = fieldParams.indexOfFirst { it.name == "kotlin.jvm.functions.Function0" }
+            val modIdx = fieldParams.indexOfFirst { it == modifierClass }
+            XposedBridge.hookMethod(
+                homeTopBarMember!!,
+                scopedHook(searchFieldMethod) {
+                    before { param ->
+                        if (clickIdx >= 0) {
+                            val rawFn = param.args[clickIdx]
+                            if (rawFn != null) {
+                                val fn0Class = fieldParams[clickIdx]
+                                val invokeMethod = fn0Class.getMethod("invoke")
+                                val wrappedFn: () -> Any? = { invokeMethod.invoke(rawFn) }
+                                val resultFn = ExtGlassNav.getSearchFieldClick(wrappedFn)
+                                param.args[clickIdx] = Proxy.newProxyInstance(
+                                    fn0Class.classLoader,
+                                    arrayOf(fn0Class),
+                                ) { proxy, method, mArgs ->
+                                    when (method.name) {
+                                        "invoke" -> resultFn.invoke()
+                                        "equals" -> proxy === mArgs?.getOrNull(0)
+                                        "hashCode" -> System.identityHashCode(proxy)
+                                        "toString" -> "NexFusionSearchClickProxy"
+                                        else -> null
+                                    }
+                                }
                             }
-                        },
-                    )
-                }
+                        }
+                        if (modIdx >= 0) {
+                            val rawMod = param.args[modIdx]
+                            if (rawMod != null) {
+                                param.args[modIdx] = unwrapModifier(ExtGlassNav.getSearchFieldModifier(bridge.wrapModifier(rawMod)))
+                            }
+                        }
+                    }
+                },
+            )
+            val avatarModIdx = (avatarMember as? Method)?.parameterTypes?.indexOfFirst { it == modifierClass } ?: 2
+            if (avatarModIdx >= 0) {
+                XposedBridge.hookMethod(
+                    homeTopBarMember,
+                    scopedHook(avatarMember) {
+                        before { param ->
+                            val rawMod = param.args[avatarModIdx] ?: return@before
+                            param.args[avatarModIdx] = unwrapModifier(ExtGlassNav.getTopBarButtonModifier(bridge.wrapModifier(rawMod)))
+                        }
+                    },
+                )
             }
         }.onFailure {
             PatcherLog.error(it) { "NexFusion: GlassNavigationBar optional search button hooks skipped" }

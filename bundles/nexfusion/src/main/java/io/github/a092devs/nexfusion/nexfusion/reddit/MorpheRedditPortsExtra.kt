@@ -284,20 +284,20 @@ val HideInteractivePosts = patch(
         }
     }.onFailure { PatcherLog.error(it) { "Reddit: HideInteractivePosts Listing hook failed" } }
 
+    val linkIdMethodCache = java.util.concurrent.ConcurrentHashMap<Class<*>, java.util.Optional<java.lang.reflect.Method>>()
+    fun getLinkIdFast(obj: Any): String? {
+        val method = linkIdMethodCache.computeIfAbsent(obj.javaClass) { cls ->
+            java.util.Optional.ofNullable(runCatching { cls.getMethod("getLinkId") }.getOrNull())
+        }.orElse(null) ?: return null
+        return runCatching { method.invoke(obj) as? String }.getOrNull()
+    }
+
     runCatching {
         CustomPostFeedElementConstructorFingerprint.hookMethod {
             after { param ->
                 val obj = param.thisObject ?: return@after
-                val linkId = runCatching {
-                    obj.javaClass.getMethod("getLinkId").invoke(obj) as? String
-                }.getOrNull() ?: return@after
-                val proxy = Proxy.newProxyInstance(
-                    HideInteractivePostsPatch.FeedElement::class.java.classLoader,
-                    arrayOf(HideInteractivePostsPatch.FeedElement::class.java)
-                ) { _, method, _ ->
-                    if (method.name == "getLinkId") linkId else null
-                } as HideInteractivePostsPatch.FeedElement
-                HideInteractivePostsPatch.setCustomPost(proxy)
+                val linkId = getLinkIdFast(obj) ?: return@after
+                HideInteractivePostsPatch.setCustomPost(HideInteractivePostsPatch.FeedElement { linkId })
             }
         }
     }.onFailure { PatcherLog.error(it) { "Reddit: HideInteractivePosts CustomPost hook failed" } }
@@ -308,34 +308,34 @@ val HideInteractivePosts = patch(
                 val feedType = param.args[0] ?: return@before
                 @Suppress("UNCHECKED_CAST")
                 val elements = param.args[1] as? List<Any?> ?: return@before
-                val wrapped = elements.map { elem ->
-                    if (elem == null) null else {
-                        val linkId = runCatching {
-                            elem.javaClass.getMethod("getLinkId").invoke(elem) as? String
-                        }.getOrNull()
-                        if (linkId != null) {
-                            Proxy.newProxyInstance(
-                                HideInteractivePostsPatch.FeedElement::class.java.classLoader,
-                                arrayOf(HideInteractivePostsPatch.FeedElement::class.java)
-                            ) { _, method, _ ->
-                                if (method.name == "getLinkId") linkId else null
-                            }
-                        } else elem
+                if (elements.isEmpty()) return@before
+                val ids = arrayOfNulls<String>(elements.size)
+                val wrapped = ArrayList<Any?>(elements.size)
+                for (i in elements.indices) {
+                    val elem = elements[i]
+                    if (elem == null) {
+                        wrapped.add(null)
+                    } else {
+                        val linkId = getLinkIdFast(elem)
+                        ids[i] = linkId
+                        wrapped.add(if (linkId != null) HideInteractivePostsPatch.FeedElement { linkId } else elem)
                     }
                 }
                 val filteredWrapped = HideInteractivePostsPatch.filterFeedElements(feedType, wrapped)
                 if (filteredWrapped.size != wrapped.size) {
-                    val keptIds = filteredWrapped.mapNotNull {
-                        (it as? HideInteractivePostsPatch.FeedElement)?.linkId
-                    }.toHashSet()
-                    param.args[1] = elements.filter { elem ->
-                        if (elem == null) false else {
-                            val linkId = runCatching {
-                                elem.javaClass.getMethod("getLinkId").invoke(elem) as? String
-                            }.getOrNull()
-                            linkId == null || linkId in keptIds
+                    val keptIds = HashSet<String>(filteredWrapped.size)
+                    for (item in filteredWrapped) {
+                        (item as? HideInteractivePostsPatch.FeedElement)?.linkId?.let { keptIds.add(it) }
+                    }
+                    val filteredElements = ArrayList<Any?>(filteredWrapped.size)
+                    for (i in elements.indices) {
+                        val elem = elements[i] ?: continue
+                        val linkId = ids[i]
+                        if (linkId == null || linkId in keptIds) {
+                            filteredElements.add(elem)
                         }
                     }
+                    param.args[1] = filteredElements
                 }
             }
         }

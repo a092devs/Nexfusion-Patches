@@ -711,24 +711,46 @@ val NavigationBar = patch(
     }
 }
 
+private val pivotBytesExtractorCache = java.util.concurrent.ConcurrentHashMap<Class<*>, (Any) -> ByteArray>()
+
 private fun getPivotBarBytes(pivotBarItem: Any): ByteArray {
     if (pivotBarItem is ByteArray) return pivotBarItem
-    if (runCatching { pivotBarItem.javaClass.getMethod("toByteArray") }.isSuccess) {
-        return pivotBarItem.javaClass.getMethod("toByteArray").invoke(pivotBarItem) as ByteArray
-    }
-    var cls: Class<*>? = pivotBarItem.javaClass
-    while (cls != null && cls != Any::class.java) {
-        for (field in cls.declaredFields) {
-            if (java.lang.reflect.Modifier.isStatic(field.modifiers) || field.type.isPrimitive) continue
-            field.isAccessible = true
-            val value = runCatching { field.get(pivotBarItem) }.getOrNull() ?: continue
-            if (runCatching { value.javaClass.getMethod("toByteArray") }.isSuccess) {
-                return value.javaClass.getMethod("toByteArray").invoke(value) as ByteArray
-            }
+    val extractor = pivotBytesExtractorCache.computeIfAbsent(pivotBarItem.javaClass) { itemClass ->
+        val direct = runCatching { itemClass.getMethod("toByteArray") }.getOrNull()
+        if (direct != null) {
+            return@computeIfAbsent { obj -> direct.invoke(obj) as ByteArray }
         }
-        cls = cls.superclass
+        var cls: Class<*>? = itemClass
+        while (cls != null && cls != Any::class.java) {
+            for (field in cls.declaredFields) {
+                if (java.lang.reflect.Modifier.isStatic(field.modifiers) || field.type.isPrimitive) continue
+                val fieldToBytes = runCatching { field.type.getMethod("toByteArray") }.getOrNull() ?: continue
+                field.isAccessible = true
+                return@computeIfAbsent { obj ->
+                    val value = field.get(obj)
+                    if (value != null) fieldToBytes.invoke(value) as ByteArray else ByteArray(0)
+                }
+            }
+            cls = cls.superclass
+        }
+        { obj ->
+            var c: Class<*>? = obj.javaClass
+            var result = ByteArray(0)
+            outer@ while (c != null && c != Any::class.java) {
+                for (field in c.declaredFields) {
+                    if (java.lang.reflect.Modifier.isStatic(field.modifiers) || field.type.isPrimitive) continue
+                    field.isAccessible = true
+                    val value = runCatching { field.get(obj) }.getOrNull() ?: continue
+                    val m = runCatching { value.javaClass.getMethod("toByteArray") }.getOrNull() ?: continue
+                    result = m.invoke(value) as ByteArray
+                    break@outer
+                }
+                c = c.superclass
+            }
+            result
+        }
     }
-    return ByteArray(0)
+    return extractor(pivotBarItem)
 }
 
 fun getPivotBarItemProto(pivotBarItem: Any): app.morphe.extension.shared.innertube.GuideResponseOuterClass.PivotBarItemBytes {

@@ -6,6 +6,8 @@ import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterImmedia
 import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterWithin
 import io.github.a092devs.nexfusion.morphe.Opcode
 import io.github.a092devs.nexfusion.morphe.StringComparisonType
+import io.github.a092devs.nexfusion.morphe.anyInstruction
+import io.github.a092devs.nexfusion.morphe.checkCast
 import io.github.a092devs.nexfusion.morphe.fieldAccess
 import io.github.a092devs.nexfusion.morphe.findFieldDirect
 import io.github.a092devs.nexfusion.morphe.findMethodDirect
@@ -151,8 +153,16 @@ internal object SideNavRailContentFingerprint : Fingerprint(
 )
 
 private val themeBackgroundFilters = listOf(
-    opcode(Opcode.CHECK_CAST),
-    opcode(Opcode.IGET_OBJECT, location = MatchAfterImmediately()),
+    checkCast("L"),
+    anyInstruction(
+        opcode(Opcode.IGET_OBJECT),
+        methodCall(
+            opcode = Opcode.INVOKE_VIRTUAL,
+            parameters = listOf(),
+            returnType = "L",
+        ),
+        location = MatchAfterImmediately(),
+    ),
     methodCall(
         opcode = Opcode.INVOKE_VIRTUAL,
         parameters = listOf(),
@@ -544,6 +554,22 @@ internal object BottomNavRowHeightFingerprint : Fingerprint(
 internal val bottomNavRowHeightMethodRef = findMethodDirect {
     BottomNavRowHeightFingerprint.instructionMatches[2].instruction.methodRef!!
 }
+
+/**
+ * Total height of the bottom navigation bar (50dp row + system navigation bar inset).
+ * Matches upstream BottomNavBarHeightFingerprint.
+ */
+internal object BottomNavBarHeightFingerprint : Fingerprint(
+    filters = listOf(
+        fieldAccess(
+            opcode = Opcode.SGET,
+            definingClass = "Lcom/reddit/widget/bottomnav/",
+            type = "I",
+        ),
+        literal(50f, location = MatchAfterWithin(15)),
+        opcode(Opcode.ADD_FLOAT_2ADDR, location = MatchAfterWithin(5)),
+    ),
+)
 
 internal object BottomNavButtonFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC, AccessFlags.FINAL),

@@ -26,6 +26,7 @@ import io.github.a092devs.nexfusion.morphe.music.layout.applemusicartwork.AppleM
 import io.github.a092devs.nexfusion.morphe.music.layout.buttons.navigation.NavigationBar
 import io.github.a092devs.nexfusion.morphe.music.layout.captions.DisableAutoCaptions
 import io.github.a092devs.nexfusion.morphe.music.layout.glassmenus.GlassMenus
+import io.github.a092devs.nexfusion.morphe.music.layout.gradienteffects.GradientEffects
 import io.github.a092devs.nexfusion.morphe.music.layout.hide.flyoutmenu.HideFlyoutMenuComponents
 import io.github.a092devs.nexfusion.morphe.music.layout.miniplayer.EnableForcedMiniplayer
 import io.github.a092devs.nexfusion.morphe.music.layout.startpage.ChangeStartPage
@@ -318,6 +319,7 @@ val YTMusicPatches = arrayOf(
     DisableDRCAudio,
     PlayAlbumSongs,
     GlassMenus,
+    GradientEffects,
     LoopVideo,
     PauseWhenMuted,
     PlaylistTrackTap,

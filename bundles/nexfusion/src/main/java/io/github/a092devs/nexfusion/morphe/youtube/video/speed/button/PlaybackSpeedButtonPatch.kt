@@ -1,7 +1,6 @@
 package io.github.a092devs.nexfusion.morphe.youtube.video.speed.button
 
 import app.morphe.extension.youtube.videoplayer.PlaybackSpeedDialogButton
-import io.github.a092devs.nexfusion.patches.R
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.InputType
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.TextPreference
@@ -9,10 +8,7 @@ import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.noTit
 import io.github.a092devs.nexfusion.morphe.youtube.layout.buttons.overlay.addPlayerOverlayPreferences
 import io.github.a092devs.nexfusion.morphe.youtube.layout.player.buttons.addPlayerBottomButton
 import io.github.a092devs.nexfusion.morphe.youtube.layout.player.buttons.playerOverlayButtonsHook
-import io.github.a092devs.nexfusion.morphe.youtube.misc.playercontrols.ControlInitializer
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playercontrols.LegacyPlayerControls
-import io.github.a092devs.nexfusion.morphe.youtube.misc.playercontrols.addLegacyBottomControl
-import io.github.a092devs.nexfusion.morphe.youtube.misc.playercontrols.initializeLegacyBottomControl
 import io.github.a092devs.nexfusion.morphe.youtube.video.information.VideoInformationPatch
 import io.github.a092devs.nexfusion.morphe.youtube.video.information.userSelectedPlaybackSpeedHook
 import io.github.a092devs.nexfusion.morphe.youtube.video.information.videoSpeedChangedHook
@@ -41,14 +37,6 @@ val PlaybackSpeedButton = patch(
     )
 
     addPlayerBottomButton(PlaybackSpeedDialogButton::initializeButton)
-
-    addLegacyBottomControl(R.layout.morphe_playback_speed_dialog_button)
-    initializeLegacyBottomControl(
-        ControlInitializer(
-            R.id.morphe_playback_speed_dialog_button_container,
-            PlaybackSpeedDialogButton::initializeLegacyButton
-        )
-    )
 
     videoSpeedChangedHook.add { PlaybackSpeedDialogButton.videoSpeedChanged(it) }
     userSelectedPlaybackSpeedHook.add { PlaybackSpeedDialogButton.videoSpeedChanged(it) }
