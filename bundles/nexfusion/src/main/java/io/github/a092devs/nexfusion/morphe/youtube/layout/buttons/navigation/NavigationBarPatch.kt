@@ -709,6 +709,116 @@ val NavigationBar = patch(
             }
         }
     }
+
+    // Toolbar buttons (hide search, chat, create, notifications, and settings onClick)
+    runCatching {
+        val pendingEnum = ThreadLocal<String?>()
+        val imageViewField = ::toolBarImageViewField.field
+        ToolBarButtonFingerprint.hookMethod(scopedHook(::toolBarEnumLookupMethod.method) {
+            after { param ->
+                pendingEnum.set((param.result as? Enum<*>)?.name)
+            }
+        })
+        ToolBarButtonFingerprint.hookMethod {
+            before {
+                pendingEnum.remove()
+            }
+            after { param ->
+                val enumName = pendingEnum.get()
+                pendingEnum.remove()
+                if (enumName != null) {
+                    val imageView = runCatching { imageViewField.get(param.thisObject) as? android.widget.ImageView }.getOrNull()
+                    val parentView = imageView?.parent as? View
+                    if (imageView != null && parentView != null) {
+                        NavigationBarPatch.hideChatButton(enumName, parentView, imageView)
+                        NavigationBarPatch.hideCreateButton(enumName, parentView, imageView)
+                        NavigationBarPatch.hideNotificationButton(enumName, parentView, imageView)
+                        NavigationBarPatch.hideSearchButton(enumName, parentView, imageView)
+                        NavigationBarPatch.setToolbarSettingsOnClickListener(enumName, parentView, imageView)
+                        runCatching {
+                            app.morphe.extension.youtube.patches.ChannelSearchPatch.setSearchButtonView(
+                                enumName, parentView, imageView
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }.onFailure {
+        io.github.a092devs.nexfusion.PatcherLog.error(it) { "NexFusionNav: ToolBarButtonFingerprint hook failed" }
+    }
+
+    // Hide old search button (Library tab / Disable layout update)
+    runCatching {
+        val menuItemImplClasses = listOfNotNull(
+            runCatching { classLoader.loadClass("androidx.appcompat.view.menu.MenuItemImpl") }.getOrNull(),
+            runCatching { classLoader.loadClass("com.android.internal.view.menu.MenuItemImpl") }.getOrNull(),
+        )
+        val setShowAsActionMethods = menuItemImplClasses.mapNotNull { cls ->
+            runCatching { cls.getMethod("setShowAsAction", Int::class.javaPrimitiveType) }.getOrNull()
+        }
+        if (setShowAsActionMethods.isNotEmpty()) {
+            val hideOldSearchHook: HookDsl<IScopedHookCallback>.() -> Unit = {
+                before { param ->
+                    if (innerDepth == 0) {
+                        NavigationBarPatch.hideOldSearchButton(
+                            param.thisObject as android.view.MenuItem,
+                            param.args[0] as Int
+                        )
+                        param.result = null
+                    }
+                }
+            }
+            OldSearchButtonVisibilityFingerprint.hookMethod(
+                scopedHook(*setShowAsActionMethods.map { it to hideOldSearchHook }.toTypedArray())
+            )
+        }
+    }.onFailure {
+        io.github.a092devs.nexfusion.PatcherLog.error(it) { "NexFusionNav: OldSearchButtonVisibilityFingerprint hook failed" }
+    }
+
+    // Hide microphone button in search results
+    runCatching {
+        val setOnClick = View::class.java.getMethod(
+            "setOnClickListener", View.OnClickListener::class.java
+        )
+        SearchResultButtonVisibilityFingerprint.hookMethod(scopedHook(setOnClick) {
+            after { param ->
+                if (innerDepth == 0) {
+                    (param.thisObject as? View)?.let { NavigationBarPatch.hideMicrophoneButton(it) }
+                }
+            }
+        })
+    }.onFailure {
+        io.github.a092devs.nexfusion.PatcherLog.error(it) { "NexFusionNav: SearchResultButtonVisibilityFingerprint hook failed" }
+    }
+
+    // Filter/reorder toolbar proto buttons
+    runCatching {
+        val iteratorMethod = java.util.AbstractList::class.java.getMethod("iterator")
+        val handledLists = ThreadLocal<MutableSet<Any>>()
+        TopBarRendererSecondaryFilterFingerprint.hookMethod {
+            before { handledLists.set(java.util.Collections.newSetFromMap(java.util.IdentityHashMap())) }
+            after { handledLists.remove() }
+        }
+        TopBarRendererSecondaryFilterFingerprint.hookMethod(scopedHook(iteratorMethod) {
+            before { param ->
+                if (innerDepth != 0) return@before
+                @Suppress("UNCHECKED_CAST")
+                val list = param.thisObject as? MutableList<com.google.protobuf.MessageLite> ?: return@before
+                val seen = handledLists.get() ?: return@before
+                if (!seen.add(list)) return@before
+                if (list.isNotEmpty() && list.first() is com.google.protobuf.MessageLite) {
+                    runCatching {
+                        NavigationBarPatch.modifyToolbarButtons(list)
+                        NavigationBarPatch.applyToolbarButtonsOrder(list)
+                    }
+                }
+            }
+        })
+    }.onFailure {
+        io.github.a092devs.nexfusion.PatcherLog.error(it) { "NexFusionNav: TopBarRendererSecondaryFilterFingerprint hook failed" }
+    }
 }
 
 private val pivotBytesExtractorCache = java.util.concurrent.ConcurrentHashMap<Class<*>, (Any) -> ByteArray>()

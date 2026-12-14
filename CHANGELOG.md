@@ -7,6 +7,14 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.54
+
+- **YouTube**
+    - Fixed the **Hide search button** option in the top toolbar.
+    - Updated **SponsorBlock** to use a single player button for voting and creating segments, and kept the skip button positioned above player controls on all screens.
+    - Fixed **Ambient mode** Shorts status bar blending and **Hide status bar** height handling on YouTube `21.49+`.
+    - Removed the deprecated `DisableRenderNextPatch` to match upstream changes.
+
 ## 5.1.53
 
 - **YouTube**

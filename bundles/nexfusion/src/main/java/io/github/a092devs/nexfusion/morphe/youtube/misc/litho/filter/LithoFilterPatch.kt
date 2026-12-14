@@ -2,7 +2,7 @@ package io.github.a092devs.nexfusion.morphe.youtube.misc.litho.filter
 
 import io.github.a092devs.nexfusion.morphe.shared.misc.litho.context.conversionContextPatch
 import io.github.a092devs.nexfusion.morphe.shared.misc.litho.filter.sharedLithoFilterPatch
-import io.github.a092devs.nexfusion.morphe.youtube.misc.litho.rendernext.disableRenderNextPatch
+import io.github.a092devs.nexfusion.morphe.youtube.misc.fix.imagegradient.FixImageGradientEdges
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.VersionCheck
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_15_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.verticalscroll.FixVerticalScroll
@@ -15,6 +15,6 @@ val LithoFilter = sharedLithoFilterPatch(
         FixVerticalScroll,
         VersionCheck,
         conversionContextPatch,
-        disableRenderNextPatch,
+        FixImageGradientEdges,
     )
 }
