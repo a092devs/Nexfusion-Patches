@@ -7,6 +7,23 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.56
+
+- **YouTube Music**
+    - **Navigation bar**: Fixed **Navigation buttons order** showing an empty list, wired the navigation Settings button tap/long-press actions, and fixed hiding top-bar buttons (such as Ask Music and Samples).
+    - **Playlist track tap action**: Fixed the patch hooks so tapping a playlist or album track can play just that track or add it to the queue.
+    - **Hide flyout menu components**: Added support for hiding the like/dislike buttons container in the flyout menu.
+    - **SponsorBlock**: Added saving/updating segments when downloading tracks for offline playback.
+    - **Scrobbling**: Added the ListenBrainz API URL option.
+- **YouTube**
+    - **Disable chapter skip double tap**: Fixed the patch hooks so disabling two-finger double-tap chapter skipping works properly.
+    - **Navigation bar**: Improved compatibility when creating and converting navigation bar buttons, and added the option to hide the You button.
+    - **SponsorBlock**: Added support for saving/removing segments on offline downloaded videos.
+- **Reddit**
+    - **Start as guest**: Added support for skipping forced login prompts on newer Reddit versions.
+    - **Sanitize sharing links**: Added support for disabling short links on newer Reddit versions.
+    - **Hide suspension banner**: Fixed the patch to follow its toggle setting instead of always hiding the banner.
+
 ## 5.1.55
 
 - **YouTube Music**

@@ -11,6 +11,7 @@ import io.github.a092devs.nexfusion.HookDsl
 import io.github.a092devs.nexfusion.IScopedHookCallback
 import io.github.a092devs.nexfusion.hookMethod
 import io.github.a092devs.nexfusion.morphe.setExtensionIsPatchIncluded
+import io.github.a092devs.nexfusion.morphe.shared.misc.proto.asBundleMessageLite
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.NonInteractivePreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceScreenPreference
@@ -49,6 +50,7 @@ val NavigationBar = patch(
         SwitchPreference("morphe_hide_create_button"),
         SwitchPreference("morphe_hide_subscriptions_button"),
         SwitchPreference("morphe_hide_notifications_button"),
+        SwitchPreference("morphe_hide_you_button"),
         SwitchPreference("morphe_show_search_button"),
         SwitchPreference("morphe_show_watch_later_button"),
         SwitchPreference("morphe_show_settings_button"),
@@ -451,8 +453,9 @@ val NavigationBar = patch(
         PivotBarRendererFingerprint.hookMethod {
             before { param ->
                 val obj = param.args[0] ?: return@before
-                NavigationBarPatch.createPivotBarItems(obj)
-                val converted = (obj as? com.google.protobuf.MessageLite)?.let {
+                val msg = asBundleMessageLite(obj) ?: obj
+                NavigationBarPatch.createPivotBarItems(msg)
+                val converted = asBundleMessageLite(obj)?.let {
                     ClassicSubscriptionsLayoutPatch.convertIconOnlyPivotBarItem(it)
                 }
                 if (converted != null && pivotBarParseMethod != null && pivotBarDefaultInstance != null) {
@@ -474,7 +477,7 @@ val NavigationBar = patch(
         PivotBarIconOnlyRendererFingerprint.hookMethod {
             before { param ->
                 val obj = param.args[0] ?: return@before
-                NavigationBarPatch.createIconOnlyPivotBarItems(obj)
+                NavigationBarPatch.createIconOnlyPivotBarItems(asBundleMessageLite(obj) ?: obj)
             }
         }
     }

@@ -669,7 +669,16 @@ val PortedHideSuspensionBanner = patch(
     use = false,
 ) {
     val target = ShouldShowSuspendedBannerFingerprint.memberOrNull ?: return@patch
-    XposedBridge.hookMethod(target, XC_MethodReplacement.returnConstant(false))
+    XposedBridge.hookMethod(
+        target,
+        object : XC_MethodHook() {
+            override fun beforeHookedMethod(param: MethodHookParam) {
+                if (app.morphe.extension.reddit.patches.HideSuspensionBannerPatch.hideSuspensionBanner()) {
+                    param.result = false
+                }
+            }
+        },
+    )
 }
 
 val PortedHideCommunityHighlights = patch(

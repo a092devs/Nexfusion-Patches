@@ -112,7 +112,8 @@ val Scrobbling = patch(
                     summaryKey = "morphe_music_scrobbling_delay_seconds_summary",
                     tag = SeekBarPreference::class.java,
                     selectable = true
-                )
+                ),
+                TextPreference("morphe_music_listenbrainz_api_url")
             ),
             sorting = Sorting.UNSORTED
         ),

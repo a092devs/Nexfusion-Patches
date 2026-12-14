@@ -32,6 +32,8 @@ var is_21_04_or_greater : Boolean = false
     private set
 var is_21_05_or_greater : Boolean = false
     private set
+var is_21_11_or_greater : Boolean = false
+    private set
 var is_21_15_or_greater : Boolean = false
     private set
 var is_21_18_or_greater : Boolean = false
@@ -72,6 +74,8 @@ var is_21_47_or_greater : Boolean = false
     private set
 var is_21_49_or_greater : Boolean = false
     private set
+var is_21_50_or_greater : Boolean = false
+    private set
 
 val VersionCheck = patch {
     val versionName = appContext.packageManager
@@ -93,6 +97,7 @@ val VersionCheck = patch {
     is_21_03_or_greater = isEqualsOrGreaterThan("21.03.000")
     is_21_04_or_greater = isEqualsOrGreaterThan("21.04.000")
     is_21_05_or_greater = isEqualsOrGreaterThan("21.05.000")
+    is_21_11_or_greater = isEqualsOrGreaterThan("21.11.000")
     is_21_15_or_greater = isEqualsOrGreaterThan("21.15.000")
     is_21_18_or_greater = isEqualsOrGreaterThan("21.18.000")
     is_21_21_or_greater = isEqualsOrGreaterThan("21.21.00")
@@ -113,4 +118,5 @@ val VersionCheck = patch {
     is_21_46_or_greater = isEqualsOrGreaterThan("21.46.00")
     is_21_47_or_greater = isEqualsOrGreaterThan("21.47.00")
     is_21_49_or_greater = isEqualsOrGreaterThan("21.49.00")
+    is_21_50_or_greater = isEqualsOrGreaterThan("21.50.000")
 }

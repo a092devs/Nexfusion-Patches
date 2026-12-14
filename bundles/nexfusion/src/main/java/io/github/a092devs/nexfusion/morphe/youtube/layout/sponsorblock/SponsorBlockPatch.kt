@@ -148,6 +148,7 @@ val SponsorBlock = patch(
                     selectable = true
                 ),
                 SwitchPreference("morphe_sb_toast_on_whitelisted_channel", summary = true),
+                SwitchPreference("morphe_sb_offline_segments", summary = true),
                 TextPreference(
                     key = null,
                     titleKey = "morphe_sb_settings_ie_title",
@@ -184,6 +185,16 @@ val SponsorBlock = patch(
         SeekFingerprint.hookMethod {
             before { param ->
                 SponsorBlockUtils.onVideoSeek(param.args[0] as Long)
+            }
+        }
+    }
+
+    runCatching {
+        io.github.a092devs.nexfusion.morphe.youtube.interaction.downloads.OfflineVideoEndpointFingerprint.hookMethod {
+            before { param ->
+                val videoId = param.args.getOrNull(2) as? String
+                val action = param.args.getOrNull(3) as? Enum<*>
+                YouTubeSponsorBlockConfig.offlineVideoAction(videoId, action)
             }
         }
     }

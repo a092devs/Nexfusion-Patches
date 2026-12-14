@@ -16,9 +16,11 @@ import app.morphe.extension.shared.Logger
 import app.morphe.extension.shared.ResourceType as ExtResourceType
 import app.morphe.extension.shared.ResourceUtils
 import app.morphe.extension.shared.settings.preference.SeekBarPreference
+import io.github.a092devs.nexfusion.compat.XC_MethodHook
 import io.github.a092devs.nexfusion.compat.XC_MethodReplacement
 import io.github.a092devs.nexfusion.compat.XposedBridge
 import io.github.a092devs.nexfusion.hookMethod
+import io.github.a092devs.nexfusion.morphe.shared.misc.proto.asBundleMessageLite
 import io.github.a092devs.nexfusion.morphe.findFieldDirect
 import io.github.a092devs.nexfusion.morphe.AccessFlags
 import io.github.a092devs.nexfusion.morphe.Fingerprint
@@ -327,6 +329,7 @@ val NavigationBar = patch(
                                 }
                             }
                             ExtNavBar.hideNavigationButton(view)
+                            ExtNavBar.setNavigationSettingsButton(view)
                             MusicGlassNavigationBar.navigationTabCreated(view)
                         }
                     }
@@ -441,14 +444,28 @@ val NavigationBar = patch(
         val isPresentMethod = optionalField?.type?.let {
             runCatching { it.getMethod("isPresent") }.getOrNull()
         }
+        val rendererField = optionalField?.let { optField ->
+            topBarClass.declaredConstructors.firstNotNullOfOrNull { ctor ->
+                val params = ctor.parameterTypes
+                val optIdx = params.indexOf(optField.type)
+                if (optIdx > 0) {
+                    val rendererType = params[optIdx - 1]
+                    topBarClass.declaredFields.singleOrNull { it.type == rendererType }
+                } else null
+            }
+        }?.apply { isAccessible = true }
 
         TopBarMenuItemImageViewFingerprint.hookMethod {
             after { param ->
                 val view = param.result as? View ?: return@after
-                val opt = optionalField?.get(param.thisObject) ?: return@after
-                val isPresent = isPresentMethod?.invoke(opt) as? Boolean ?: false
+                val opt = optionalField?.get(param.thisObject)
+                val isPresent = opt != null && (isPresentMethod?.invoke(opt) as? Boolean ?: false)
                 if (isPresent) {
                     ExtNavBar.hideActivityButton(view)
+                }
+                val renderer = rendererField?.get(param.thisObject)
+                if (renderer != null) {
+                    ExtNavBar.hideTopBarButton(view, asBundleMessageLite(renderer) ?: renderer)
                 }
             }
         }

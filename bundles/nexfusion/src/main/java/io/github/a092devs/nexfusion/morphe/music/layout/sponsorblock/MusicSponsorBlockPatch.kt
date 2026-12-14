@@ -203,6 +203,17 @@ val MusicSponsorBlock = patch(
     }
 
     runCatching {
+        MusicOfflineVideoEndpointFingerprint.hookMethod {
+            before { param ->
+                val videoId = param.args.firstOrNull() as? String
+                MusicSponsorBlockConfig.offlineVideoAdded(videoId)
+            }
+        }
+    }.onFailure {
+        Logger.printException({ "MusicSponsorBlock: OfflineVideoEndpoint hook failed" }, it)
+    }
+
+    runCatching {
         MusicRemoveOfflineTrackFingerprint.hookMethod {
             before { param ->
                 val videoId = param.args.firstOrNull() as? String

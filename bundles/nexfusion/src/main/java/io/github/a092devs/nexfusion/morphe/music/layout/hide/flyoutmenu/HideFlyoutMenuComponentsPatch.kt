@@ -1,12 +1,28 @@
 package io.github.a092devs.nexfusion.morphe.music.layout.hide.flyoutmenu
 
+import android.view.View
+import app.morphe.extension.music.patches.HideFlyoutMenuComponentsPatch as ExtHideFlyout
 import app.morphe.extension.music.patches.components.PlayerFlyoutMenuComponentsFilter
+import app.morphe.extension.shared.Logger
+import app.morphe.extension.shared.ResourceType as ExtResourceType
+import app.morphe.extension.shared.ResourceUtils
+import io.github.a092devs.nexfusion.hookMethod
+import io.github.a092devs.nexfusion.morphe.Fingerprint
+import io.github.a092devs.nexfusion.morphe.ResourceType
 import io.github.a092devs.nexfusion.morphe.music.misc.litho.filter.LithoFilter
 import io.github.a092devs.nexfusion.morphe.music.misc.settings.PreferenceScreen
+import io.github.a092devs.nexfusion.morphe.resourceLiteral
 import io.github.a092devs.nexfusion.morphe.shared.misc.litho.filter.addLithoFilter
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceScreenPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
 import io.github.a092devs.nexfusion.patch
+import io.github.a092devs.nexfusion.scopedHook
+
+internal object EndButtonsContainerFingerprint : Fingerprint(
+    filters = listOf(
+        resourceLiteral(ResourceType.ID, "end_buttons_container"),
+    ),
+)
 
 val HideFlyoutMenuComponents = patch(
     name = "Hide flyout menu components",
@@ -57,6 +73,24 @@ val HideFlyoutMenuComponents = patch(
             ),
         )
     )
+
+    runCatching {
+        val findViewById = View::class.java.getMethod("findViewById", Int::class.javaPrimitiveType)
+        val endButtonsId = ResourceUtils.getIdentifier(ExtResourceType.ID, "end_buttons_container")
+        if (endButtonsId != 0) {
+            EndButtonsContainerFingerprint.hookMethod(
+                scopedHook(findViewById) {
+                    after { param ->
+                        if (innerDepth == 0 && (param.args[0] as? Int) == endButtonsId) {
+                            (param.result as? View)?.let { ExtHideFlyout.hideLikeDislikeContainer(it) }
+                        }
+                    }
+                },
+            )
+        }
+    }.onFailure {
+        Logger.printException({ "HideFlyoutMenuComponents: EndButtonsContainer hook failed" }, it)
+    }
 
     addLithoFilter(PlayerFlyoutMenuComponentsFilter())
 }
