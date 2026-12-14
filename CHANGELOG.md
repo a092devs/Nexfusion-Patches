@@ -7,6 +7,21 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.55
+
+- **YouTube Music**
+    - **SponsorBlock**: Segments now show in the miniplayer progress bar and over the already-played portion of the seekbar.
+    - **Glass Miniplayer**: Improved button alignment in the miniplayer.
+    - **Third-party lyrics**: Fixed the SpicyLyrics provider name.
+    - **Glass menus**: Fixed missing backgrounds on wide sheet buttons.
+- **YouTube**
+    - **Add to queue**: Fixed opening the native queue from the player overlay.
+    - **Hide ads**: Fixed the You tab History shelf being hidden when showing a playlist with "Hide YouTube Premium promotions" enabled.
+    - **AI channel filter**: Fixed the report dialog failing after leaving and returning to the app.
+    - **Glass menus**: Fixed missing backgrounds on wide sheet buttons.
+- **General**
+    - Fixed Morphe dialogs failing or crashing when the app is left or recreated.
+
 ## 5.1.54
 
 - **YouTube**

@@ -49,6 +49,27 @@ internal object MusicTimeBarOnMeasureFingerprint : Fingerprint(
     )
 )
 
+internal object MiniPlayerTimeBarDrawFingerprint : Fingerprint(
+    name = "onDraw",
+    returnType = "V",
+    parameters = listOf("Landroid/graphics/Canvas;"),
+    filters = listOf(
+        fieldAccess(
+            opcode = Opcode.IGET_OBJECT,
+            type = "Landroid/graphics/Rect;",
+        ),
+        methodCall(
+            definingClass = "Landroid/graphics/Rect;",
+            name = "height",
+            returnType = "I",
+        ),
+        methodCall(
+            definingClass = "Landroid/graphics/Canvas;",
+            name = "drawCircle",
+        ),
+    )
+)
+
 internal object MusicOfflineVideoEndpointFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
     returnType = "V",
@@ -80,6 +101,10 @@ internal object MusicRemoveOfflineTrackActionFingerprint : Fingerprint(
 
 private val musicTimeBarRectField = findFieldDirect {
     MusicTimeBarOnMeasureFingerprint.instructionMatches.last().instruction.fieldRef!!
+}
+
+private val miniPlayerTimeBarRectField = findFieldDirect {
+    MiniPlayerTimeBarDrawFingerprint.instructionMatches.first().instruction.fieldRef!!
 }
 
 val MusicSponsorBlock = patch(
@@ -156,6 +181,25 @@ val MusicSponsorBlock = patch(
         }
     } catch (t: Throwable) {
         Logger.printException({ "MusicSponsorBlock: TimeBar hook failed" }, t)
+    }
+
+    runCatching {
+        val timeBarSuper = MusicTimeBarDrawFingerprint.method.declaringClass.superclass
+        val miniRectField = ::miniPlayerTimeBarRectField.field.apply { isAccessible = true }
+
+        MiniPlayerTimeBarDrawFingerprint.hookMethod {
+            after { param ->
+                if (timeBarSuper != null && param.thisObject.javaClass.superclass != timeBarSuper) {
+                    return@after
+                }
+                val rect = miniRectField.get(param.thisObject) as? Rect ?: return@after
+                val canvas = param.args[0] as? Canvas ?: return@after
+                MusicSponsorBlockConfig.setSeekbarRectangle(rect)
+                MusicSponsorBlockConfig.drawSegmentTimeBars(canvas)
+            }
+        }
+    }.onFailure {
+        Logger.printException({ "MusicSponsorBlock: MiniPlayerTimeBar hook failed" }, it)
     }
 
     runCatching {
