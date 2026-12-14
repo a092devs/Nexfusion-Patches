@@ -6,12 +6,10 @@ import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterImmedia
 import io.github.a092devs.nexfusion.morphe.Opcode
 import io.github.a092devs.nexfusion.morphe.fieldAccess
 import io.github.a092devs.nexfusion.morphe.findFieldDirect
+import io.github.a092devs.nexfusion.morphe.findMethodDirect
 import io.github.a092devs.nexfusion.morphe.methodCall
 import io.github.a092devs.nexfusion.morphe.newInstance
 import io.github.a092devs.nexfusion.patch
-
-private const val SHORT_URL_ERROR_CLASS =
-    "Lcom/reddit/sharing/data/source/remote/RemoteGqlSharingDataSource\$ShortUrlError;"
 
 internal object GetShortUrlFingerprint : Fingerprint(
     returnType = "Ljava/lang/Object;",
@@ -20,7 +18,6 @@ internal object GetShortUrlFingerprint : Fingerprint(
         newInstance("Lcom/reddit/sharing/data/source/remote/RemoteGqlSharingDataSource\$getShortUrl\$1;"),
         fieldAccess(
             opcode = Opcode.SGET_OBJECT,
-            definingClass = SHORT_URL_ERROR_CLASS,
             name = "UNKNOWN_ERROR",
         ),
         methodCall(
@@ -33,6 +30,10 @@ internal object GetShortUrlFingerprint : Fingerprint(
 
 private val unknownErrorField = findFieldDirect {
     GetShortUrlFingerprint.instructionMatches[1].instruction.fieldRef!!
+}
+
+private val unknownErrorWrapperCtor = findMethodDirect {
+    GetShortUrlFingerprint.instructionMatches[2].instruction.methodRef!!
 }
 
 // Ported from MorpheApp/morphe-patches (GPL-3.0).
@@ -58,17 +59,11 @@ val SanitizeSharingLinks = patch(
 
     runCatching {
         val unknownError = ::unknownErrorField.field.apply { isAccessible = true }.get(null)
-        val errorCtor = unknownError.javaClass.enclosingClass?.declaredClasses?.firstNotNullOfOrNull { cls ->
-            cls.declaredConstructors.singleOrNull {
-                it.parameterCount == 1 && it.parameterTypes[0] == unknownError.javaClass
-            }
-        }?.apply { isAccessible = true }
-        if (errorCtor != null) {
-            GetShortUrlFingerprint.hookMethod {
-                before { param ->
-                    if (app.morphe.extension.reddit.patches.SanitizeSharingLinksPatch.disableShortLinks()) {
-                        param.result = errorCtor.newInstance(unknownError)
-                    }
+        val errorCtor = ::unknownErrorWrapperCtor.constructor.apply { isAccessible = true }
+        GetShortUrlFingerprint.hookMethod {
+            before { param ->
+                if (app.morphe.extension.reddit.patches.SanitizeSharingLinksPatch.disableShortLinks()) {
+                    param.result = errorCtor.newInstance(unknownError)
                 }
             }
         }

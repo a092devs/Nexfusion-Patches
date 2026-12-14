@@ -7,6 +7,21 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.57
+
+- **Reddit**
+    - **Sanitize sharing links**: Fixed `unknownErrorField` lookup failing on newer Reddit versions (such as `2026.49.0`).
+- **YouTube**
+    - **Hide layout components**: Fixed community posts in the feed not being hidden when RenderNext is enabled.
+    - **Hide ads**: Fixed shelves in the You tab being hidden when **Hide YouTube Premium promotions** is enabled.
+    - **Spoof video streams**: Improved diagnostic logging for unreadable SABR request bodies.
+    - Updated Litho host touch and content-description hooks for upstream `ViewGroup` compatibility.
+- **YouTube Music**
+    - **Android Auto**: Improved Home loading, startup, and search behavior.
+    - Updated Litho content-description hook for upstream `ViewGroup` compatibility.
+- **Settings**
+    - Fixed the search bar height on settings sub-pages being too tall.
+
 ## 5.1.56
 
 - **YouTube Music**

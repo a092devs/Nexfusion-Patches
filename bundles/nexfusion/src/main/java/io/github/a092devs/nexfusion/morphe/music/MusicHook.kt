@@ -155,7 +155,7 @@ val ReturnYouTubeDislike = patch(
             CharSequence::class.java,
             object : io.github.a092devs.nexfusion.compat.XC_MethodHook() {
                 override fun beforeHookedMethod(param: MethodHookParam) {
-                    val host = param.thisObject as? com.facebook.litho.ComponentHost ?: return
+                    val host = param.thisObject as? android.view.ViewGroup ?: return
                     param.args[0] = app.morphe.extension.music.patches.ReturnYouTubeDislikePatch
                         .onComponentHostContentDescription(host, param.args[0] as? CharSequence)
                 }

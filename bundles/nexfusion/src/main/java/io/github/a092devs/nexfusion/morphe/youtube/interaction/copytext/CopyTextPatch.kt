@@ -1,8 +1,8 @@
 package io.github.a092devs.nexfusion.morphe.youtube.interaction.copytext
 
 import android.view.MotionEvent
+import android.view.ViewGroup
 import app.morphe.extension.youtube.patches.CopyTextPatch
-import com.facebook.litho.ComponentHost
 import io.github.a092devs.nexfusion.morphe.Fingerprint
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.textcomponent.hookSpannableStringOverride
@@ -40,7 +40,7 @@ val CopyText = patch(
     runCatching {
         ComponentHostDispatchTouchEventFingerprint.hookMethod {
             before { param ->
-                val host = param.thisObject as? ComponentHost ?: return@before
+                val host = param.thisObject as? ViewGroup ?: return@before
                 val event = param.args[0] as? MotionEvent ?: return@before
                 CopyTextPatch.onComponentHostTouch(host, event)
             }
