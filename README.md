@@ -39,20 +39,20 @@ You don't need to install files manually — **NexFusion** downloads and updates
 ## Supported Apps
 
 <details open>
-<summary><b>Core Apps (9 Targets)</b> — <i>YouTube, YouTube Music, Spotify, Reddit, Google Photos, Google Maps, Gboard, Gmail, Google Discover</i></summary>
+<summary><b>Core Apps (9 Targets)</b> — <i>Gboard, Gmail, Google Discover, Google Maps, Google Photos, Reddit, Spotify, YouTube, YouTube Music</i></summary>
 <br>
 
 | App | Package | What's Included |
 |---|---|---|
-| **YouTube** | `com.google.android.youtube` | Ad-free playback, SponsorBlock, background play, DeArrow, swipe controls, custom speed/quality, miniplayer, ambient mode, hide layout clutter |
-| **YouTube Music** | `com.google.android.apps.youtube.music` | Ad-free audio, background play, lyrics, glass navigation bar, hide upgrade prompts |
-| **Spotify** | `com.spotify.music` | Skip/mute ads, hide upsells and Premium tab, clean share links, show unavailable tracks |
-| **Reddit** | `com.reddit.frontpage` | Hide ads, remove subreddit & profile NSFW warning dialogs, clean share links, Redgifs audio, custom feed sorting, separate search button |
-| **Google Photos** | `com.google.android.apps.photos` | Unlimited original-quality backup spoofing |
-| **Google Maps** | `com.google.android.apps.maps` | Hide sponsored pins/ads, unlock high refresh rate, AMOLED black theme |
 | **Gboard** | `com.google.android.inputmethod.latin` | Rounded keys, Google Sans Flex font, AI writing tools, voice typing, OCR scan, clipboard & emoji improvements |
 | **Gmail** | `com.google.android.gm` | Hide promotional ad cards in your inbox |
 | **Google (Discover)** | `com.google.android.googlequicksearchbox` | Hide sponsored cards and shopping ads |
+| **Google Maps** | `com.google.android.apps.maps` | Hide sponsored pins/ads, unlock high refresh rate, AMOLED black theme |
+| **Google Photos** | `com.google.android.apps.photos` | Unlimited original-quality backup spoofing |
+| **Reddit** | `com.reddit.frontpage` | Hide ads, remove subreddit & profile NSFW warning dialogs, clean share links, Redgifs audio, custom feed sorting, separate search button |
+| **Spotify** | `com.spotify.music` | Skip/mute ads, hide upsells and Premium tab, clean share links, show unavailable tracks |
+| **YouTube** | `com.google.android.youtube` | Ad-free playback, SponsorBlock, background play, DeArrow, swipe controls, custom speed/quality, miniplayer, ambient mode, hide layout clutter |
+| **YouTube Music** | `com.google.android.apps.youtube.music` | Ad-free audio, background play, lyrics, glass navigation bar, hide upgrade prompts |
 
 </details>
 
