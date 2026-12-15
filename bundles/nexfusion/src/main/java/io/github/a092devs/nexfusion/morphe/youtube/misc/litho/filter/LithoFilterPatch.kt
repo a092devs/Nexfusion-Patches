@@ -16,5 +16,6 @@ val LithoFilter = sharedLithoFilterPatch(
         VersionCheck,
         conversionContextPatch,
         FixImageGradientEdges,
+        RenderNextFilter,
     )
 }

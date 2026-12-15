@@ -8,6 +8,8 @@
     <string name="patch_desc_anonymous_profile_viewing">Visits user profiles without appearing in \'Who viewed your profile\'.</string>
     <string name="patch_name_apple_music_artwork">Apple Music artwork</string>
     <string name="patch_desc_apple_music_artwork">Replaces standard album artwork with animated high-resolution Apple Music artwork.</string>
+    <string name="patch_name_apple_music_player">Apple Music player</string>
+    <string name="patch_desc_apple_music_player">Adds an option to show song artwork edge to edge at the top of the player, like the Apple Music player.</string>
     <string name="patch_name_block_screenshot_detection">Block screenshot detection</string>
     <string name="patch_desc_block_screenshot_detection">Stops Instagram from notifying people when you take screenshots or screen recordings.</string>
     <string name="patch_name_block_telemetry_trackers">Block Telemetry &amp; Trackers</string>
@@ -255,4 +257,6 @@
     <string name="patch_desc_manual_video_quality">Replaces the preset quality tiers with manual per-resolution selection and Auto.</string>
     <string name="patch_name_fix_offline_playback_loop">Fix offline playback loop</string>
     <string name="patch_desc_fix_offline_playback_loop">Fixes infinite retry, state desync, and cellular pause loops during offline playback.</string>
+    <string name="patch_name_force_system_language">Force system language</string>
+    <string name="patch_desc_force_system_language">Forces Morphe patch strings and dialogs to use the device system language.</string>
 </resources>

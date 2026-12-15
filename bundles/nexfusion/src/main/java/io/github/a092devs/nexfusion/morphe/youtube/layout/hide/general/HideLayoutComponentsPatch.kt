@@ -2,7 +2,10 @@
 
 package io.github.a092devs.nexfusion.morphe.youtube.layout.hide.general
 
+import android.graphics.drawable.Drawable
+import android.net.Uri
 import android.view.View
+import android.widget.ImageView
 import app.morphe.extension.shared.ResourceUtils.getDimenIdentifier
 import app.morphe.extension.shared.ResourceUtils.getIdIdentifier
 import app.morphe.extension.shared.ResourceUtils.getLayoutIdentifier
@@ -33,6 +36,7 @@ import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.Prefe
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.TextPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.screenInfoPreferenceCategory
+import io.github.a092devs.nexfusion.morphe.shared.misc.textcomponent.hookSpannableStringOverride
 import io.github.a092devs.nexfusion.morphe.shared.misc.textcomponent.textComponentPatch
 import io.github.a092devs.nexfusion.morphe.youtube.insertLiteralOverride
 import io.github.a092devs.nexfusion.morphe.youtube.layout.buttons.navigation.NavigationBar
@@ -557,7 +561,7 @@ val HideLayoutComponents = patch(
         ::showFloatingMicrophoneButtonMethods.dexMethodList.forEach { method ->
             method.hookMethod {
                 before { param ->
-                    if (!LayoutComponentsFilter.hideFloatingMicrophoneButton(true)) {
+                    if (LayoutComponentsFilter.hideFloatingMicrophoneButton(false)) {
                         (param.args[1] as? View)?.visibility = View.GONE
                         val root = param.args[0] as? View
                         if (root != null) {
@@ -575,9 +579,34 @@ val HideLayoutComponents = patch(
     // layout.content_pill
     // layout.bar
 
-    // TODO hide YouTube Doodles
+    // Hide YouTube Doodles.
+    runCatching {
+        val inDoodleHook = ThreadLocal<Boolean>()
+        YouTubeDoodlesImageViewFingerprint.hookMethod(
+            scopedHook(
+                org.luckypray.dexkit.wrap.DexMethod(
+                    "Landroid/widget/ImageView;->setImageDrawable(Landroid/graphics/drawable/Drawable;)V"
+                ).toMember()
+            ) {
+                before { param ->
+                    if (inDoodleHook.get() == true) return@before
+                    val imageView = param.thisObject as? ImageView ?: return@before
+                    inDoodleHook.set(true)
+                    try {
+                        LayoutComponentsFilter.setDoodleDrawable(imageView, param.args[0] as? Drawable)
+                    } finally {
+                        inDoodleHook.remove()
+                    }
+                    param.result = null
+                }
+            }
+        )
+    }
 
-    // TODO hide view count
+    // Hide view count on channel pages.
+    hookSpannableStringOverride { _, text ->
+        LayoutComponentsFilter.modifyVideoMetadataText(null, text)
+    }
 
     // region hide filter bar
     // dimen.filter_bar_height
@@ -619,7 +648,18 @@ val HideLayoutComponents = patch(
 
     // TODO hide channel tab
 
-    // TODO hide search term thumbnails
+    // Hide search term thumbnails.
+    runCatching {
+        ::searchTermThumbnailLoaderMethods.dexMethodList.forEach { loaderMethod ->
+            CreateSearchSuggestionsFingerprint.hookMethod(scopedHook(loaderMethod.toMember()) {
+                before { param ->
+                    val imageView = param.args.getOrNull(0) as? View ?: return@before
+                    val uri = param.args.getOrNull(1) as? Uri
+                    param.args[1] = LayoutComponentsFilter.hideSearchTermThumbnails(imageView, uri)
+                }
+            })
+        }
+    }
 
 
     // region hide live chat tooltips
@@ -640,7 +680,37 @@ val HideLayoutComponents = patch(
 
     // endregion
 
-    // TODO hide account menu
+    // Hide account menu.
+    runCatching {
+        AccountListFingerprint.hookMethod(scopedHook(::accountListSetTextMethod.member) {
+            after { param ->
+                LayoutComponentsFilter.hideAccountTopItem(
+                    param.thisObject as? View,
+                    param.args.getOrNull(0) as? CharSequence
+                )
+            }
+        })
+    }
+    runCatching {
+        AccountMenuFingerprint.hookMethod(scopedHook(::accountMenuSetTextMethod.member) {
+            after { param ->
+                LayoutComponentsFilter.hideAccountBottomItemModern(
+                    param.args.getOrNull(0) as? View,
+                    param.args.getOrNull(1) as? CharSequence
+                )
+            }
+        })
+    }
+    runCatching {
+        AccountMenuLegacyFingerprint.hookMethod(scopedHook(::accountMenuLegacySetTextMethod.member) {
+            after { param ->
+                LayoutComponentsFilter.hideAccountBottomItemLegacy(
+                    param.args.getOrNull(0) as? View,
+                    param.args.getOrNull(1) as? CharSequence
+                )
+            }
+        })
+    }
 
     // TODO hide snackbar
 

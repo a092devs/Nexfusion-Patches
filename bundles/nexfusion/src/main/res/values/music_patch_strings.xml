@@ -12,8 +12,6 @@
     <string name="patch_desc_disable_dislike_redirection">Prevents skipping to the next track when tapping the dislike button.</string>
     <string name="patch_name_enable_exclusive_audio_playback">Enable exclusive audio playback</string>
     <string name="patch_desc_enable_exclusive_audio_playback">Enables the option to play audio without video.</string>
-    <string name="patch_name_hide_upgrade_button">Hide upgrade button</string>
-    <string name="patch_desc_hide_upgrade_button">Hides the upgrade tab from the pivot bar.</string>
     <string name="patch_name_pause_when_muted">Pause when muted</string>
     <string name="patch_desc_pause_when_muted">Adds an option to pause playback automatically when volume is lowered to zero.</string>
     <string name="patch_name_play_album_songs">Play album songs</string>

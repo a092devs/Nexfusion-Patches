@@ -13,6 +13,7 @@ import io.github.a092devs.nexfusion.morphe.fieldAccess
 import io.github.a092devs.nexfusion.morphe.findFieldDirect
 import io.github.a092devs.nexfusion.morphe.findMethodDirect
 import io.github.a092devs.nexfusion.morphe.findMethodListDirect
+import io.github.a092devs.nexfusion.morphe.literal
 import io.github.a092devs.nexfusion.morphe.methodCall
 import io.github.a092devs.nexfusion.morphe.opcode
 import io.github.a092devs.nexfusion.morphe.resourceLiteral
@@ -176,4 +177,101 @@ internal val liveChatContinuationDataField = findFieldDirect {
 
 internal val liveChatCreateContinuationMethod = findMethodDirect {
     LiveChatControllerStartFingerprint.instructionMatches[3].instruction.methodRef!!
+}
+
+internal object YouTubeDoodlesImageViewFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "Landroid/view/View;",
+    parameters = listOf("L", "L"),
+    filters = listOf(
+        resourceLiteral(ResourceType.ID, "youtube_logo"),
+    ),
+)
+
+internal object CreateSearchSuggestionsFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = listOf("L", "I"),
+    filters = listOf(
+        methodCall(smali = "Ljava/util/Iterator;->next()Ljava/lang/Object;"),
+        literal(0, location = MatchAfterWithin(30)),
+        methodCall(smali = "Landroid/widget/ImageView;->setVisibility(I)V", location = MatchAfterWithin(10)),
+        literal(8, location = MatchAfterWithin(10)),
+        methodCall(smali = "Landroid/widget/ImageView;->setVisibility(I)V", location = MatchAfterWithin(10)),
+        methodCall(smali = "Landroid/widget/ImageView;->setImageDrawable(Landroid/graphics/drawable/Drawable;)V"),
+    ),
+)
+
+internal val searchTermThumbnailLoaderMethods = findMethodListDirect {
+    CreateSearchSuggestionsFingerprint().invokes
+        .filter { it.paramTypeNames == listOf("android.widget.ImageView", "android.net.Uri") }
+        .distinctBy { it.descriptor }
+}
+
+internal object AccountListParentFingerprint : Fingerprint(
+    filters = listOf(
+        resourceLiteral(ResourceType.LAYOUT, "compact_list_item"),
+    ),
+)
+
+internal object AccountListFingerprint : Fingerprint(
+    classFingerprint = AccountListParentFingerprint,
+    accessFlags = listOf(AccessFlags.PROTECTED, AccessFlags.FINAL, AccessFlags.SYNTHETIC),
+    returnType = "V",
+    filters = listOf(
+        resourceLiteral(ResourceType.ATTR, "ytCallToAction"),
+        methodCall(opcode = Opcode.INVOKE_VIRTUAL, name = "setText"),
+    ),
+)
+
+internal val accountListSetTextMethod = findMethodDirect {
+    AccountListFingerprint.instructionMatches.last().instruction.methodRef!!
+}
+
+internal object AccountMenuParentFingerprint : Fingerprint(
+    filters = listOf(
+        resourceLiteral(ResourceType.LAYOUT, "account_compact_link"),
+        opcode(Opcode.CONST_4, location = MatchAfterWithin(5)),
+        opcode(Opcode.INVOKE_VIRTUAL, location = MatchAfterWithin(5)),
+        opcode(Opcode.MOVE_RESULT_OBJECT, location = MatchAfterImmediately()),
+    ),
+)
+
+internal object AccountMenuFingerprint : Fingerprint(
+    classFingerprint = AccountMenuParentFingerprint,
+    returnType = "V",
+    filters = listOf(
+        opcode(Opcode.INVOKE_STATIC),
+        opcode(Opcode.MOVE_RESULT_OBJECT, MatchAfterImmediately()),
+        opcode(Opcode.INVOKE_STATIC, MatchAfterImmediately()),
+        opcode(Opcode.IGET, MatchAfterImmediately()),
+        opcode(Opcode.AND_INT_LIT16, MatchAfterImmediately()),
+    ),
+)
+
+internal val accountMenuSetTextMethod = findMethodDirect {
+    AccountMenuFingerprint.instructionMatches[2].instruction.methodRef!!
+}
+
+internal object AccountMenuLegacyParentFingerprint : Fingerprint(
+    filters = listOf(
+        resourceLiteral(ResourceType.LAYOUT, "compact_link"),
+        opcode(Opcode.CONST_4, location = MatchAfterWithin(5)),
+    ),
+)
+
+internal object AccountMenuLegacyFingerprint : Fingerprint(
+    classFingerprint = AccountMenuLegacyParentFingerprint,
+    returnType = "V",
+    filters = listOf(
+        opcode(Opcode.INVOKE_STATIC),
+        opcode(Opcode.MOVE_RESULT_OBJECT, MatchAfterImmediately()),
+        opcode(Opcode.INVOKE_STATIC, MatchAfterImmediately()),
+        opcode(Opcode.IGET, MatchAfterImmediately()),
+        opcode(Opcode.AND_INT_LIT16, MatchAfterImmediately()),
+    ),
+)
+
+internal val accountMenuLegacySetTextMethod = findMethodDirect {
+    AccountMenuLegacyFingerprint.instructionMatches[2].instruction.methodRef!!
 }

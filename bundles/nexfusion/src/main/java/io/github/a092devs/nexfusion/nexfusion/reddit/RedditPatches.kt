@@ -1183,6 +1183,7 @@ val MediaViewerStatusBarFix = patch(
 
 val RedditPatches = arrayOf(
     RedditSettings,
+    io.github.a092devs.nexfusion.morphe.shared.misc.settings.ForceSystemLanguage,
     DisableScreenshotBanner,
     HighQualityAvatars,
     OpenLinksDirectly,

@@ -12,8 +12,6 @@
     <string name="patch_desc_disable_dislike_redirection">डिसलाइक बटन दबाने पर अगले ट्रैक पर जाने से रोकता है।</string>
     <string name="patch_name_enable_exclusive_audio_playback">सिर्फ़ ऑडियो प्लेबैक चालू करें</string>
     <string name="patch_desc_enable_exclusive_audio_playback">बिना वीडियो के सिर्फ़ ऑडियो चलाने का ऑप्शन चालू करता है।</string>
-    <string name="patch_name_hide_upgrade_button">अपग्रेड बटन छुपाएं</string>
-    <string name="patch_desc_hide_upgrade_button">पिवट बार से अपग्रेड टैब छुपाता है।</string>
     <string name="patch_name_pause_when_muted">म्यूट होने पर पॉज़ करें</string>
     <string name="patch_desc_pause_when_muted">वॉल्यूम ज़ीरो करने पर प्लेबैक अपने आप पॉज़ होने का ऑप्शन जोड़ता है।</string>
     <string name="patch_name_play_album_songs">एल्बम के गाने चलाएं</string>

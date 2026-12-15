@@ -38,7 +38,7 @@ internal object PlayerThumbnailFingerprint : Fingerprint(
     )
 )
 
-private val playerThumbnailField = findFieldDirect {
+internal val playerThumbnailField = findFieldDirect {
     PlayerThumbnailFingerprint.instructionMatches.last().instruction.fieldRef!!
 }
 

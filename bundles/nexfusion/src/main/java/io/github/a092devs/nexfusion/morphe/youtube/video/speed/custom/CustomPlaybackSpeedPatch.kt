@@ -4,11 +4,20 @@ import app.morphe.extension.youtube.patches.components.PlaybackSpeedMenuFilter
 import app.morphe.extension.youtube.patches.playback.speed.CustomPlaybackSpeedPatch
 import app.morphe.extension.youtube.patches.playback.speed.CustomPlaybackSpeedPatch.customPlaybackSpeeds
 import io.github.a092devs.nexfusion.compat.XC_MethodReplacement
+import io.github.a092devs.nexfusion.hookMethod
 import io.github.a092devs.nexfusion.invokeOriginalMethod
+import io.github.a092devs.nexfusion.morphe.AccessFlags
+import io.github.a092devs.nexfusion.morphe.Fingerprint
+import io.github.a092devs.nexfusion.morphe.Opcode
+import io.github.a092devs.nexfusion.morphe.fieldAccess
+import io.github.a092devs.nexfusion.morphe.findMethodDirect
+import io.github.a092devs.nexfusion.morphe.methodCall
+import io.github.a092devs.nexfusion.morphe.opcode
 import io.github.a092devs.nexfusion.morphe.shared.misc.litho.filter.addLithoFilter
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.InputType
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.TextPreference
+import io.github.a092devs.nexfusion.morphe.shared.misc.textcomponent.hookSpannableStringOverride
 import io.github.a092devs.nexfusion.morphe.youtube.misc.litho.filter.LithoFilter
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_20_34_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.recyclerviewtree.addRecyclerViewTreeHook
@@ -18,6 +27,31 @@ import io.github.a092devs.nexfusion.morphe.youtube.shared.SpeedLimiterParentFing
 import io.github.a092devs.nexfusion.morphe.youtube.video.speed.settingsMenuVideoSpeedGroup
 import io.github.a092devs.nexfusion.patch
 import io.github.a092devs.nexfusion.scopedHook
+
+private object TapAndHoldSpeedFingerprint : Fingerprint(
+    name = "run",
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = listOf(),
+    filters = listOf(
+        fieldAccess(opcode = Opcode.IGET_OBJECT, type = "Landroid/os/Handler;"),
+        methodCall(opcode = Opcode.INVOKE_VIRTUAL, smali = "Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V"),
+        methodCall(opcode = Opcode.INVOKE_VIRTUAL, parameters = listOf(), returnType = "Z"),
+        opcode(Opcode.IF_EQZ),
+        fieldAccess(opcode = Opcode.IGET_BOOLEAN, type = "Z"),
+        opcode(Opcode.IF_NEZ),
+        opcode(Opcode.IGET_OBJECT),
+    )
+)
+
+private val tapAndHoldEnabledCheckMethod = findMethodDirect {
+    TapAndHoldSpeedFingerprint.instructionMatches[2].instruction.methodRef!!
+}
+
+private val tapAndHoldSetSpeedMethod = findMethodDirect {
+    TapAndHoldSpeedFingerprint().invokes.firstOrNull { it.paramTypeNames == listOf("float") }
+        ?: error("tapAndHoldSetSpeedMethod not found")
+}
 
 val CustomPlaybackSpeed = patch(
     description = "Adds custom playback speed options.",
@@ -98,7 +132,25 @@ val CustomPlaybackSpeed = patch(
     // Required to check if the playback speed menu is currently shown.
     addLithoFilter(PlaybackSpeedMenuFilter())
 
-    // TODO Custom tap and hold 2x speed.
+    // Custom tap and hold 2x speed.
+    runCatching {
+        TapAndHoldSpeedFingerprint.hookMethod(scopedHook(::tapAndHoldEnabledCheckMethod.member) {
+            after { param ->
+                val orig = param.result as? Boolean ?: return@after
+                param.result = CustomPlaybackSpeedPatch.disableTapAndHoldSpeed(orig)
+            }
+        })
+        TapAndHoldSpeedFingerprint.hookMethod(scopedHook(::tapAndHoldSetSpeedMethod.member) {
+            before { param ->
+                val speed = param.args.getOrNull(0) as? Float ?: return@before
+                if (speed == 2.0f) {
+                    param.args[0] = CustomPlaybackSpeedPatch.getTapAndHoldSpeed()
+                }
+            }
+        })
+    }
+
+    hookSpannableStringOverride(CustomPlaybackSpeedPatch::onSeekEduOverlayLoaded)
 
 }
 

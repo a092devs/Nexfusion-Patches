@@ -8,6 +8,8 @@
     <string name="patch_desc_anonymous_profile_viewing">\'Who viewed your profile\' में दिखे बिना यूज़र्स की प्रोफ़ाइल देखता है।</string>
     <string name="patch_name_apple_music_artwork">Apple Music आर्टवर्क</string>
     <string name="patch_desc_apple_music_artwork">नॉर्मल एल्बम आर्टवर्क की जगह एनिमेटेड हाई-रिज़ॉल्यूशन Apple Music आर्टवर्क दिखाता है।</string>
+    <string name="patch_name_apple_music_player">Apple Music प्लेयर</string>
+    <string name="patch_desc_apple_music_player">प्लेयर के ऊपर किनारे से किनारे तक गाने का आर्टवर्क दिखाने का विकल्प जोड़ता है, बिल्कुल Apple Music प्लेयर की तरह।</string>
     <string name="patch_name_block_screenshot_detection">स्क्रीनशॉट डिटेक्शन ब्लॉक करें</string>
     <string name="patch_desc_block_screenshot_detection">जब आप स्क्रीनशॉट या स्क्रीन रिकॉर्डिंग लेते हैं, तो Instagram को दूसरों को नोटिफ़ाई करने से रोकता है।</string>
     <string name="patch_name_block_telemetry_trackers">टेलीमेट्री और ट्रैकर्स ब्लॉक करें</string>
@@ -255,4 +257,6 @@
     <string name="patch_desc_manual_video_quality">प्रीसेट क्वालिटी टियर्स की जगह हर रिज़ॉल्यूशन को मैनुअली चुनने का ऑप्शन और Auto देता है।</string>
     <string name="patch_name_fix_offline_playback_loop">ऑफ़लाइन प्लेबैक लूप ठीक करें</string>
     <string name="patch_desc_fix_offline_playback_loop">ऑफ़लाइन प्लेबैक के दौरान बार-बार रीट्राई होने, स्टेट डीसिंक और सेलुलर पॉज़ लूप की दिक्कत ठीक करता है।</string>
+    <string name="patch_name_force_system_language">सिस्टम भाषा लागू करें</string>
+    <string name="patch_desc_force_system_language">Morphe पैच के टेक्स्ट और डायलॉग को डिवाइस की सिस्टम भाषा उपयोग करने के लिए बाध्य करता है।</string>
 </resources>

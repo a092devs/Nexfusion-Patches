@@ -12,8 +12,6 @@
     <string name="patch_desc_disable_dislike_redirection">يمنع التخطي إلى المقطع التالي عند النقر على زر عدم الإعجاب.</string>
     <string name="patch_name_enable_exclusive_audio_playback">تفعيل تشغيل الصوت الحصري</string>
     <string name="patch_desc_enable_exclusive_audio_playback">يفعل خيار تشغيل الصوت بدون فيديو.</string>
-    <string name="patch_name_hide_upgrade_button">إخفاء زر الترقية</string>
-    <string name="patch_desc_hide_upgrade_button">يخفي علامة تبويب الترقية من الشريط المحوري.</string>
     <string name="patch_name_pause_when_muted">الإيقاف المؤقت عند كتم الصوت</string>
     <string name="patch_desc_pause_when_muted">يضيف خياراً لإيقاف التشغيل مؤقتاً تلقائياً عند خفض مستوى الصوت إلى الصفر.</string>
     <string name="patch_name_play_album_songs">تشغيل أغاني الألبوم</string>

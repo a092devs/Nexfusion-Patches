@@ -12,8 +12,6 @@
     <string name="patch_desc_disable_dislike_redirection">防止点击“不喜欢”按钮时自动跳转到下一首歌曲。</string>
     <string name="patch_name_enable_exclusive_audio_playback">启用纯音频播放</string>
     <string name="patch_desc_enable_exclusive_audio_playback">启用仅播放音频而不加载视频画面的选项。</string>
-    <string name="patch_name_hide_upgrade_button">隐藏升级按钮</string>
-    <string name="patch_desc_hide_upgrade_button">从底部导航栏隐藏升级会员标签。</string>
     <string name="patch_name_pause_when_muted">静音时自动暂停</string>
     <string name="patch_desc_pause_when_muted">添加选项，当音量调至零时自动暂停播放。</string>
     <string name="patch_name_play_album_songs">播放专辑原曲</string>

@@ -12,6 +12,8 @@ import io.github.a092devs.nexfusion.morphe.resourceLiteral
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.NonInteractivePreference
 import io.github.a092devs.nexfusion.morphe.youtube.layout.buttons.overlay.addPlayerOverlayPreferences
 import io.github.a092devs.nexfusion.patch
+import io.github.a092devs.nexfusion.scopedHook
+import org.luckypray.dexkit.wrap.DexMethod
 
 private object CreatePlayerOverviewFingerprint : Fingerprint(
     returnType = "V",
@@ -31,15 +33,19 @@ val CustomPlayerOverlayOpacity = patch(
             key = "morphe_player_overlay_opacity",
             summaryKey = "morphe_opacity_summary",
             tag = SeekBarPreference::class.java,
+            selectable = true,
         )
     )
 
     val scrimOverlayId = ResourceUtils.getIdIdentifier("scrim_overlay")
-    CreatePlayerOverviewFingerprint.hookMethod {
-        after { param ->
-            val root = param.thisObject as? android.view.View ?: return@after
-            val scrim = root.findViewById<ImageView>(scrimOverlayId) ?: return@after
-            CustomPlayerOverlayOpacityPatch.changeOpacity(scrim)
+    CreatePlayerOverviewFingerprint.hookMethod(
+        scopedHook(DexMethod("Landroid/view/View;->findViewById(I)Landroid/view/View;").toMember()) {
+            after { param ->
+                if (param.args[0] == scrimOverlayId) {
+                    val scrim = param.result as? ImageView ?: return@after
+                    CustomPlayerOverlayOpacityPatch.changeOpacity(scrim)
+                }
+            }
         }
-    }
+    )
 }

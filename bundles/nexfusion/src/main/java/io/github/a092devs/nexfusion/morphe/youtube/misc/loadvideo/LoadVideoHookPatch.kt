@@ -15,7 +15,15 @@ import io.github.a092devs.nexfusion.compat.XposedBridge
 import io.github.a092devs.nexfusion.hookMethod
 import io.github.a092devs.nexfusion.morphe.youtube.misc.commandrouter.CommandRouterHook
 import io.github.a092devs.nexfusion.patch
+import java.lang.ref.WeakReference
 import java.lang.reflect.Method
+
+// Keep strong references to the interface wrappers because LoadVideoPatch only stores WeakReferences.
+@Volatile
+private var activePlayerInterface: LoadVideoPatch.PlayerInterface? = null
+
+@Volatile
+private var activeInlinePlaybackInterface: LoadVideoPatch.InlinePlaybackInterface? = null
 
 val LoadVideoHook = patch(
     name = "LoadVideoHook",
@@ -30,12 +38,12 @@ val LoadVideoHook = patch(
             dismissPlayerMethod.declaringClass,
             object : XC_MethodHook() {
                 override fun afterHookedMethod(param: MethodHookParam) {
-                    val instance = param.thisObject ?: return
-                    LoadVideoPatch.initialize(
-                        LoadVideoPatch.PlayerInterface {
-                            dismissPlayerMethod.invoke(instance)
-                        }
-                    )
+                    val instanceRef = WeakReference(param.thisObject ?: return)
+                    val iface = LoadVideoPatch.PlayerInterface {
+                        instanceRef.get()?.let { dismissPlayerMethod.invoke(it) }
+                    }
+                    activePlayerInterface = iface
+                    LoadVideoPatch.initialize(iface)
                 }
             }
         )
@@ -52,18 +60,18 @@ val LoadVideoHook = patch(
             inlineClass,
             object : XC_MethodHook() {
                 override fun afterHookedMethod(param: MethodHookParam) {
-                    val instance = param.thisObject ?: return
-                    LoadVideoPatch.initializeInlinePlayback(
-                        object : LoadVideoPatch.InlinePlaybackInterface {
-                            override fun patch_blockInlinePlayback(reason: Int) {
-                                blockMethod.invoke(instance, reason)
-                            }
-
-                            override fun patch_unblockInlinePlayback(reason: Int) {
-                                unblockMethod.invoke(instance, reason)
-                            }
+                    val instanceRef = WeakReference(param.thisObject ?: return)
+                    val iface = object : LoadVideoPatch.InlinePlaybackInterface {
+                        override fun patch_blockInlinePlayback(reason: Int) {
+                            instanceRef.get()?.let { blockMethod.invoke(it, reason) }
                         }
-                    )
+
+                        override fun patch_unblockInlinePlayback(reason: Int) {
+                            instanceRef.get()?.let { unblockMethod.invoke(it, reason) }
+                        }
+                    }
+                    activeInlinePlaybackInterface = iface
+                    LoadVideoPatch.initializeInlinePlayback(iface)
                 }
             }
         )

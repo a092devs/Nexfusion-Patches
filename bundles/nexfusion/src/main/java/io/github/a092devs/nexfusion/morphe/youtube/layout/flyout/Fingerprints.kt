@@ -129,6 +129,10 @@ val getSubMessageReference = findMethodDirect {
     FeedFlyoutButtonsInitializerFingerprint.instructionMatches.first().instruction.methodRef!!
 }
 
+val getButtonTextReference = findMethodDirect {
+    FeedFlyoutButtonsInitializerFingerprint.instructionMatches[2].instruction.methodRef!!
+}
+
 val enumIntField =findFieldDirect {
     FeedFlyoutButtonsInitializerFingerprint.instructionMatches[6].instruction.fieldRef!!
 }

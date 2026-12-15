@@ -199,6 +199,7 @@ val SettingsHook = patch(
     val cl = bundle.classLoader
     val musicExtensionPatches = listOf(
         "app.morphe.extension.music.patches.AppleMusicArtworkPatch",
+        "app.morphe.extension.music.patches.AppleMusicPlayerPatch",
         "app.morphe.extension.music.patches.AutoSongVersionPatch",
         "app.morphe.extension.music.patches.CastFixesPatch",
         "app.morphe.extension.music.patches.ChangeHeaderPatch",

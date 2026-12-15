@@ -84,6 +84,7 @@ import io.github.a092devs.nexfusion.morphe.youtube.video.delay.VideoDelay
 import io.github.a092devs.nexfusion.morphe.youtube.video.quality.VideoQuality
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.VersionCheck
 import io.github.a092devs.nexfusion.morphe.youtube.video.speed.PlaybackSpeed
+import io.github.a092devs.nexfusion.morphe.shared.misc.settings.ForceSystemLanguage
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.InputType
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.NonInteractivePreference
@@ -597,6 +598,7 @@ val YouTubePatches = arrayOf(
     HideUpdateScreen,
     CopyText,
     DailyLimit,
+    ForceSystemLanguage,
     // make sure settingsHook at end to build preferences
     SettingsHook,
     FeatureOverride

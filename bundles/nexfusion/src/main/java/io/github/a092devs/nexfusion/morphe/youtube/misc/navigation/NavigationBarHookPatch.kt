@@ -144,6 +144,7 @@ val NavigationBarHook = patch(
                 try {
                     app.morphe.extension.youtube.patches.NavigationBarPatch.setNavigationBarGlass(container)
                     app.morphe.extension.youtube.patches.NavigationBarPatch.setNavigationBarOpaque(container)
+                    app.morphe.extension.youtube.patches.components.ShortsFilter.setBottomBarContainer(container)
                     app.morphe.extension.youtube.patches.NavigationBarPatch.hideNavigationBar(container)
                     app.morphe.extension.youtube.patches.NavigationBarPatch.watchSlimStatusBar(container)
                 } finally {

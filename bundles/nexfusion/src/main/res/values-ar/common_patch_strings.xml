@@ -8,6 +8,8 @@
     <string name="patch_desc_anonymous_profile_viewing">يزور ملفات المستخدمين الشخصية دون الظهور في قسم «من شاهد ملفك الشخصي».</string>
     <string name="patch_name_apple_music_artwork">أغلفة Apple Music</string>
     <string name="patch_desc_apple_music_artwork">يستبدل أغلفة الألبومات القياسية بأغلفة Apple Music المتحركة عالية الدقة.</string>
+    <string name="patch_name_apple_music_player">مشغّل Apple Music</string>
+    <string name="patch_desc_apple_music_player">يضيف خياراً لعرض غلاف الأغنية من الحافة إلى الحافة أعلى المشغّل، مثل مشغّل Apple Music.</string>
     <string name="patch_name_block_screenshot_detection">حظر اكتشاف لقطات الشاشة</string>
     <string name="patch_desc_block_screenshot_detection">يمنع Instagram من إشعار الآخرين عند التقاط لقطات شاشة أو تسجيل الشاشة.</string>
     <string name="patch_name_block_telemetry_trackers">حظر القياس عن بُعد وأدوات التتبع</string>
@@ -255,4 +257,6 @@
     <string name="patch_desc_manual_video_quality">يستبدل مستويات الجودة المحددة مسبقاً بالاختيار اليدوي لكل دقة وخيار «تلقائي».</string>
     <string name="patch_name_fix_offline_playback_loop">إصلاح حلقة التشغيل دون اتصال</string>
     <string name="patch_desc_fix_offline_playback_loop">يصلح حلقات إعادة المحاولة اللانهائية، وعدم تزامن الحالة، وحلقات الإيقاف المؤقت عبر الشبكة الخلوية أثناء التشغيل دون اتصال.</string>
+    <string name="patch_name_force_system_language">فرض لغة النظام</string>
+    <string name="patch_desc_force_system_language">يجبر نصوص وحوارات تصحيحات Morphe على استخدام لغة نظام الجهاز.</string>
 </resources>

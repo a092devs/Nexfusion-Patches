@@ -7,6 +7,23 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.58
+
+- **General**
+  - Added recommended and supported target versions for YouTube, YouTube Music, Reddit, Google Photos, Gboard, Google Maps, and Spotify.
+  - Added per-app **Force system language** patch for YouTube, YouTube Music, and Reddit.
+- **YouTube**
+  - Merged latest upstream Morphe dev fixes and added the **Anonymize DeArrow usage** option.
+  - Fixed a live stream and GL video rendering crash (`SIGILL`) in **Video effects**.
+  - Fixed **Video effects** reporting *"Video ID is unavailable"* and improved **Mark as watched** / flyout menu hook stability.
+  - Fixed **Player overlay opacity**, **Hide Shorts in Home feed**, **Floating microphone**, **YouTube Doodles**, **Search term thumbnails**, **Account menu**, **Shorts navigation bar**, and **Tap & Hold 2x speed**.
+  - Fixed a `LicenseActivity.onCreate` startup crash and removed heavy global view hooks in **Hide ads** to improve launch speed.
+- **YouTube Music**
+  - Added the **Apple Music player** patch for edge-to-edge player artwork.
+  - Removed the obsolete **Hide upgrade button** patch.
+- **Reddit**
+  - Fixed **Navigation bar presets** not responding to clicks.
+
 ## 5.1.57
 
 - **Reddit**

@@ -23,6 +23,7 @@ import io.github.a092devs.nexfusion.morphe.music.interaction.scrobbling.Scrobbli
 import io.github.a092devs.nexfusion.morphe.music.interaction.sonos.SonosCast
 import io.github.a092devs.nexfusion.morphe.music.interaction.soundproof.SoundProof
 import io.github.a092devs.nexfusion.morphe.music.layout.applemusicartwork.AppleMusicArtwork
+import io.github.a092devs.nexfusion.morphe.music.layout.applemusicplayer.AppleMusicPlayer
 import io.github.a092devs.nexfusion.morphe.music.layout.buttons.navigation.NavigationBar
 import io.github.a092devs.nexfusion.morphe.music.layout.captions.DisableAutoCaptions
 import io.github.a092devs.nexfusion.morphe.music.layout.glassmenus.GlassMenus
@@ -33,8 +34,8 @@ import io.github.a092devs.nexfusion.morphe.music.layout.startpage.ChangeStartPag
 import io.github.a092devs.nexfusion.morphe.music.layout.hide.general.HideLayoutComponents
 import io.github.a092devs.nexfusion.morphe.music.layout.lyrics.ThirdPartyLyrics
 import io.github.a092devs.nexfusion.morphe.music.layout.orientation.ForcePortraitOrientation
+import io.github.a092devs.nexfusion.morphe.shared.misc.settings.ForceSystemLanguage
 import io.github.a092devs.nexfusion.morphe.music.layout.sponsorblock.MusicSponsorBlock
-import io.github.a092devs.nexfusion.morphe.music.layout.upgradebutton.HideUpgradeButton
 import io.github.a092devs.nexfusion.morphe.music.misc.album.PlayAlbumSongs
 import io.github.a092devs.nexfusion.morphe.music.misc.audio.drc.DisableDRCAudio
 import io.github.a092devs.nexfusion.morphe.music.misc.backgroundplayback.BackgroundPlayback
@@ -299,7 +300,6 @@ val YTMusicPatches = arrayOf(
     MusicVideoInformation,
     SpoofVideoStreams,
     BackgroundPlayback,
-    HideUpgradeButton,
     NavigationBar,
     HideAds,
     HideLayoutComponents,
@@ -335,6 +335,7 @@ val YTMusicPatches = arrayOf(
     SoundProof,
     Scrobbling,
     AppleMusicArtwork,
+    AppleMusicPlayer,
     SonosCast,
     ReturnYouTubeDislike,
     DisableAudioDucking,
@@ -344,5 +345,6 @@ val YTMusicPatches = arrayOf(
     MediaNotificationControls,
     DisableSwipeToChangeTrack,
     Downloads,
+    ForceSystemLanguage,
     SettingsHook
 )

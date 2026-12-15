@@ -1,6 +1,7 @@
 package io.github.a092devs.nexfusion.nexfusion
 
 import io.github.a092devs.nexfusion.AppPatchInfo
+import io.github.a092devs.nexfusion.AppTarget
 import io.github.a092devs.nexfusion.Patch
 import io.github.a092devs.nexfusion.PatchBundle
 import io.github.a092devs.nexfusion.morphe.music.YTMusicPatches
@@ -21,10 +22,14 @@ object NexFusionPatches : PatchBundle {
         appName: String,
         packageName: String,
         patches: Array<Patch>,
+        targets: List<AppTarget> = emptyList(),
+        appIconColor: Int? = null,
     ) = AppPatchInfo(
         appName,
         packageName,
         arrayOf(ExtensionContextHook, ExtensionResourceHook, *patches),
+        targets = targets,
+        appIconColor = appIconColor,
     )
 
     override val apps = listOf(
@@ -32,17 +37,46 @@ object NexFusionPatches : PatchBundle {
             appName = "YouTube",
             packageName = "com.google.android.youtube",
             patches = YouTubePatches,
+            targets = listOf(
+                AppTarget("21.49.128", experimental = true),
+                AppTarget("21.49.127", experimental = true),
+                AppTarget("21.47.485", experimental = true),
+                AppTarget("21.46.524", experimental = true),
+                AppTarget("21.35.448"),
+                AppTarget("21.28.208"),
+                AppTarget("21.23.492"),
+                AppTarget("20.26.46"),
+            ),
+            appIconColor = 0xFF0033,
         ),
         morpheApp(
             appName = "YT Music",
             packageName = "com.google.android.apps.youtube.music",
             patches = YTMusicPatches,
+            targets = listOf(
+                AppTarget("9.50.51", experimental = true),
+                AppTarget("9.49.54", experimental = true),
+                AppTarget("9.44.56", experimental = true),
+                AppTarget("9.35.54"),
+                AppTarget("9.15.51"),
+            ),
+            appIconColor = 0xFF0000,
         ),
-        morpheApp("Google Photos", "com.google.android.apps.photos", GooglePhotosPatches),
+        AppPatchInfo(
+            appName = "Google Photos",
+            packageName = "com.google.android.apps.photos",
+            patches = GooglePhotosPatches,
+            targets = listOf(
+                AppTarget("8.4.0.1038368332"),
+                AppTarget("8.2.1.1030356022"),
+                AppTarget("8.0.0.1011730683"),
+            ),
+        ),
         AppPatchInfo(
             appName = "Gboard",
             packageName = "com.google.android.inputmethod.latin",
             patches = GboardPatches,
+            targets = listOf(AppTarget("18.8.3.1022711984-release-arm64-v8a")),
         ),
         AppPatchInfo(
             appName = "Gmail",
@@ -58,16 +92,30 @@ object NexFusionPatches : PatchBundle {
             appName = "Google Maps",
             packageName = "com.google.android.apps.maps",
             patches = GoogleMapsPatches,
+            targets = listOf(AppTarget("26.49.00.1032234246")),
         ),
         morpheApp(
             appName = "Reddit",
             packageName = "com.reddit.frontpage",
             patches = RedditPatches,
+            targets = listOf(
+                AppTarget("2026.50.0", experimental = true),
+                AppTarget("2026.49.0", experimental = true),
+                AppTarget("2026.48.2", experimental = true),
+                AppTarget("2026.40.0"),
+                AppTarget("2026.24.0"),
+                AppTarget("2026.10.0"),
+            ),
+            appIconColor = 0xFF4500,
         ),
         AppPatchInfo(
             appName = "Spotify",
             packageName = "com.spotify.music",
             patches = SpotifyPatches,
+            targets = listOf(
+                AppTarget("9.2.8.2987"),
+                AppTarget("9.2.4.2644"),
+            ),
         ),
     )
 }

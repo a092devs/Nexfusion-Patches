@@ -38,7 +38,7 @@ val flyoutPatch = patch(
 
     FeedFlyoutBufferObjectFingerprint.hookMethod {
         before {
-            val map = it.args[1] as Map<*, *>
+            val map = it.args.getOrNull(1) as? Map<*, *> ?: return@before
             FlyoutUtils.extractFlyoutIdFromMap(wrapMap(map))
         }
     }
@@ -65,13 +65,29 @@ val flyoutPatch = patch(
 
     // Track and initialize flyout menu buttons generically.
     val getSubMessageMethod = ::getSubMessageReference.method
+    val getButtonTextMethod = ::getButtonTextReference.method
     val enumIntField = ::enumIntField.field
     val enumMethodCall = ::enumMethodCall.method
+    val currentButtonEnum = ThreadLocal<Enum<*>?>()
 
-    FeedFlyoutButtonsInitializerFingerprint.hookMethod(scopedHook(::getSubMessageReference.method) {
+    FeedFlyoutButtonsInitializerFingerprint.hookMethod(scopedHook(getSubMessageMethod) {
         after {
-            val enumValue = enumMethodCall(null, enumIntField.get(it.result))
-            FlyoutUtils.setCurrentButtonInfo(enumValue as Enum<*>, it.result)
+            val subMsg = it.result ?: return@after
+            val enumVal = runCatching {
+                enumMethodCall(null, enumIntField.get(subMsg)) as? Enum<*>
+            }.getOrNull()
+            currentButtonEnum.set(enumVal)
+        }
+    })
+
+    FeedFlyoutButtonsInitializerFingerprint.hookMethod(scopedHook(getButtonTextMethod) {
+        after {
+            val enumValue = currentButtonEnum.get()
+            currentButtonEnum.remove()
+            if (enumValue != null) {
+                val buttonText = it.result as? CharSequence
+                FlyoutUtils.setCurrentButtonInfo(enumValue, buttonText, buttonText)
+            }
         }
     })
 

@@ -8,6 +8,8 @@
     <string name="patch_desc_anonymous_profile_viewing">访问用户个人资料时不会出现在对方的“谁查看了我的资料”列表中。</string>
     <string name="patch_name_apple_music_artwork">Apple Music 动态封面</string>
     <string name="patch_desc_apple_music_artwork">将标准专辑封面替换为高分辨率动态 Apple Music 封面。</string>
+    <string name="patch_name_apple_music_player">Apple Music 播放器</string>
+    <string name="patch_desc_apple_music_player">添加在播放器顶部全宽显示歌曲封面的选项，效果类似 Apple Music 播放器。</string>
     <string name="patch_name_block_screenshot_detection">阻止截屏检测</string>
     <string name="patch_desc_block_screenshot_detection">阻止 Instagram 在你截屏或录屏时向对方发送通知。</string>
     <string name="patch_name_block_telemetry_trackers">屏蔽遥测与追踪器</string>
@@ -255,4 +257,6 @@
     <string name="patch_desc_manual_video_quality">将预设画质档位替换为按分辨率手动选择和自动模式。</string>
     <string name="patch_name_fix_offline_playback_loop">修复离线播放循环</string>
     <string name="patch_desc_fix_offline_playback_loop">修复离线播放时的无限重试、状态不同步以及蜂窝网络暂停循环问题。</string>
+    <string name="patch_name_force_system_language">强制使用系统语言</string>
+    <string name="patch_desc_force_system_language">强制 Morphe 补丁文本和对话框使用设备系统语言。</string>
 </resources>

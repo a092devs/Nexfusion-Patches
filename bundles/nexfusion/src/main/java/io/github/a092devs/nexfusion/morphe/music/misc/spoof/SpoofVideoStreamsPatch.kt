@@ -453,9 +453,6 @@ val SpoofVideoStreams = patch(
         } ?: videoDetailsClass.declaredFields.first {
             !Modifier.isStatic(it.modifiers) && it.type == String::class.java
         }).apply { isAccessible = true }
-        val videoLengthField = videoDetailsClass.declaredFields.singleOrNull { it.type == Long::class.javaPrimitiveType }?.apply {
-            isAccessible = true
-        }
 
         val videoDetailsFieldOnProto = playerProtoClass.declaredFields.firstOrNull {
             it.type == videoDetailsClass
@@ -487,13 +484,6 @@ val SpoofVideoStreams = patch(
                 val parsedProto = parseFromMethod.invoke(null, playerProtoDefault, bytes) ?: return@before
                 val newStreamingData = getStreamingField.get(parsedProto) ?: return@before
                 getStreamingField.set(playerProto, newStreamingData)
-
-                if (videoLengthField != null) {
-                    val len = SharedSpoofVideoStreamsPatch.getVideoLengthSeconds(videoId)
-                    if (len > 0L) {
-                        videoLengthField.setLong(videoDetails, len)
-                    }
-                }
 
                 val origConfig = playerConfigField.get(playerProto)
                 val origConfigBytes = origConfig?.let { toByteArrayMethod.invoke(it) as? ByteArray }

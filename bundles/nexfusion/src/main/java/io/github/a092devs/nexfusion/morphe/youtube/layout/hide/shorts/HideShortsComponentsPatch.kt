@@ -9,6 +9,10 @@ import io.github.a092devs.nexfusion.compat.XC_MethodReplacement
 import io.github.a092devs.nexfusion.hookMethod
 import io.github.a092devs.nexfusion.morphe.AccessFlags
 import io.github.a092devs.nexfusion.morphe.Fingerprint
+import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterWithin
+import io.github.a092devs.nexfusion.morphe.Opcode
+import io.github.a092devs.nexfusion.morphe.checkCast
+import io.github.a092devs.nexfusion.morphe.findMethodDirect
 import io.github.a092devs.nexfusion.morphe.methodCall
 import io.github.a092devs.nexfusion.morphe.shared.misc.litho.filter.addLithoFilter
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceCategory
@@ -29,6 +33,24 @@ import org.luckypray.dexkit.wrap.DexMethod
 private object ReelSequenceControllerClassFingerprint : Fingerprint(
     filters = listOf(string("Request is already in flight"))
 )
+
+private object ReelWatchFragmentInitPlaybackFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "V",
+    filters = listOf(
+        string("r_fs"),
+        methodCall(
+            opcode = Opcode.INVOKE_VIRTUAL,
+            parameters = listOf("Ljava/lang/String;"),
+            returnType = "V",
+            location = MatchAfterWithin(3)
+        )
+    )
+)
+
+private val reelWatchInitPlaybackCalledMethod = findMethodDirect {
+    ReelWatchFragmentInitPlaybackFingerprint.instructionMatches.last().instruction.methodRef!!
+}
 
 private object ReelSequenceResponseFingerprint : Fingerprint(
     classFingerprint = ReelSequenceControllerClassFingerprint,
@@ -184,8 +206,14 @@ val HideShortsComponents = patch(
         }.onFailure { Logger.printDebug { "HideShortsComponents: disable horizontal swiping unavailable: $it" } }
     }
 
-    // TODO Hide sound button.
-    // TODO Hide the navigation bar.
+    // Hide the navigation bar in Shorts (bottomBarContainer hooked in NavigationBarHookPatch).
+    runCatching {
+        ::reelWatchInitPlaybackCalledMethod.hookMethod {
+            before { param ->
+                ShortsFilter.hidePivotBar(param.args.getOrNull(0) as? String)
+            }
+        }
+    }
 
     // region Disable experimental Shorts flags.
 

@@ -66,17 +66,40 @@ val SettingsHook = patch(
     }
 
     runCatching {
-        val superOnCreateMethod = ::licenseActivitySuperOnCreate.method
-        val superOnCreate = xposed.getInvoker(superOnCreateMethod)
+        val superOnCreate = runCatching {
+            xposed.getInvoker(::licenseActivitySuperOnCreate.method)
+        }.getOrNull()
 
-        ::licenseActivityOnCreateFingerprint.hookMethod(object : XC_MethodReplacement() {
-            override fun replaceHookedMethod(param: XC_MethodHook.MethodHookParam) {
+        val hook = object : XC_MethodHook() {
+            override fun beforeHookedMethod(param: MethodHookParam) {
+                // Prevent original LicenseActivity.onCreate from running (which NPEs on missing license extra).
+                param.result = null
                 val activity = param.thisObject as Activity
                 YouTubeActivityHook.initialize(activity)
                 activity.theme.applyStyle(R.style.ListDividerNull, true)
-                superOnCreate.invokeSpecial(param.thisObject, *param.args)
+                if (superOnCreate != null) {
+                    superOnCreate.invokeSpecial(param.thisObject, *param.args)
+                } else {
+                    val superMethod = activity.javaClass.superclass?.getDeclaredMethod(
+                        "onCreate",
+                        android.os.Bundle::class.java
+                    )?.apply { isAccessible = true }
+                    if (superMethod != null) {
+                        xposed.getInvoker(superMethod).invokeSpecial(param.thisObject, *param.args)
+                    }
+                }
             }
-        })
+        }
+
+        runCatching {
+            ::licenseActivityOnCreateFingerprint.hookMethod(hook)
+        }.onFailure {
+            val licenseCls = classLoader.loadClass("com.google.android.libraries.social.licenses.LicenseActivity")
+            io.github.a092devs.nexfusion.compat.XposedBridge.hookMethod(
+                licenseCls.getDeclaredMethod("onCreate", android.os.Bundle::class.java),
+                hook
+            )
+        }
     }.onFailure {
         android.util.Log.e("NexfusionSettings", "licenseActivityOnCreate failed", it)
     }
