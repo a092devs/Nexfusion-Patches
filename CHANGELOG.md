@@ -7,6 +7,11 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.59
+
+- **YouTube Music**
+  - Fixed a crash (`SIGSEGV` stack overflow) in **Enable forced miniplayer** caused by hooking `Boolean.booleanValue()` inside LSPosed.
+
 ## 5.1.58
 
 - **General**

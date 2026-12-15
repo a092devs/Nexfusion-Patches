@@ -7,8 +7,6 @@ import io.github.a092devs.nexfusion.morphe.music.misc.settings.PreferenceScreen
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
 import io.github.a092devs.nexfusion.morphe.string
 import io.github.a092devs.nexfusion.patch
-import io.github.a092devs.nexfusion.scopedHook
-import org.luckypray.dexkit.wrap.DexMethod
 
 private object MinimizedPlayerFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
@@ -26,14 +24,16 @@ val EnableForcedMiniplayer = patch(
         SwitchPreference("morphe_music_enable_forced_miniplayer", summary = true),
     )
 
+    // Note: Do NOT hook java.lang.Boolean.booleanValue() via Xposed/scopedHook because
+    // LSPosed's own hook dispatcher unboxes Booleans and causes infinite recursion.
     runCatching {
-        MinimizedPlayerFingerprint.hookMethod(
-            scopedHook(DexMethod("Ljava/lang/Boolean;->booleanValue()Z").toMember()) {
-                after { param ->
-                    val original = param.result as? Boolean ?: return@after
-                    param.result = EnableForcedMiniplayerPatch.enableForcedMiniplayerPatch(original)
+        MinimizedPlayerFingerprint.hookMethod {
+            before { param ->
+                for (i in param.args.indices) {
+                    val original = param.args[i] as? Boolean ?: continue
+                    param.args[i] = EnableForcedMiniplayerPatch.enableForcedMiniplayerPatch(original)
                 }
             }
-        )
+        }
     }
 }
