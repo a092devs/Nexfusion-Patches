@@ -390,7 +390,10 @@ val CaptionsInPip = patch(
         PreferenceScreenPreference(
             key = "morphe_captions_screen",
             sorting = PreferenceScreenPreference.Sorting.UNSORTED,
-            preferences = setOf(SwitchPreference("morphe_captions_in_pip")),
+            preferences = setOf(
+                SwitchPreference("morphe_captions_in_pip"),
+                SwitchPreference("morphe_captions_in_miniplayer"),
+            ),
         )
     )
 

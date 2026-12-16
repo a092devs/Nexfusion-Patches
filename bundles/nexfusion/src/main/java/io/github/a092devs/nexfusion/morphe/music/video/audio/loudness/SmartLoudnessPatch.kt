@@ -143,7 +143,6 @@ val SmartLoudness = patch(
     name = "Smart loudness control",
     description = "Adds an option to change the loudness target of loudness normalization from the player menu, " +
         "and to raise the volume of quiet tracks.",
-    use = false,
 ) {
     PreferenceScreen.PLAYER.addPreferences(
         SwitchPreference("morphe_music_smart_loudness", summary = true),

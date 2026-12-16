@@ -50,7 +50,7 @@ private val tapAndHoldEnabledCheckMethod = findMethodDirect {
 
 private val tapAndHoldSetSpeedMethod = findMethodDirect {
     TapAndHoldSpeedFingerprint().invokes.firstOrNull { it.paramTypeNames == listOf("float") }
-        ?: error("tapAndHoldSetSpeedMethod not found")
+        ?: TapAndHoldSpeedFingerprint()
 }
 
 val CustomPlaybackSpeed = patch(
@@ -140,14 +140,17 @@ val CustomPlaybackSpeed = patch(
                 param.result = CustomPlaybackSpeedPatch.disableTapAndHoldSpeed(orig)
             }
         })
-        TapAndHoldSpeedFingerprint.hookMethod(scopedHook(::tapAndHoldSetSpeedMethod.member) {
-            before { param ->
-                val speed = param.args.getOrNull(0) as? Float ?: return@before
-                if (speed == 2.0f) {
-                    param.args[0] = CustomPlaybackSpeedPatch.getTapAndHoldSpeed()
+        val setSpeed = ::tapAndHoldSetSpeedMethod.method
+        if (setSpeed.parameterTypes.size == 1 && setSpeed.parameterTypes[0] == Float::class.javaPrimitiveType) {
+            TapAndHoldSpeedFingerprint.hookMethod(scopedHook(setSpeed) {
+                before { param ->
+                    val speed = param.args.getOrNull(0) as? Float ?: return@before
+                    if (speed == 2.0f) {
+                        param.args[0] = CustomPlaybackSpeedPatch.getTapAndHoldSpeed()
+                    }
                 }
-            }
-        })
+            })
+        }
     }
 
     hookSpannableStringOverride(CustomPlaybackSpeedPatch::onSeekEduOverlayLoaded)

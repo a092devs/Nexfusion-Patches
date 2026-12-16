@@ -10,6 +10,7 @@ import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.PreferenceScree
 import io.github.a092devs.nexfusion.morphe.youtube.video.speed.button.PlaybackSpeedButton
 import io.github.a092devs.nexfusion.morphe.youtube.video.speed.custom.CustomPlaybackSpeed
 import io.github.a092devs.nexfusion.morphe.youtube.video.speed.remember.RememberPlaybackSpeed
+import io.github.a092devs.nexfusion.morphe.youtube.video.speed.shorts.ShortsPlaybackSpeedFlyout
 import io.github.a092devs.nexfusion.patch
 
 /**
@@ -28,6 +29,7 @@ val PlaybackSpeed = patch(
         CustomPlaybackSpeed,
         RememberPlaybackSpeed,
         PlaybackSpeedButton,
+        ShortsPlaybackSpeedFlyout,
     )
 
     setExtensionIsPatchIncluded(VideoInformation::class.java)

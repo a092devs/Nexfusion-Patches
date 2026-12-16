@@ -30,6 +30,7 @@ import io.github.a092devs.nexfusion.morphe.youtube.interaction.channelsearch.Cha
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.copyvideolink.CopyVideoLinkButtonPatch
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.downloads.Downloads
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.markwatched.MarkAsWatched
+import io.github.a092devs.nexfusion.morphe.youtube.interaction.playlistsearch.PlaylistSearch
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.doubletap.disableChapterSkipDoubleTapPatch
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.onthego.onTheGoPatch
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.pictureinpicture.PictureinPictureButton
@@ -50,8 +51,13 @@ import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.endscreencards.Hi
 import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.relatedvideooverlay.HideRelatedVideoOverlay
 import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.rollingnumber.DisableRollingNumberAnimation
 import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.general.HideLayoutComponents
+import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.musicplaylists.HideMusicPlaylists
 import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.player.flyoutmenu.HidePlayerFlyoutMenuComponents
+import io.github.a092devs.nexfusion.morphe.youtube.misc.fix.accessibility.FixAccessibility
+import io.github.a092devs.nexfusion.morphe.youtube.misc.fix.guidecache.FixGuideCache
 import io.github.a092devs.nexfusion.morphe.youtube.misc.fix.imagegradient.FixImageGradientEdges
+import io.github.a092devs.nexfusion.morphe.youtube.misc.fix.litholayout.FixLithoLayoutLoop
+import io.github.a092devs.nexfusion.morphe.youtube.misc.fix.padding.FixPagePadding
 import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.shorts.HideShortsComponents
 import io.github.a092devs.nexfusion.morphe.youtube.layout.shortsautoplay.ShortsAutoplay
 import io.github.a092devs.nexfusion.morphe.youtube.layout.shortsincognito.EnableShortsIncognitoScrolling
@@ -343,13 +349,6 @@ val ReturnYouTubeDislike = patch(
     }
 }
 
-val PlaylistSearch = patch(
-    name = "Playlist search",
-    description = "Adds a button to playlist pages to search the videos of that playlist.",
-    use = false,
-) {
-}
-
 val ReplaySlower = patch(
     name = "Replay slower button",
     description = "Adds options to rewind and play part of the video at a slower speed, with a player button or by swiping left on the video.",
@@ -534,6 +533,7 @@ val YouTubePatches = arrayOf(
     disableChapterSkipDoubleTapPatch,
     VideoQuality,
     HideLayoutComponents,
+    HideMusicPlaylists,
     HidePlayerFlyoutMenuComponents,
     HideEndScreenCards,
     HideAutoplayPreview,
@@ -596,6 +596,10 @@ val YouTubePatches = arrayOf(
     ChangePipActions,
     OpenPostImagesFullscreen,
     HideUpdateScreen,
+    FixAccessibility,
+    FixGuideCache,
+    FixLithoLayoutLoop,
+    FixPagePadding,
     CopyText,
     DailyLimit,
     ForceSystemLanguage,

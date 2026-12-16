@@ -11,6 +11,7 @@ import java.io.IOException;
 public final class AssSession implements AutoCloseable {
     public static final int UNCHANGED = 0;
     public static final int CHANGED = 1;
+    public static final int EMPTY = 2;
     public static final int ERROR = -1;
 
     private AssSession() {}

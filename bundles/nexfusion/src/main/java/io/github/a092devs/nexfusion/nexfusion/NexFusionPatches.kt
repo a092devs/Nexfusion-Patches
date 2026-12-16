@@ -38,6 +38,7 @@ object NexFusionPatches : PatchBundle {
             packageName = "com.google.android.youtube",
             patches = YouTubePatches,
             targets = listOf(
+                AppTarget("21.50.522", experimental = true),
                 AppTarget("21.49.128", experimental = true),
                 AppTarget("21.49.127", experimental = true),
                 AppTarget("21.47.485", experimental = true),
@@ -76,7 +77,10 @@ object NexFusionPatches : PatchBundle {
             appName = "Gboard",
             packageName = "com.google.android.inputmethod.latin",
             patches = GboardPatches,
-            targets = listOf(AppTarget("18.8.3.1022711984-release-arm64-v8a")),
+            targets = listOf(
+                AppTarget("18.8.4.1022711984-release-arm64-v8a"),
+                AppTarget("18.8.3.1022711984-release-arm64-v8a"),
+            ),
         ),
         AppPatchInfo(
             appName = "Gmail",
@@ -92,7 +96,10 @@ object NexFusionPatches : PatchBundle {
             appName = "Google Maps",
             packageName = "com.google.android.apps.maps",
             patches = GoogleMapsPatches,
-            targets = listOf(AppTarget("26.49.00.1032234246")),
+            targets = listOf(
+                AppTarget("26.50.01.1037654286"),
+                AppTarget("26.49.00.1032234246"),
+            ),
         ),
         morpheApp(
             appName = "Reddit",

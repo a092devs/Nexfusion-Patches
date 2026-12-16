@@ -24,6 +24,8 @@ var is_20_47_or_greater : Boolean = false
     private set
 var is_20_49_or_greater : Boolean = false
     private set
+var is_20_51_or_greater : Boolean = false
+    private set
 var is_21_02_or_greater : Boolean = false
     private set
 var is_21_03_or_greater : Boolean = false
@@ -31,6 +33,8 @@ var is_21_03_or_greater : Boolean = false
 var is_21_04_or_greater : Boolean = false
     private set
 var is_21_05_or_greater : Boolean = false
+    private set
+var is_21_07_or_greater : Boolean = false
     private set
 var is_21_11_or_greater : Boolean = false
     private set
@@ -44,7 +48,11 @@ var is_21_23_or_greater : Boolean = false
     private set
 var is_21_26_or_greater : Boolean = false
     private set
+var is_21_28_or_greater : Boolean = false
+    private set
 var is_21_30_or_greater : Boolean = false
+    private set
+var is_21_31_or_greater : Boolean = false
     private set
 var is_21_33_or_greater : Boolean = false
     private set
@@ -93,17 +101,21 @@ val VersionCheck = patch {
     is_20_41_or_greater = isEqualsOrGreaterThan("20.41.00")
     is_20_47_or_greater = isEqualsOrGreaterThan("20.47.00")
     is_20_49_or_greater = isEqualsOrGreaterThan("20.49.00")
+    is_20_51_or_greater = isEqualsOrGreaterThan("20.51.00")
     is_21_02_or_greater = isEqualsOrGreaterThan("21.02.00")
     is_21_03_or_greater = isEqualsOrGreaterThan("21.03.000")
     is_21_04_or_greater = isEqualsOrGreaterThan("21.04.000")
     is_21_05_or_greater = isEqualsOrGreaterThan("21.05.000")
+    is_21_07_or_greater = isEqualsOrGreaterThan("21.07.000")
     is_21_11_or_greater = isEqualsOrGreaterThan("21.11.000")
     is_21_15_or_greater = isEqualsOrGreaterThan("21.15.000")
     is_21_18_or_greater = isEqualsOrGreaterThan("21.18.000")
     is_21_21_or_greater = isEqualsOrGreaterThan("21.21.00")
     is_21_23_or_greater = isEqualsOrGreaterThan("21.23.000")
     is_21_26_or_greater = isEqualsOrGreaterThan("21.26.000")
+    is_21_28_or_greater = isEqualsOrGreaterThan("21.28.000")
     is_21_30_or_greater = isEqualsOrGreaterThan("21.30.000")
+    is_21_31_or_greater = isEqualsOrGreaterThan("21.31.000")
     is_21_33_or_greater = isEqualsOrGreaterThan("21.33.000")
     is_21_35_or_greater = isEqualsOrGreaterThan("21.35.000")
     is_21_36_or_greater = isEqualsOrGreaterThan("21.36.00")

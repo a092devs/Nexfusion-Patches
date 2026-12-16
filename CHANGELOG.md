@@ -7,6 +7,17 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.60
+
+- **YouTube**
+  - Synced latest upstream patches and fixes, including **Show search button in toolbar**.
+- **YouTube Music**
+  - Added **Smart Loudness** normalization support and synced latest upstream fixes.
+- **Reddit**
+  - Synced latest upstream fixes to resolve crashes.
+- **Compatibility**
+  - Updated supported app targets, including **Gboard** and other upstream targets.
+
 ## 5.1.59
 
 - **YouTube Music**
