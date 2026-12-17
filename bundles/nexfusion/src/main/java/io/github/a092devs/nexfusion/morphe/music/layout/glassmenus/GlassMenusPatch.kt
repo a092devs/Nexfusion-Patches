@@ -32,6 +32,7 @@ val GlassMenus = patch(
                 SwitchPreference("morphe_glass_menus", summary = true),
                 NonInteractivePreference(
                     key = "morphe_glass_menus_opacity",
+                    titleKey = "morphe_glass_opacity_title",
                     tag = app.morphe.extension.shared.settings.preference.SeekBarPreference::class.java,
                     selectable = true,
                 ),

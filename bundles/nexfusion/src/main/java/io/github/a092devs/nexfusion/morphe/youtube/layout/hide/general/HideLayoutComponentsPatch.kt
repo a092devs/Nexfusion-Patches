@@ -435,6 +435,7 @@ val HideLayoutComponents = patch(
 //        ),
         PreferenceScreenPreference(
             key = "morphe_hide_account_menu_screen",
+            titleKey = "morphe_hide_account_menu_filter_strings_title",
             sorting = Sorting.UNSORTED,
             preferences = setOf(
                 SwitchPreference("morphe_hide_account_menu"),

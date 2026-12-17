@@ -22,10 +22,6 @@ val EnableDebugging = enableDebuggingPatch(
     hookDoubleFeatureFlag = { !is_20_40_or_greater || is_20_41_or_greater },
     preferenceScreen = PreferenceScreen.MISC,
     additionalDebugPreferences = listOf(
-        SwitchPreference(
-            "morphe_debug_protobuffer",
-            summary = true
-        ),
         ListPreference("morphe_debug_litho"),
         SwitchPreference("morphe_debug_render_next", summary = true),
         SwitchPreference("morphe_debug_save_push_notifications", summary = true),

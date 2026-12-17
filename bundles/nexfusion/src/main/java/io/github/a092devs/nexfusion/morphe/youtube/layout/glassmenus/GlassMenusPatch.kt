@@ -20,6 +20,7 @@ import io.github.a092devs.nexfusion.morphe.youtube.layout.flyout.flyoutPatch
 import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.ambientmode.LithoOnBoundsChangeFingerprint
 import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.ambientmode.LithoOnBoundsChangeLegacyFingerprint
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.VersionCheck
+import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_05_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_30_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.PreferenceScreen
 import io.github.a092devs.nexfusion.patch
@@ -53,6 +54,21 @@ internal object AddToPlaylistCreateViewFingerprint : Fingerprint(
     filters = listOf(resourceLiteral(ResourceType.LAYOUT, "playlist_add_to_fragment"))
 )
 
+internal object AccountSwitcherCreateViewFingerprint : Fingerprint(
+    returnType = "Landroid/view/View;",
+    parameters = listOf("Landroid/content/Context;"),
+    filters = listOf(
+        resourceLiteral(
+            ResourceType.LAYOUT,
+            if (is_21_05_or_greater) "fusion_account_selector_layout_old" else "fusion_account_selector_layout"
+        ),
+        methodCall(
+            smali = "Landroid/view/LayoutInflater;->inflate(ILandroid/view/ViewGroup;)Landroid/view/View;",
+            location = MatchAfterWithin(2)
+        ),
+    )
+)
+
 val GlassMenus = patch(
     name = "Glass menus",
     description = "Adds an option to show menus as frosted glass with blurred backgrounds on Android 12+.",
@@ -71,6 +87,7 @@ val GlassMenus = patch(
                 SwitchPreference("morphe_glass_menus", summary = true),
                 NonInteractivePreference(
                     key = "morphe_glass_menus_opacity",
+                    titleKey = "morphe_glass_opacity_title",
                     tag = app.morphe.extension.shared.settings.preference.SeekBarPreference::class.java,
                     selectable = true,
                 ),
@@ -131,6 +148,15 @@ val GlassMenus = patch(
             after { param ->
                 val view = param.result as? View ?: return@after
                 GlassMenusExt.onAddToPlaylistView(view)
+            }
+        }
+    }
+
+    runCatching {
+        AccountSwitcherCreateViewFingerprint.hookMethod {
+            after { param ->
+                val view = param.result as? View ?: return@after
+                GlassMenusExt.onAccountSwitcherView(view)
             }
         }
     }

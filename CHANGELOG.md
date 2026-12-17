@@ -7,6 +7,17 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.65
+
+- **YouTube**
+  - **Glass menus**: Account switcher on the **You** tab now renders as glass in the dark theme, and glass dialogs keep their window background margins.
+  - **Miniplayer**: Buttons of the glass minimal miniplayer (type 2) now render as glass.
+  - **Hide layout components**: View-count filtering now works for horizontal shelves rendered with RenderNext.
+  - **Theme**: Replaced transparent tabs bar fallback with the theme background color.
+  - **Settings**: Fixed missing titles on the account menu filter screen, player flyout menu screen, and glass menus opacity setting, and removed an obsolete debug toggle.
+- **YouTube Music**
+  - **Settings**: Fixed the missing title on the glass menus opacity setting.
+
 ## 5.1.64
 
 - **YouTube**
