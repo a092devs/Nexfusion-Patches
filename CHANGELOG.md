@@ -7,6 +7,13 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.64
+
+- **YouTube**
+  - **Glass player control buttons**: Improved video blur behind player control buttons when window blur is unavailable, and added frosted glass styling to **SponsorBlock** skip buttons.
+  - **Hide ads & Keyword content filter**: Improved filtering for Premium shelves, Primetime movies, and keyword shelves/posts.
+  - **Interface ambient colors**: Fixed feed cards displaying properly in the light theme.
+
 ## 5.1.63
 
 - **YouTube**

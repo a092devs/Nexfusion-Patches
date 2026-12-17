@@ -34,8 +34,8 @@ private object QuickActionsElementSyntheticFingerprint : Fingerprint(
 
 val GlassPlayerControlButtons = patch(
     name = "Glass player control buttons",
-    description = "Adds an option to draw the background of the player control buttons, of the video time " +
-        "and of the fullscreen quick actions as frosted glass.",
+    description = "Adds an option to draw the background of the player control buttons, of the video time, " +
+        "of the fullscreen quick actions and of the SponsorBlock skip buttons as frosted glass.",
 ) {
     dependsOn(
         PlayerOverlayButtonsSettings,
