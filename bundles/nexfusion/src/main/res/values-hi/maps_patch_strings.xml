@@ -26,4 +26,16 @@
     <string name="patch_desc_hide_maps_in_recents">Recents स्विचर और स्क्रीनशॉट में मैप सामग्री और पते छुपाने के लिए FLAG_SECURE लागू करता है।</string>
     <string name="patch_name_block_update_prompts">अपडेट प्रॉम्प्ट ब्लॉक करें</string>
     <string name="patch_desc_block_update_prompts">Google Maps में इन-ऐप अपडेट जांच और अपडेट प्रॉम्प्ट को रोकता है।</string>
+    <string name="patch_name_spoof_play_store_installer">Play Store इंस्टॉलर स्पूफ</string>
+    <string name="patch_desc_spoof_play_store_installer">ऐप के इंस्टॉलर पैकेज को Google Play Store (com.android.vending) के रूप में दिखाता है।</string>
+    <string name="patch_name_double_back_to_exit">बाहर निकलने के लिए डबल-बैक</string>
+    <string name="patch_desc_double_back_to_exit">गलती से बाहर निकलने से रोकने के लिए मुख्य Maps स्क्रीन पर दो सेकंड के भीतर दो बार बैक दबाना आवश्यक करता है।</string>
+    <string name="patch_name_immersive_fullscreen_mode">इमर्सिव फ़ुलस्क्रीन मोड</string>
+    <string name="patch_desc_immersive_fullscreen_mode">बड़े मैप व्यू के लिए Google Maps में सिस्टम स्टेटस और नेविगेशन बार छुपाता है।</string>
+    <string name="patch_name_night_vision_tint">नाइट-विज़न टिंट</string>
+    <string name="patch_desc_night_vision_tint">कम रोशनी में चमक कम करने के लिए हल्का गर्म एम्बर नाइट-ड्राइविंग ओवरले लागू करता है।</string>
+    <string name="patch_name_suppress_live_update_notifications">लाइव अपडेट सूचनाएं दबाएं</string>
+    <string name="patch_desc_suppress_live_update_notifications">सक्रिय टर्न-बाय-टर्न नेविगेशन सूचनाओं को सुरक्षित रखते हुए प्रचार वाली लाइव अपडेट सूचनाओं को फ़िल्टर करता है।</string>
+    <string name="patch_name_navigation_audio_media_routing">नेविगेशन ऑडियो मीडिया रूटिंग</string>
+    <string name="patch_desc_navigation_audio_media_routing">Google Maps नेविगेशन वॉइस मार्गदर्शन को नेविगेशन स्ट्रीम के बजाय मीडिया ऑडियो स्ट्रीम के माध्यम से रूट करता है।</string>
 </resources>

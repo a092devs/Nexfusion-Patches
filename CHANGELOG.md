@@ -7,6 +7,16 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.62
+
+- **Google Maps**
+  - Added **Spoof Play Store installer** to spoof the installer package to Google Play Store.
+  - Added **Double-back to exit** to require pressing Back twice within two seconds on the main Maps screen.
+  - Added **Immersive fullscreen mode** to hide system status and navigation bars for a larger map viewport.
+  - Added **Night-vision tint** to apply a subtle warm amber night-driving overlay in low-light conditions.
+  - Added **Suppress Live Update notifications** to filter promotional Live Update notifications while preserving active turn-by-turn navigation notifications.
+  - Added **Navigation audio media routing** to route navigation voice guidance through the media audio stream.
+
 ## 5.1.61
 
 - **YouTube**

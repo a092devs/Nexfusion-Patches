@@ -26,4 +26,16 @@
     <string name="patch_desc_hide_maps_in_recents">يطبق FLAG_SECURE لإخفاء محتوى الخريطة والعناوين في مبدّل التطبيقات ولقطات الشاشة.</string>
     <string name="patch_name_block_update_prompts">حظر تنبيهات التحديث</string>
     <string name="patch_desc_block_update_prompts">يمنع فحوصات التحديث داخل التطبيق وتنبيهات التحديث في خرائط Google.</string>
+    <string name="patch_name_spoof_play_store_installer">انتحال مثبّت متجر Play</string>
+    <string name="patch_desc_spoof_play_store_installer">ينتحل حزمة مثبّت التطبيق لتظهر كمتجر Google Play‏ (com.android.vending).</string>
+    <string name="patch_name_double_back_to_exit">الضغط مرتين للخروج</string>
+    <string name="patch_desc_double_back_to_exit">يتطلب الضغط على زر الرجوع مرتين خلال ثانيتين في الشاشة الرئيسية للخرائط لمنع الخروج غير المقصود.</string>
+    <string name="patch_name_immersive_fullscreen_mode">وضع ملء الشاشة الغامر</string>
+    <string name="patch_desc_immersive_fullscreen_mode">يخفي شريط الحالة وشريط التنقل في خرائط Google لتوفير مساحة عرض أكبر للخريطة.</string>
+    <string name="patch_name_night_vision_tint">صبغة الرؤية الليلية</string>
+    <string name="patch_desc_night_vision_tint">يطبق طبقة كهرمانية دافئة خفيفة للقيادة الليلية لتقليل التوهج في الإضاءة المنخفضة.</string>
+    <string name="patch_name_suppress_live_update_notifications">إخفاء إشعارات التحديث المباشر</string>
+    <string name="patch_desc_suppress_live_update_notifications">يصفّي إشعارات التحديث المباشر الترويجية المستمرة مع الحفاظ على إشعارات الملاحة النشطة.</string>
+    <string name="patch_name_navigation_audio_media_routing">توجيه صوت الملاحة عبر الوسائط</string>
+    <string name="patch_desc_navigation_audio_media_routing">يوجه التوجيه الصوتي للملاحة في خرائط Google عبر قناة صوت الوسائط بدلاً من قناة إرشادات الملاحة.</string>
 </resources>

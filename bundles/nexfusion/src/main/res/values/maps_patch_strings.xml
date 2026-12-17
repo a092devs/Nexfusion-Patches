@@ -26,4 +26,16 @@
     <string name="patch_desc_hide_maps_in_recents">Applies FLAG_SECURE to Google Maps windows to hide map content and addresses in the Recents switcher.</string>
     <string name="patch_name_block_update_prompts">Block update prompts</string>
     <string name="patch_desc_block_update_prompts">Suppresses Play Core in-app update checks and update nag prompts in Google Maps.</string>
+    <string name="patch_name_spoof_play_store_installer">Spoof Play Store installer</string>
+    <string name="patch_desc_spoof_play_store_installer">Spoofs the app installer package to Google Play Store (com.android.vending).</string>
+    <string name="patch_name_double_back_to_exit">Double-back to exit</string>
+    <string name="patch_desc_double_back_to_exit">Requires pressing Back twice within two seconds on the main Maps screen to prevent accidental exits.</string>
+    <string name="patch_name_immersive_fullscreen_mode">Immersive fullscreen mode</string>
+    <string name="patch_desc_immersive_fullscreen_mode">Hides system status and navigation bars in Google Maps for a larger map viewport.</string>
+    <string name="patch_name_night_vision_tint">Night-vision tint</string>
+    <string name="patch_desc_night_vision_tint">Applies a subtle warm amber night-driving overlay to reduce glare in low-light conditions.</string>
+    <string name="patch_name_suppress_live_update_notifications">Suppress Live Update notifications</string>
+    <string name="patch_desc_suppress_live_update_notifications">Filters out promotional Live Update ongoing notifications while preserving active turn-by-turn navigation notifications.</string>
+    <string name="patch_name_navigation_audio_media_routing">Navigation audio media routing</string>
+    <string name="patch_desc_navigation_audio_media_routing">Routes Google Maps navigation voice guidance through the media audio stream instead of the navigation guidance stream.</string>
 </resources>

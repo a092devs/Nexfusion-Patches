@@ -26,4 +26,16 @@
     <string name="patch_desc_hide_maps_in_recents">对 Google 地图窗口应用 FLAG_SECURE，以在最近任务切换器中隐藏地图和地址。</string>
     <string name="patch_name_block_update_prompts">屏蔽更新提示</string>
     <string name="patch_desc_block_update_prompts">屏蔽 Google 地图中的应用内更新检查和更新提示。</string>
+    <string name="patch_name_spoof_play_store_installer">伪装 Play Store 安装来源</string>
+    <string name="patch_desc_spoof_play_store_installer">将应用安装程序包名伪装为 Google Play Store (com.android.vending)。</string>
+    <string name="patch_name_double_back_to_exit">双击返回退出</string>
+    <string name="patch_desc_double_back_to_exit">在 Google Maps 主界面需于两秒内连续按两次返回键才能退出，防止误触退出。</string>
+    <string name="patch_name_immersive_fullscreen_mode">沉浸式全屏模式</string>
+    <string name="patch_desc_immersive_fullscreen_mode">在 Google Maps 中隐藏系统状态栏和导航栏以获得更大的地图视野。</string>
+    <string name="patch_name_night_vision_tint">夜视滤镜色调</string>
+    <string name="patch_desc_night_vision_tint">应用柔和的暖琥珀色夜间驾驶遮罩层，减少暗光环境下的眩光。</string>
+    <string name="patch_name_suppress_live_update_notifications">屏蔽实时更新通知</string>
+    <string name="patch_desc_suppress_live_update_notifications">过滤推广性的实时更新常驻通知，同时保留正在进行的逐向导航通知。</string>
+    <string name="patch_name_navigation_audio_media_routing">导航语音媒体通道路由</string>
+    <string name="patch_desc_navigation_audio_media_routing">将 Google Maps 导航语音播报路由至媒体音频流，而非导航引导流。</string>
 </resources>

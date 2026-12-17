@@ -3,19 +3,27 @@ package io.github.a092devs.nexfusion.nexfusion.maps
 // Ported from k4z3x0r/kazexor-patches (https://github.com/k4z3x0r/kazexor-patches, GPL-3.0-or-later).
 
 import android.app.Activity
+import android.app.Notification
+import android.app.NotificationManager
 import android.app.PictureInPictureParams
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.media.AudioAttributes
 import android.net.Uri
 import android.os.Build
+import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
 import android.view.Window
+import android.view.WindowInsets
+import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.webkit.URLUtil
+import android.widget.FrameLayout
 import android.widget.TextView
+import android.widget.Toast
 import io.github.a092devs.nexfusion.compat.XC_MethodHook
 import io.github.a092devs.nexfusion.compat.XC_MethodReplacement
 import io.github.a092devs.nexfusion.compat.XposedBridge
@@ -664,6 +672,199 @@ val MapsBlockUpdatePrompts = patch(
     }
 }
 
+val MapsSpoofPlayInstaller = patch(
+    name = "Spoof Play Store installer",
+    description = "Spoofs the app installer package to Google Play Store (com.android.vending).",
+    use = false,
+) {
+    runCatching {
+        val apmClass = classLoader.loadClass("android.app.ApplicationPackageManager")
+        XposedBridge.hookAllMethods(
+            apmClass,
+            "getInstallerPackageName",
+            object : XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    val pkg = param.args.firstOrNull() as? String ?: return
+                    if (pkg == "com.google.android.apps.maps") {
+                        param.result = "com.android.vending"
+                    }
+                }
+            }
+        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            XposedBridge.hookAllMethods(
+                apmClass,
+                "getInstallSourceInfo",
+                object : XC_MethodHook() {
+                    override fun afterHookedMethod(param: MethodHookParam) {
+                        val pkg = param.args.firstOrNull() as? String ?: return
+                        if (pkg != "com.google.android.apps.maps") return
+                        val orig = param.result ?: return
+                        runCatching {
+                            XposedHelpers.setObjectField(orig, "mInstallingPackageName", "com.android.vending")
+                            XposedHelpers.setObjectField(orig, "mInitiatingPackageName", "com.android.vending")
+                        }
+                    }
+                }
+            )
+        }
+    }
+}
+
+val MapsDoubleBackToExit = patch(
+    name = "Double-back to exit",
+    description = "Requires pressing Back twice within two seconds on the main Maps screen to prevent accidental exits.",
+    use = false,
+) {
+    var lastBackPressMs = 0L
+    runCatching {
+        XposedBridge.hookAllMethods(
+            Activity::class.java,
+            "onBackPressed",
+            object : XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    val activity = param.thisObject as? Activity ?: return
+                    if (!activity.isTaskRoot) return
+                    val now = SystemClock.elapsedRealtime()
+                    if (now - lastBackPressMs > 2000L) {
+                        lastBackPressMs = now
+                        Toast.makeText(activity, "Press back again to exit", Toast.LENGTH_SHORT).show()
+                        param.result = null
+                    }
+                }
+            }
+        )
+    }
+}
+
+val MapsImmersiveMode = patch(
+    name = "Immersive fullscreen mode",
+    description = "Hides system status and navigation bars in Google Maps for a larger map viewport.",
+    use = false,
+) {
+    runCatching {
+        XposedBridge.hookAllMethods(
+            Activity::class.java,
+            "onWindowFocusChanged",
+            object : XC_MethodHook() {
+                override fun afterHookedMethod(param: MethodHookParam) {
+                    val hasFocus = param.args.firstOrNull() as? Boolean ?: false
+                    if (!hasFocus) return
+                    val activity = param.thisObject as? Activity ?: return
+                    val window = activity.window ?: return
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        window.insetsController?.let { controller ->
+                            controller.hide(WindowInsets.Type.systemBars())
+                            controller.systemBarsBehavior =
+                                WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                        }
+                    } else {
+                        @Suppress("DEPRECATION")
+                        window.decorView.systemUiVisibility = (
+                            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                                or View.SYSTEM_UI_FLAG_FULLSCREEN
+                                or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                            )
+                    }
+                }
+            }
+        )
+    }
+}
+
+val MapsNightVisionTint = patch(
+    name = "Night-vision tint",
+    description = "Applies a subtle warm amber night-driving overlay to reduce glare in low-light conditions.",
+    use = false,
+) {
+    val overlayTag = "nexfusion_maps_night_vision_overlay"
+    runCatching {
+        XposedBridge.hookAllMethods(
+            Activity::class.java,
+            "onResume",
+            object : XC_MethodHook() {
+                override fun afterHookedMethod(param: MethodHookParam) {
+                    val activity = param.thisObject as? Activity ?: return
+                    val decor = activity.window?.decorView as? ViewGroup ?: return
+                    if (decor.findViewWithTag<View>(overlayTag) != null) return
+                    val overlay = View(activity).apply {
+                        tag = overlayTag
+                        setBackgroundColor(Color.argb(36, 255, 140, 0))
+                        isClickable = false
+                        isFocusable = false
+                        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                    }
+                    decor.addView(
+                        overlay,
+                        FrameLayout.LayoutParams(
+                            FrameLayout.LayoutParams.MATCH_PARENT,
+                            FrameLayout.LayoutParams.MATCH_PARENT,
+                        )
+                    )
+                }
+            }
+        )
+    }
+}
+
+val MapsSuppressLiveUpdateNotification = patch(
+    name = "Suppress Live Update notifications",
+    description = "Filters out promotional Live Update ongoing notifications while preserving active turn-by-turn navigation notifications.",
+    use = false,
+) {
+    runCatching {
+        XposedBridge.hookAllMethods(
+            NotificationManager::class.java,
+            "notify",
+            object : XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    val notification = param.args.firstOrNull { it is Notification } as? Notification ?: return
+                    val channelId = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        notification.channelId.orEmpty()
+                    } else {
+                        ""
+                    }
+                    if (channelId.contains("navigation", ignoreCase = true) ||
+                        channelId.contains("turn_by_turn", ignoreCase = true)
+                    ) {
+                        return
+                    }
+                    val extras = notification.extras ?: return
+                    val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
+                    val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
+                    if (title.contains("Live Update", ignoreCase = true) ||
+                        text.contains("Live Update", ignoreCase = true) ||
+                        channelId.contains("live_update", ignoreCase = true)
+                    ) {
+                        param.result = null
+                    }
+                }
+            }
+        )
+    }
+}
+
+val MapsNavigationAudioChannel = patch(
+    name = "Navigation audio media routing",
+    description = "Routes Google Maps navigation voice guidance through the media audio stream instead of the navigation guidance stream.",
+    use = false,
+) {
+    runCatching {
+        XposedBridge.hookAllMethods(
+            AudioAttributes.Builder::class.java,
+            "setUsage",
+            object : XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    val usage = param.args.firstOrNull() as? Int ?: return
+                    if (usage == AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE) {
+                        param.args[0] = AudioAttributes.USAGE_MEDIA
+                    }
+                }
+            }
+        )
+    }
+}
+
 val GoogleMapsPatches = arrayOf(
     MapsHideAds,
     MapsHighRefreshRate,
@@ -680,6 +881,12 @@ val GoogleMapsPatches = arrayOf(
     MapsDisablePip,
     MapsRecentsPrivacyShield,
     MapsBlockUpdatePrompts,
+    MapsSpoofPlayInstaller,
+    MapsDoubleBackToExit,
+    MapsImmersiveMode,
+    MapsNightVisionTint,
+    MapsSuppressLiveUpdateNotification,
+    MapsNavigationAudioChannel,
 )
 
 private fun View.scanAndCollapseAdView() {
