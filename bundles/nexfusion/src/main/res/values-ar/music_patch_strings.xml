@@ -26,6 +26,8 @@
     <string name="patch_desc_scrobbling">يضيف تكامل تسجيل الاستماع لمزامنة المقاطع المشغلة مع حسابات Last.fm و ListenBrainz.</string>
     <string name="patch_name_sonos_cast">البث إلى Sonos</string>
     <string name="patch_desc_sonos_cast">يضيف الاكتشاف والبث المباشر إلى مكبرات وأجهزة Sonos المحلية.</string>
+    <string name="morphe_music_sonos_cast_title">البث إلى Sonos</string>
+    <string name="morphe_music_sonos_cast_summary">إظهار مكبرات صوت Sonos المحلية في قائمة البث.</string>
     <string name="patch_name_soundproof">SoundProof</string>
     <string name="patch_desc_soundproof">يضيف مانع الذكاء الاصطناعي SoundProof لاكتشاف المقاطع المولدة بالذكاء الاصطناعي وكتمها.</string>
     <string name="patch_name_third_party_lyrics">كلمات الأغاني من طرف ثالث</string>

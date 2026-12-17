@@ -75,6 +75,7 @@ val SponsorBlock = patch(
         SwitchPreference("morphe_sb_enabled", summary = true),
         PreferenceCategory(
             key = "morphe_sb_appearance_category",
+            titleKey = "morphe_appearance_title",
             sorting = PreferenceScreenPreference.Sorting.UNSORTED,
             preferences = setOf(
                 ListPreference("morphe_sb_chapters"),
@@ -114,6 +115,7 @@ val SponsorBlock = patch(
             preferences = setOf(
                 TextPreference(
                     key = "morphe_sb_create_new_segment_step",
+                    titleKey = "morphe_time_adjustment_step_title",
                     tag = SponsorBlockSegmentStepPreference::class.java,
                     inputType = InputType.NUMBER
                 ),
@@ -126,6 +128,7 @@ val SponsorBlock = patch(
         ),
         PreferenceCategory(
             key = "morphe_sb_general",
+            titleKey = "morphe_general_title",
             sorting = PreferenceScreenPreference.Sorting.UNSORTED,
             preferences = setOf(
                 SwitchPreference("morphe_sb_toast_on_connection_error", titleKey = "morphe_toast_on_connection_error_title", summary = true),
@@ -136,6 +139,7 @@ val SponsorBlock = patch(
                 ),
                 TextPreference(
                     key = "morphe_sb_private_user_id_Do_Not_Share",
+                    titleKey = "morphe_private_user_id_title",
                     tag = SponsorBlockPrivateUserIdPreference::class.java,
                 ),
                 NonInteractivePreference(

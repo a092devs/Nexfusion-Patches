@@ -101,6 +101,7 @@ val NavigationBar = patch(
         SwitchPreference("morphe_navigation_bar_glass", summary = true),
         NonInteractivePreference(
             key = "morphe_navigation_bar_glass_opacity",
+            titleKey = "morphe_glass_opacity_title",
             tag = app.morphe.extension.shared.settings.preference.SeekBarPreference::class.java,
             selectable = true
         ),

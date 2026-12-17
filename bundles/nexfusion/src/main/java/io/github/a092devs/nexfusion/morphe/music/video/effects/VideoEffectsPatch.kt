@@ -32,7 +32,7 @@ val VideoEffects = patch(
             tag = app.morphe.extension.shared.settings.preference.VideoEffectCustomEffectsPreference::class.java,
             selectable = true
         ),
-        SwitchPreference("morphe_music_video_effect_menu"),
+        SwitchPreference("morphe_music_video_effect_menu", titleKey = "morphe_show_video_effect_menu_title", summary = true),
     )
 
     setExtensionIsPatchIncluded(VideoEffectsExt::class.java)

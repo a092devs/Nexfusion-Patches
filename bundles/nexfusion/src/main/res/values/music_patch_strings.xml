@@ -26,6 +26,8 @@
     <string name="patch_desc_scrobbling">Adds scrobbler integration to sync played tracks with Last.fm and ListenBrainz profiles.</string>
     <string name="patch_name_sonos_cast">Sonos cast</string>
     <string name="patch_desc_sonos_cast">Adds direct discovery and streaming to local Sonos speakers and devices.</string>
+    <string name="morphe_music_sonos_cast_title">Sonos cast</string>
+    <string name="morphe_music_sonos_cast_summary">Show local Sonos speakers in the cast menu.</string>
     <string name="patch_name_soundproof">SoundProof</string>
     <string name="patch_desc_soundproof">Adds SoundProof AI blocker to detect and mute AI-generated tracks.</string>
     <string name="patch_name_third_party_lyrics">Third-party lyrics</string>

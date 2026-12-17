@@ -7,6 +7,16 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.63
+
+- **YouTube**
+  - Fixed missing **Appearance** and **General** section headers and setting titles in **SponsorBlock** settings.
+  - Fixed the missing title on the **Navigation bar** glass opacity setting.
+  - Removed an obsolete **Shorts** live preview setting entry.
+- **YouTube Music**
+  - Fixed the missing title and summary on the **Video effects** menu toggle.
+  - Added the title and summary for the **Sonos cast** toggle in settings.
+
 ## 5.1.62
 
 - **Google Maps**

@@ -26,6 +26,8 @@
     <string name="patch_desc_scrobbling">चलाए गए ट्रैक को Last.fm और ListenBrainz प्रोफ़ाइल से सिंक करने के लिए स्क्रॉबलर सपोर्ट जोड़ता है।</string>
     <string name="patch_name_sonos_cast">Sonos कास्ट</string>
     <string name="patch_desc_sonos_cast">लोकल Sonos स्पीकर और डिवाइसेज़ पर डायरेक्ट कनेक्शन व स्ट्रीमिंग जोड़ता है।</string>
+    <string name="morphe_music_sonos_cast_title">Sonos कास्ट</string>
+    <string name="morphe_music_sonos_cast_summary">कास्ट मेनू में लोकल Sonos स्पीकर दिखाएं।</string>
     <string name="patch_name_soundproof">SoundProof</string>
     <string name="patch_desc_soundproof">AI से बने ट्रैक पहचानने और उन्हें म्यूट करने के लिए SoundProof AI ब्लॉकर जोड़ता है।</string>
     <string name="patch_name_third_party_lyrics">थर्ड-पार्टी लिरिक्स</string>

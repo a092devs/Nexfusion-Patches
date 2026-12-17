@@ -26,6 +26,8 @@
     <string name="patch_desc_scrobbling">添加 Scrobbler 集成，将播放过的歌曲同步到 Last.fm 和 ListenBrainz。</string>
     <string name="patch_name_sonos_cast">Sonos 投屏播放</string>
     <string name="patch_desc_sonos_cast">添加对本地 Sonos 扬声器和设备的直接发现与串流支持。</string>
+    <string name="morphe_music_sonos_cast_title">Sonos 投屏</string>
+    <string name="morphe_music_sonos_cast_summary">在投屏菜单中显示本地 Sonos 扬声器。</string>
     <string name="patch_name_soundproof">SoundProof AI 屏蔽</string>
     <string name="patch_desc_soundproof">添加 SoundProof AI 拦截器，检测并静音 AI 生成的曲目。</string>
     <string name="patch_name_third_party_lyrics">第三方歌词</string>
