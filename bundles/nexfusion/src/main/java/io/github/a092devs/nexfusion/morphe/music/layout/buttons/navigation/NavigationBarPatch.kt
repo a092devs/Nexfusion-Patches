@@ -8,8 +8,10 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import app.morphe.extension.music.patches.MusicGlassMiniplayer
 import app.morphe.extension.music.patches.MusicGlassNavigationBar
 import app.morphe.extension.music.patches.NavigationBarPatch as ExtNavBar
+import app.morphe.extension.music.settings.preference.MusicGlassMiniplayerPreference
 import app.morphe.extension.music.settings.preference.MusicGlassNavigationBarPreference
 import app.morphe.extension.music.settings.preference.NavigationButtonsOrderPreference
 import app.morphe.extension.shared.Logger
@@ -35,6 +37,7 @@ import io.github.a092devs.nexfusion.morphe.findMethodDirect
 import io.github.a092devs.nexfusion.morphe.findMethodListDirect
 import io.github.a092devs.nexfusion.morphe.literal
 import io.github.a092devs.nexfusion.morphe.methodCall
+import io.github.a092devs.nexfusion.morphe.music.misc.mediasession.setPlaybackStateHooks
 import io.github.a092devs.nexfusion.morphe.music.misc.settings.PreferenceScreen
 import io.github.a092devs.nexfusion.morphe.music.misc.settings.SettingsHook
 import io.github.a092devs.nexfusion.morphe.newInstance
@@ -261,6 +264,8 @@ val NavigationBar = patch(
                     tag = MusicGlassNavigationBarPreference::class.java,
                     selectable = true
                 ),
+                SwitchPreference("morphe_music_navigation_bar_glass_full_width", summary = true),
+                SwitchPreference("morphe_music_navigation_bar_glass_round", summary = true),
                 NonInteractivePreference(
                     key = "morphe_music_navigation_bar_glass_blur",
                     tag = SeekBarPreference::class.java,
@@ -286,9 +291,65 @@ val NavigationBar = patch(
                 SwitchPreference("morphe_music_hide_search_button", titleKey = "morphe_hide_search_button_title"),
                 SwitchPreference("morphe_music_hide_sound_search_button"),
                 SwitchPreference("morphe_music_hide_voice_search_button"),
+                SwitchPreference(
+                    "morphe_music_show_toolbar_settings_button",
+                    titleKey = "morphe_show_settings_button_title"
+                ),
+                SwitchPreference(
+                    "morphe_music_show_toolbar_settings_button_type",
+                    titleKey = "morphe_show_settings_button_type_title",
+                    summaryKey = "morphe_music_show_navigation_bar_settings_button_type_summary"
+                ),
             )
         )
     )
+
+    PreferenceScreen.PLAYER.addPreferences(
+        PreferenceScreenPreference(
+            key = "morphe_miniplayer_screen",
+            sorting = PreferenceScreenPreference.Sorting.UNSORTED,
+            preferences = setOf(
+                SwitchPreference("morphe_music_miniplayer_glass", summary = true),
+                SwitchPreference("morphe_music_miniplayer_glass_merge_navigation_bar", summary = true),
+                NonInteractivePreference(
+                    key = "morphe_music_miniplayer_glass_corner_radius",
+                    titleKey = "morphe_music_miniplayer_glass_style_title",
+                    summaryKey = "morphe_music_miniplayer_glass_style_summary",
+                    tag = MusicGlassMiniplayerPreference::class.java,
+                    selectable = true
+                ),
+                NonInteractivePreference(
+                    key = "morphe_music_miniplayer_glass_blur",
+                    titleKey = "morphe_music_navigation_bar_glass_blur_title",
+                    tag = SeekBarPreference::class.java,
+                    selectable = true
+                ),
+                SwitchPreference(
+                    "morphe_music_miniplayer_glass_light",
+                    titleKey = "morphe_music_navigation_bar_glass_light_title",
+                    summary = true
+                ),
+                SwitchPreference(
+                    "morphe_music_miniplayer_glass_album_tint",
+                    titleKey = "morphe_music_navigation_bar_glass_album_tint_title",
+                    summary = true
+                ),
+                SwitchPreference("morphe_music_miniplayer_glass_spinning_artwork", summary = true),
+                SwitchPreference("morphe_music_miniplayer_glass_hide_progress_bar", summary = true),
+            )
+        )
+    )
+
+    setPlaybackStateHooks.add { MusicGlassMiniplayer.onSetPlaybackState(it) }
+
+    runCatching {
+        MusicActivityOnCreateOptionsMenuFingerprint.hookMethod {
+            after { param ->
+                val menu = param.args.getOrNull(0) as? Menu ?: return@after
+                ExtNavBar.showToolbarSettingsButton(menu)
+            }
+        }
+    }
 
     // Bottom navigation bar: hide tabs, labels, and notify glass nav bar.
     try {

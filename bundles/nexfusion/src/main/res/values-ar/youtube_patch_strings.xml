@@ -23,7 +23,7 @@
     <string name="patch_name_custom_seekbar_thumb">مؤشر شريط التمرير المخصص</string>
     <string name="patch_desc_custom_seekbar_thumb">يضيف خياراً لتخصيص مؤشر شريط التمرير بصورة مخصصة أو صورة GIF متحركة.</string>
     <string name="patch_name_dearrow">DeArrow</string>
-    <string name="patch_desc_dearrow">يضيف خيارات لاستبدال الصور المصغرة وعناوين الفيديو باستخدام واجهة برمجة تطبيقات DeArrow،</string>
+    <string name="patch_desc_dearrow">يضيف خيارات لاستبدال الصور المصغرة وعناوين الفيديو باستخدام واجهة برمجة تطبيقات DeArrow، أو استبدال الصور المصغرة للفيديو بلقطات صور من الفيديو.</string>
     <string name="patch_name_disable_chapter_skip_double_tap">تعطيل تخطي الفصل بالنقر المزدوج</string>
     <string name="patch_desc_disable_chapter_skip_double_tap">يضيف خياراً لتعطيل تخطي الفصول عند النقر المزدوج بإصبعين.</string>
     <string name="patch_name_disable_playlist_autoplay">تعطيل التشغيل التلقائي لقائمة التشغيل</string>

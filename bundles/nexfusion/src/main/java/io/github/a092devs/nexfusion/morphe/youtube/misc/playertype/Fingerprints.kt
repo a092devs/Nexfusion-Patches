@@ -8,6 +8,8 @@ import io.github.a092devs.nexfusion.morphe.ResourceType
 import io.github.a092devs.nexfusion.morphe.fieldAccess
 import io.github.a092devs.nexfusion.morphe.findFieldDirect
 import io.github.a092devs.nexfusion.morphe.findMethodDirect
+import io.github.a092devs.nexfusion.morphe.literal
+import io.github.a092devs.nexfusion.morphe.methodCall
 import io.github.a092devs.nexfusion.morphe.opcode
 import io.github.a092devs.nexfusion.morphe.resourceLiteral
 import io.github.a092devs.nexfusion.morphe.string
@@ -100,4 +102,23 @@ val videoStateParameterField = findFieldDirect {
             field.usingType == FieldUsingType.Read && field.field.declaredClass == method.paramTypes[0]
         }.field
     }
+}
+
+val controlsOverlayControlsStateFingerprint = findMethodDirect {
+    val controlStateType = ControlsStateToStringFingerprint().declaredClass!!.descriptor
+    val layoutCtor = Fingerprint(
+        accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+        returnType = "V",
+        filters = listOf(
+            literal(159962),
+            resourceLiteral(ResourceType.ID, "player_control_previous_button_touch_area"),
+            resourceLiteral(ResourceType.ID, "player_control_next_button_touch_area"),
+            methodCall(parameters = listOf("Landroid/view/View;", "I")),
+        ),
+    )
+    Fingerprint(
+        classFingerprint = layoutCtor,
+        returnType = "V",
+        parameters = listOf(element = controlStateType),
+    )()
 }

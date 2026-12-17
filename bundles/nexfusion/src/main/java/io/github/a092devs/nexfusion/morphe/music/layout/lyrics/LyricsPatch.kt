@@ -7,13 +7,17 @@ import app.morphe.extension.music.patches.lyrics.session.MiniplayerLyrics
 import app.morphe.extension.music.settings.preference.LyricsAiPromptPreference
 import app.morphe.extension.music.settings.preference.LyricsBackgroundPreference
 import app.morphe.extension.music.settings.preference.LyricsClearCachePreference
+import app.morphe.extension.music.settings.preference.LyricsCoverStyleParamsPreference
 import app.morphe.extension.music.settings.preference.LyricsCustomFontPreference
+import app.morphe.extension.music.settings.preference.LyricsEmbeddingFilterPreference
 import app.morphe.extension.music.settings.preference.LyricsEncapsulationPreference
 import app.morphe.extension.music.settings.preference.LyricsLineLimitsPreference
 import app.morphe.extension.music.settings.preference.LyricsOrderedListPreference
 import app.morphe.extension.music.settings.preference.LyricsTargetLanguagePreference
 import app.morphe.extension.music.settings.preference.LyricsTextSizeColorPreference
 import app.morphe.extension.music.settings.preference.LyricsTrackFormatPreference
+import app.morphe.extension.music.settings.preference.LyricsWordCloudProperNounsPreference
+import app.morphe.extension.music.settings.preference.LyricsWordCloudStopwordsPreference
 import app.morphe.extension.music.settings.preference.LyricsWordHighlightPreference
 import app.morphe.extension.shared.settings.preference.SeekBarPreference
 import io.github.a092devs.nexfusion.PatcherLog
@@ -225,8 +229,10 @@ val ThirdPartyLyrics = patch(
                     dependency = "morphe_music_lyrics_enabled"
                 ),
                 SwitchPreference("morphe_music_lyrics_sb_matching", summary = true),
+                SwitchPreference("morphe_music_lyrics_player_live", summary = true),
                 SwitchPreference("morphe_music_lyrics_miniplayer", summary = true),
                 SwitchPreference("morphe_music_lyrics_mediasession", summary = true),
+                SwitchPreference("morphe_music_lyrics_lyricinfo_lockscreen", summary = true),
                 NonInteractivePreference(
                     key = "morphe_music_lyrics_mini_track_format",
                     summaryKey = "morphe_music_lyrics_mini_track_format_menu_summary",
@@ -262,6 +268,11 @@ val ThirdPartyLyrics = patch(
             key = "morphe_settings_music_lyrics_metadata",
             sorting = Sorting.UNSORTED,
             preferences = setOf(
+                SwitchPreference(
+                    key = "morphe_music_lyrics_embedding_filter",
+                    summary = true,
+                    tag = LyricsEmbeddingFilterPreference::class.java
+                ),
                 TextPreference(
                     key = "morphe_music_lyrics_custom_regex",
                     inputType = InputType.TEXT_MULTI_LINE
@@ -274,6 +285,42 @@ val ThirdPartyLyrics = patch(
                     key = "morphe_music_lyrics_credit_line_regex",
                     inputType = InputType.TEXT_MULTI_LINE
                 )
+            )
+        ),
+        PreferenceCategory(
+            key = "morphe_music_lyrics_section_cards_and_fullscreen",
+            sorting = Sorting.UNSORTED,
+            preferences = setOf(
+                SwitchPreference(
+                    key = "morphe_music_lyrics_share_use_ai",
+                    summary = true,
+                    tag = LyricsAiPromptPreference::class.java
+                ),
+                SwitchPreference("morphe_music_lyrics_fullscreen_landscape_cover", summary = true),
+                NonInteractivePreference(
+                    key = "morphe_music_lyrics_word_cloud_stopwords",
+                    titleKey = "morphe_music_lyrics_word_cloud_stopwords_title",
+                    summaryKey = "morphe_music_lyrics_word_cloud_stopwords_summary",
+                    tag = LyricsWordCloudStopwordsPreference::class.java,
+                    selectable = true,
+                    dependency = "morphe_music_lyrics_enabled"
+                ),
+                NonInteractivePreference(
+                    key = "morphe_music_lyrics_word_cloud_proper_nouns",
+                    titleKey = "morphe_music_lyrics_word_cloud_proper_nouns_title",
+                    summaryKey = "morphe_music_lyrics_word_cloud_proper_nouns_summary",
+                    tag = LyricsWordCloudProperNounsPreference::class.java,
+                    selectable = true,
+                    dependency = "morphe_music_lyrics_enabled"
+                ),
+                NonInteractivePreference(
+                    key = "morphe_music_lyrics_cover_style_params",
+                    titleKey = "morphe_music_lyrics_cover_style_params_title",
+                    summaryKey = "morphe_music_lyrics_cover_style_params_summary",
+                    tag = LyricsCoverStyleParamsPreference::class.java,
+                    selectable = true,
+                    dependency = "morphe_music_lyrics_enabled"
+                ),
             )
         ),
         screenInfoPreferenceCategory(

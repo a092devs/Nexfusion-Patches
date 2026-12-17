@@ -7,6 +7,21 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.61
+
+- **YouTube**
+  - Added **Glass player control buttons** with preset tints, custom color, and tint intensity controls.
+  - Added **Hide player overlay buttons** with individual button toggles and background opacity controls.
+  - Added **Hold gesture** for tap-and-hold speed control, swipe-to-adjust speed, lock, and quick launcher actions.
+  - Added **Replay slower button**, **Reverse playlist autoplay**, **Return YouTube Username**, **Shorts action buttons**, and **Fix media session stop**.
+  - Updated **DeArrow** (enabled by default with account preferences and Glide thumbnail reload support) and **Copy video link** (Shorts flyout support).
+  - Updated **Hide layout components**, **Navigation bar**, **Ambient mode**, **Enable debugging**, **Downloads**, **Swipe controls**, **Auto captions**, **SponsorBlock**, **Video effects**, and playback speed patches.
+- **YouTube Music**
+  - Added **Share music service links** to convert and share music links across services.
+  - Updated **Navigation bar** (full-width/round styles, toolbar settings, glass miniplayer), **Lyrics**, **Video effects**, and **Apple Music artwork** patches.
+- **Google Maps**
+  - Updated Google Maps patches and compatibility.
+
 ## 5.1.60
 
 - **YouTube**

@@ -29,6 +29,7 @@ import io.github.a092devs.nexfusion.morphe.opcode
 import io.github.a092devs.nexfusion.morphe.setExtensionIsPatchIncluded
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.NonInteractivePreference
+import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
 import io.github.a092devs.nexfusion.morphe.string
 import io.github.a092devs.nexfusion.morphe.youtube.insertLiteralOverride
 import io.github.a092devs.nexfusion.morphe.youtube.misc.loadvideo.LoadVideoHook
@@ -186,7 +187,8 @@ val VideoEffects = patch(
             key = "morphe_video_effects_custom",
             tag = app.morphe.extension.shared.settings.preference.VideoEffectCustomEffectsPreference::class.java,
             selectable = true
-        )
+        ),
+        SwitchPreference("morphe_video_effect_button_flyout", titleKey = "morphe_show_video_effect_menu_title"),
     )
 
     setExtensionIsPatchIncluded(VideoEffectsExt::class.java)

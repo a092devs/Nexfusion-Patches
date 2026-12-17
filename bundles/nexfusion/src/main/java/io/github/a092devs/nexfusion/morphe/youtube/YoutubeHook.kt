@@ -59,6 +59,8 @@ import io.github.a092devs.nexfusion.morphe.youtube.misc.fix.imagegradient.FixIma
 import io.github.a092devs.nexfusion.morphe.youtube.misc.fix.litholayout.FixLithoLayoutLoop
 import io.github.a092devs.nexfusion.morphe.youtube.misc.fix.padding.FixPagePadding
 import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.shorts.HideShortsComponents
+import io.github.a092devs.nexfusion.morphe.youtube.layout.shortsactionbuttons.ShortsActionButtons
+import io.github.a092devs.nexfusion.morphe.youtube.misc.fix.mediasession.FixMediaSessionStop
 import io.github.a092devs.nexfusion.morphe.youtube.layout.shortsautoplay.ShortsAutoplay
 import io.github.a092devs.nexfusion.morphe.youtube.layout.shortsincognito.EnableShortsIncognitoScrolling
 import io.github.a092devs.nexfusion.morphe.youtube.layout.player.playlistpanel.FullscreenPlaylistPanel
@@ -84,12 +86,18 @@ import io.github.a092devs.nexfusion.morphe.youtube.shared.mainActivityClass
 import io.github.a092devs.nexfusion.morphe.youtube.video.audio.ForceOriginalAudio
 import io.github.a092devs.nexfusion.morphe.youtube.video.audio.DisableDRCAudio
 import io.github.a092devs.nexfusion.morphe.youtube.video.effects.VideoEffects
+import io.github.a092devs.nexfusion.morphe.youtube.layout.buttons.overlay.GlassPlayerControlButtons
+import io.github.a092devs.nexfusion.morphe.youtube.layout.buttons.overlay.HidePlayerOverlayButtons
 import io.github.a092devs.nexfusion.morphe.youtube.layout.glassmenus.GlassMenus
 import io.github.a092devs.nexfusion.morphe.youtube.video.codecs.DisableVideoCodecs
 import io.github.a092devs.nexfusion.morphe.youtube.video.delay.VideoDelay
 import io.github.a092devs.nexfusion.morphe.youtube.video.quality.VideoQuality
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.VersionCheck
+import io.github.a092devs.nexfusion.morphe.youtube.interaction.holdgesture.HoldGesture
+import io.github.a092devs.nexfusion.morphe.youtube.layout.playlistautoplay.ReversePlaylistAutoplay
+import io.github.a092devs.nexfusion.morphe.youtube.layout.returnyoutubeusername.ReturnYouTubeUsername
 import io.github.a092devs.nexfusion.morphe.youtube.video.speed.PlaybackSpeed
+import io.github.a092devs.nexfusion.morphe.youtube.video.speed.replay.ReplaySlower
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.ForceSystemLanguage
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.InputType
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference
@@ -174,20 +182,6 @@ val FeatureOverride = patch {
             }
         }
     }
-}
-
-val HoldGesture = patch(
-    name = "Hold gesture",
-    description = "Adds options to change the playback speed, to keep it and to run actions by dragging after tapping and holding the video player.",
-    use = false,
-) {
-}
-
-val ReturnYouTubeUsername = patch(
-    name = "Return YouTube Username",
-    description = "Adds an option to show channel names instead of handles in comments, below the video title and in Shorts.",
-    use = false,
-) {
 }
 
 val ReturnYouTubeDislike = patch(
@@ -347,20 +341,6 @@ val ReturnYouTubeDislike = patch(
             }
         }
     }
-}
-
-val ReplaySlower = patch(
-    name = "Replay slower button",
-    description = "Adds options to rewind and play part of the video at a slower speed, with a player button or by swiping left on the video.",
-    use = false,
-) {
-}
-
-val ReversePlaylistAutoplay = patch(
-    name = "Reverse playlist autoplay",
-    description = "Adds an option to autoplay playlists in reverse order, from the last video to the first.",
-    use = false,
-) {
 }
 
 val RestoreOldCast = patch(
@@ -523,6 +503,8 @@ val YouTubePatches = arrayOf(
     MarkAsWatched,
     ChannelSearch,
     HideShortsComponents,
+    ShortsActionButtons,
+    FixMediaSessionStop,
     ShortsAutoplay,
     EnableShortsIncognitoScrolling,
     DisableShortsResumingOnStartup,
@@ -577,6 +559,8 @@ val YouTubePatches = arrayOf(
     VideoEffects,
     DisableDRCAudio,
     GlassMenus,
+    HidePlayerOverlayButtons,
+    GlassPlayerControlButtons,
     RestoreOldCast,
     DisableHapticFeedback,
     DisablePlayerPopupPanels,

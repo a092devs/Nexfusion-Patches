@@ -92,8 +92,13 @@ val HideShortsComponents = patch(
     if (is_20_49_or_greater) {
         PreferenceScreen.addShortsPlayerPreferences(
             SwitchPreference("morphe_disable_shorts_horizontal_swiping"),
+            SwitchPreference("morphe_disable_shorts_vertical_swiping"),
             SwitchPreference("morphe_hide_shorts_live_streams", titleKey = "morphe_hide_live_streams_title"),
             SwitchPreference("morphe_hide_shorts_posts"),
+        )
+    } else {
+        PreferenceScreen.addShortsPlayerPreferences(
+            SwitchPreference("morphe_disable_shorts_vertical_swiping"),
         )
     }
 

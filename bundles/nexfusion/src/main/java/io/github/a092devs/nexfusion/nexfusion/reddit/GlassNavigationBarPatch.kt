@@ -318,32 +318,53 @@ val GlassNavigationBar = patch(
 
     if (railBgMember != null) {
         val inRailBg = ThreadLocal.withInitial { false }
-        XposedBridge.hookMethod(
-            railBgMember,
-            scopedHook(railBackgroundMethod) {
-                after { param ->
-                    if (inRailBg.get() == true) return@after
-                    val rawColors = param.thisObject ?: return@after
-                    inRailBg.set(true)
-                    try {
-                        param.result = ExtGlassNav.getRailBackground(bridge.wrapNeutralColors(rawColors))
-                    } finally {
-                        inRailBg.set(false)
-                    }
+        val railImpls = runCatching {
+            if (java.lang.reflect.Modifier.isAbstract(railBackgroundMethod.modifiers)) {
+                ::railBackgroundImplMethods.dexMethodList.mapNotNull { dm ->
+                    runCatching { dm.getMethodInstance(classLoader) as? Method }.getOrNull()
+                        ?.takeIf { !java.lang.reflect.Modifier.isAbstract(it.modifiers) }
                 }
-            },
-        )
+            } else {
+                listOf(railBackgroundMethod)
+            }
+        }.getOrDefault(emptyList())
+        for (implMethod in railImpls) {
+            runCatching {
+                XposedBridge.hookMethod(
+                    railBgMember,
+                    scopedHook(implMethod) {
+                        after { param ->
+                            if (inRailBg.get() == true) return@after
+                            val rawColors = param.thisObject ?: return@after
+                            inRailBg.set(true)
+                            try {
+                                param.result = ExtGlassNav.getRailBackground(bridge.wrapNeutralColors(rawColors))
+                            } finally {
+                                inRailBg.set(false)
+                            }
+                        }
+                    },
+                )
+            }
+        }
     }
 
     // Bottom navigation bar backdrop color
-    if (Settings.GLASS_NAVIGATION_BAR.get()) XposedBridge.hookMethod(
-        backdropMember,
-        scopedHook(backgroundMethod) {
-            after { param ->
-                param.result = ExtGlassNav.getBarColor(param.result as Long)
-            }
-        },
-    )
+    if (Settings.GLASS_NAVIGATION_BAR.get()) {
+        val backdropBackgroundMethod = (
+            if (modernBackdrop != null) ::modernBackdropBackgroundMethodRef else ::legacyBackdropBackgroundMethodRef
+        ).memberOrNull
+        if (backdropBackgroundMethod != null) {
+            XposedBridge.hookMethod(
+                backdropMember,
+                scopedHook(backdropBackgroundMethod) {
+                    before { param ->
+                        param.args[1] = ExtGlassNav.getBarColor(param.args[1] as Long)
+                    }
+                },
+            )
+        }
+    }
 
     val modifierCompanion = runCatching {
         ::modifierCompanionFieldRef.field.apply { isAccessible = true }.get(null)
@@ -661,14 +682,19 @@ val GlassNavigationBar = patch(
         )
     }
 
-    // Only track composing screen / showBottomNav when the search button feature is actually enabled
     val searchButtonActive = searchButtonSupported && Settings.GLASS_NAVIGATION_BAR_SEARCH_BUTTON.get()
-    if (searchButtonActive && navScreenStateCtor != null) {
+    val glassEnabled = Settings.GLASS_NAVIGATION_BAR.get()
+    if ((glassEnabled || searchButtonActive) && navScreenStateCtor != null) {
         XposedBridge.hookMethod(
             navScreenStateCtor,
             object : XC_MethodHook() {
                 override fun beforeHookedMethod(param: MethodHookParam) {
-                    ExtGlassNav.setShowBottomNav(param.args[0] as Boolean)
+                    if (searchButtonActive) {
+                        ExtGlassNav.setShowBottomNav(param.args[0] as Boolean)
+                    }
+                    if (glassEnabled) {
+                        param.args[1] = false
+                    }
                 }
             },
         )

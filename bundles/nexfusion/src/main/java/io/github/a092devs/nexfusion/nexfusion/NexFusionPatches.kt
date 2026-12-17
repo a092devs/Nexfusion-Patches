@@ -67,11 +67,6 @@ object NexFusionPatches : PatchBundle {
             appName = "Google Photos",
             packageName = "com.google.android.apps.photos",
             patches = GooglePhotosPatches,
-            targets = listOf(
-                AppTarget("8.4.0.1038368332"),
-                AppTarget("8.2.1.1030356022"),
-                AppTarget("8.0.0.1011730683"),
-            ),
         ),
         AppPatchInfo(
             appName = "Gboard",

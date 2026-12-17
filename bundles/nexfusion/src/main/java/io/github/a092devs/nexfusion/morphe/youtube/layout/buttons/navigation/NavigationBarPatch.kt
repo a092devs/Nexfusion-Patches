@@ -1,6 +1,7 @@
 package io.github.a092devs.nexfusion.morphe.youtube.layout.buttons.navigation
 
 import android.graphics.Canvas
+import android.graphics.drawable.Drawable
 import android.os.Build
 import android.view.View
 import android.view.WindowInsets
@@ -29,10 +30,31 @@ import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_20_26_or_
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_20_31_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_30_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_35_or_greater
+import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_45_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.PreferenceScreen
 import io.github.a092devs.nexfusion.patch
 import io.github.a092devs.nexfusion.scopedHook
 import org.luckypray.dexkit.wrap.DexMethod
+
+private val recordedBlurFieldRef = io.github.a092devs.nexfusion.morphe.findFieldDirect {
+    val blurClass = NavigationBarBlurDrawFingerprint().declaredClass!!
+    io.github.a092devs.nexfusion.morphe.Fingerprint(
+        definingClass = blurClass.descriptor,
+        name = "draw",
+        returnType = "V",
+        parameters = listOf("Landroid/graphics/Canvas;"),
+        filters = listOf(
+            io.github.a092devs.nexfusion.morphe.methodCall(
+                smali = "Landroid/view/View;->draw(Landroid/graphics/Canvas;)V",
+            ),
+            io.github.a092devs.nexfusion.morphe.fieldAccess(
+                opcode = io.github.a092devs.nexfusion.morphe.Opcode.IPUT_BOOLEAN,
+                definingClass = "this",
+                type = "Z",
+            ),
+        ),
+    ).instructionMatches.last().instruction.fieldRef!!
+}
 
 val NavigationBar = patch(
     name = "Navigation bar",
@@ -588,6 +610,23 @@ val NavigationBar = patch(
                     it.result = NavigationBarPatch.useNavigationBarBlur((it.result as? Boolean) ?: false)
                 }
             })
+        }
+        if (is_21_45_or_greater) {
+            val recordedField = runCatching {
+                ::recordedBlurFieldRef.field.apply { isAccessible = true }
+            }.getOrNull()
+            if (recordedField != null) {
+                NavigationBarBlurDrawFingerprint.hookMethod {
+                    before { param ->
+                        val drawable = param.thisObject as? Drawable ?: return@before
+                        val current = recordedField.getBoolean(drawable)
+                        val next = NavigationBarPatch.useRecordedNavigationBarBlur(drawable, current)
+                        if (next != current) {
+                            recordedField.setBoolean(drawable, next)
+                        }
+                    }
+                }
+            }
         }
     }
 

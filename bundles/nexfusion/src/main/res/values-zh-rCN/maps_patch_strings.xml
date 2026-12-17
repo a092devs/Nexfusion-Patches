@@ -16,4 +16,14 @@
     <string name="patch_desc_keep_screen_awake">在主动导航和浏览地图时防止屏幕变暗或自动熄屏。</string>
     <string name="patch_name_suppress_calibration_prompts">屏蔽指南针校准提示</string>
     <string name="patch_desc_suppress_calibration_prompts">屏蔽重复出现的 8 字形指南针校准弹窗和位置精度警告对话框。</string>
+    <string name="patch_name_clean_share_links">清理分享链接</string>
+    <string name="patch_desc_clean_share_links">从分享的 Google 地图链接中移除 g_st、g_ep、utm_*、fbclid 等追踪参数。</string>
+    <string name="patch_name_mute_map_touch_haptics">静音地图触控震动</string>
+    <string name="patch_desc_mute_map_touch_haptics">禁用地图触摸、放置图钉和导航控件的震动反馈。</string>
+    <string name="patch_name_disable_picture_in_picture">禁用画中画</string>
+    <string name="patch_desc_disable_picture_in_picture">防止 Google 地图在导航期间自动进入画中画模式。</string>
+    <string name="patch_name_hide_maps_in_recents">在最近任务中隐藏地图</string>
+    <string name="patch_desc_hide_maps_in_recents">对 Google 地图窗口应用 FLAG_SECURE，以在最近任务切换器中隐藏地图和地址。</string>
+    <string name="patch_name_block_update_prompts">屏蔽更新提示</string>
+    <string name="patch_desc_block_update_prompts">屏蔽 Google 地图中的应用内更新检查和更新提示。</string>
 </resources>

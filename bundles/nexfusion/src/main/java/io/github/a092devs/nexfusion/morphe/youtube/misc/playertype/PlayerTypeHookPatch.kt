@@ -35,4 +35,13 @@ val PlayerTypeHook = patch(
             PlayerTypeHookPatch.setVideoState(field.get(param.args[0]) as Enum<*>)
         }
     }
+
+    runCatching {
+        ::controlsOverlayControlsStateFingerprint.hookMethod {
+            val field = ::videoStateParameterField.field
+            before { param ->
+                PlayerTypeHookPatch.setVideoState(field.get(param.args[0]) as Enum<*>)
+            }
+        }
+    }
 }

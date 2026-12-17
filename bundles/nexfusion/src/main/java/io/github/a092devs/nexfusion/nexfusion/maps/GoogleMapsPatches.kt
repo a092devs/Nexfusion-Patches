@@ -1,9 +1,15 @@
 package io.github.a092devs.nexfusion.nexfusion.maps
 
+// Ported from k4z3x0r/kazexor-patches (https://github.com/k4z3x0r/kazexor-patches, GPL-3.0-or-later).
+
 import android.app.Activity
+import android.app.PictureInPictureParams
+import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.net.Uri
+import android.os.Build
 import android.view.View
 import android.view.ViewGroup
 import android.view.Window
@@ -520,6 +526,144 @@ val MapsBlackTheme = patch(
     }
 }
 
+val MapsCleanShareLinks = patch(
+    name = "Clean share links",
+    description = "Strips g_st, g_ep, entry, coh, utm_*, fbclid, and other tracking parameters from shared Google Maps links.",
+    use = false,
+) {
+    val trackingParams = setOf(
+        "g_st", "entry", "coh", "g_ep", "utm_source", "utm_medium",
+        "utm_campaign", "utm_term", "utm_content", "fbclid", "gclid",
+        "srsltid", "ved", "ei",
+    )
+    val urlRegex = Regex("https?://[^\\s<>\"']+")
+    fun stripMapsTracking(text: String): String {
+        if (!text.contains("http")) return text
+        return urlRegex.replace(text) { match ->
+            val raw = match.value
+            val uri = runCatching { Uri.parse(raw) }.getOrNull() ?: return@replace raw
+            val host = uri.host?.lowercase().orEmpty()
+            if (!host.contains("google.") && !host.contains("goo.gl") && !host.contains("g.co")) {
+                return@replace raw
+            }
+            val names = runCatching { uri.queryParameterNames }.getOrNull() ?: return@replace raw
+            if (names.none { it in trackingParams }) return@replace raw
+            val builder = uri.buildUpon().clearQuery()
+            for (name in names) {
+                if (name in trackingParams) continue
+                for (value in uri.getQueryParameters(name)) {
+                    builder.appendQueryParameter(name, value)
+                }
+            }
+            builder.build().toString()
+        }
+    }
+
+    runCatching {
+        XposedBridge.hookAllMethods(
+            Intent::class.java,
+            "putExtra",
+            object : XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    if (param.args.size < 2) return
+                    if (param.args[0] != Intent.EXTRA_TEXT) return
+                    val value = param.args[1] ?: return
+                    if (value is String) {
+                        val cleaned = stripMapsTracking(value)
+                        if (cleaned != value) param.args[1] = cleaned
+                    } else if (value is CharSequence) {
+                        val raw = value.toString()
+                        val cleaned = stripMapsTracking(raw)
+                        if (cleaned != raw) param.args[1] = cleaned
+                    }
+                }
+            }
+        )
+    }
+}
+
+val MapsMuteHaptics = patch(
+    name = "Mute map touch haptics",
+    description = "Disables haptic vibration feedback on map touches, pin drops, and navigation controls.",
+    use = false,
+) {
+    runCatching {
+        XposedBridge.hookAllMethods(
+            View::class.java,
+            "performHapticFeedback",
+            object : XC_MethodReplacement() {
+                override fun replaceHookedMethod(param: MethodHookParam): Any = false
+            }
+        )
+    }
+}
+
+val MapsDisablePip = patch(
+    name = "Disable Picture-in-Picture",
+    description = "Prevents Google Maps from automatically entering Picture-in-Picture mode during navigation.",
+    use = false,
+) {
+    runCatching {
+        XposedBridge.hookAllMethods(
+            Activity::class.java,
+            "enterPictureInPictureMode",
+            object : XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    param.result = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                        param.args.firstOrNull() is PictureInPictureParams
+                    ) {
+                        false
+                    } else {
+                        null
+                    }
+                }
+            }
+        )
+    }
+}
+
+val MapsRecentsPrivacyShield = patch(
+    name = "Hide Maps in Recents",
+    description = "Applies FLAG_SECURE to Google Maps windows to hide map content and addresses in the Recents switcher.",
+    use = false,
+) {
+    runCatching {
+        XposedBridge.hookAllMethods(
+            Activity::class.java,
+            "onResume",
+            object : XC_MethodHook() {
+                override fun afterHookedMethod(param: MethodHookParam) {
+                    val activity = param.thisObject as? Activity ?: return
+                    runCatching {
+                        activity.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    }
+                }
+            }
+        )
+    }
+}
+
+val MapsBlockUpdatePrompts = patch(
+    name = "Block update prompts",
+    description = "Suppresses Play Core in-app update checks and update nag prompts in Google Maps.",
+    use = false,
+) {
+    for (clsName in listOf(
+        "com.google.android.play.core.appupdate.AppUpdateManagerFactory",
+        "com.google.android.play.core.appupdate.zzg",
+        "com.google.android.play.core.appupdate.zzh",
+    )) {
+        val cls = runCatching { classLoader.loadClass(clsName) }.getOrNull() ?: continue
+        for (m in cls.declaredMethods) {
+            if (m.name == "getAppUpdateInfo" || m.name == "startUpdateFlowForResult" || m.name == "startUpdateFlow") {
+                runCatching {
+                    XposedBridge.hookMethod(m, XC_MethodReplacement.DO_NOTHING)
+                }
+            }
+        }
+    }
+}
+
 val GoogleMapsPatches = arrayOf(
     MapsHideAds,
     MapsHighRefreshRate,
@@ -531,6 +675,11 @@ val GoogleMapsPatches = arrayOf(
     MapsDisableTelemetry,
     MapsHideClutter,
     MapsBlackTheme,
+    MapsCleanShareLinks,
+    MapsMuteHaptics,
+    MapsDisablePip,
+    MapsRecentsPrivacyShield,
+    MapsBlockUpdatePrompts,
 )
 
 private fun View.scanAndCollapseAdView() {

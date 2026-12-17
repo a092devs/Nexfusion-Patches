@@ -19,7 +19,6 @@ import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.VersionCheck
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_11_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_50_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.PreferenceScreen
-import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.SettingsHook
 import io.github.a092devs.nexfusion.patch
 
 internal object SeekTypeEnumFingerprint : Fingerprint(
@@ -95,7 +94,6 @@ val disableChapterSkipDoubleTapPatch = patch(
     use = false,
 ) {
     dependsOn(
-        SettingsHook,
         VersionCheck,
     )
 

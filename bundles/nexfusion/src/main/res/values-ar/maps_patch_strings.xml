@@ -16,4 +16,14 @@
     <string name="patch_desc_keep_screen_awake">يمنع الشاشة من التعتيم أو الإطفاء أثناء التنقل النشط واستكشاف الخريطة.</string>
     <string name="patch_name_suppress_calibration_prompts">كتم مطالبات المعايرة</string>
     <string name="patch_desc_suppress_calibration_prompts">يكتم نوافذ معايرة البوصلة المتكررة على شكل الرقم 8 ومربعات حوار تنبيه دقة الموقع.</string>
+    <string name="patch_name_clean_share_links">تنظيف روابط المشاركة</string>
+    <string name="patch_desc_clean_share_links">يزيل معلمات التتبع مثل g_st و g_ep و utm_* و fbclid من روابط خرائط Google المشتركة.</string>
+    <string name="patch_name_mute_map_touch_haptics">كتم اهتزاز لمس الخريطة</string>
+    <string name="patch_desc_mute_map_touch_haptics">يعطّل ردود الفعل الاهتزازية عند لمس الخريطة ووضع الدبابيس والتنقل.</string>
+    <string name="patch_name_disable_picture_in_picture">تعطيل وضع صورة داخل صورة</string>
+    <string name="patch_desc_disable_picture_in_picture">يمنع خرائط Google من الدخول تلقائياً في وضع صورة داخل صورة أثناء التنقل.</string>
+    <string name="patch_name_hide_maps_in_recents">إخفاء الخرائط في التطبيقات الأخيرة</string>
+    <string name="patch_desc_hide_maps_in_recents">يطبق FLAG_SECURE لإخفاء محتوى الخريطة والعناوين في مبدّل التطبيقات ولقطات الشاشة.</string>
+    <string name="patch_name_block_update_prompts">حظر تنبيهات التحديث</string>
+    <string name="patch_desc_block_update_prompts">يمنع فحوصات التحديث داخل التطبيق وتنبيهات التحديث في خرائط Google.</string>
 </resources>

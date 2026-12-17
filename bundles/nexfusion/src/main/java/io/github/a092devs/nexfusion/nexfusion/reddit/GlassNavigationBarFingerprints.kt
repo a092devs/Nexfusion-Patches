@@ -476,12 +476,71 @@ internal val modernBackgroundMethodRef = findMethodDirect {
     BottomNavBackdropFingerprint.instructionMatches[2].instruction.methodRef!!
 }
 
+internal val modernBackdropBackgroundMethodRef = findMethodDirect {
+    BottomNavBackdropFingerprint.instructionMatches[4].instruction.methodRef!!
+}
+
+internal val modernBackgroundImplMethods = findMethodListDirect {
+    val ref = BottomNavBackdropFingerprint.instructionMatches[2].instruction.methodRef!!
+    val iface = ref.declaredClass!!
+    if (java.lang.reflect.Modifier.isInterface(iface.modifiers)) {
+        findMethod {
+            matcher {
+                declaredClass { interfaces { add { className = iface.name } } }
+                name = ref.name
+                returnType = "long"
+                paramCount = 0
+            }
+        }
+    } else {
+        listOf(ref)
+    }
+}
+
 internal val legacyBackgroundMethodRef = findMethodDirect {
     BottomNavBackdropLegacyFingerprint.instructionMatches[2].instruction.methodRef!!
 }
 
+internal val legacyBackdropBackgroundMethodRef = findMethodDirect {
+    BottomNavBackdropLegacyFingerprint.instructionMatches[4].instruction.methodRef!!
+}
+
+internal val legacyBackgroundImplMethods = findMethodListDirect {
+    val ref = BottomNavBackdropLegacyFingerprint.instructionMatches[2].instruction.methodRef!!
+    val iface = ref.declaredClass!!
+    if (java.lang.reflect.Modifier.isInterface(iface.modifiers)) {
+        findMethod {
+            matcher {
+                declaredClass { interfaces { add { className = iface.name } } }
+                name = ref.name
+                returnType = "long"
+                paramCount = 0
+            }
+        }
+    } else {
+        listOf(ref)
+    }
+}
+
 internal val railBackgroundMethodRef = findMethodDirect {
     RailBackgroundFingerprint.instructionMatches[1].instruction.methodRef!!
+}
+
+internal val railBackgroundImplMethods = findMethodListDirect {
+    val ref = RailBackgroundFingerprint.instructionMatches[1].instruction.methodRef!!
+    val iface = ref.declaredClass!!
+    if (java.lang.reflect.Modifier.isInterface(iface.modifiers)) {
+        findMethod {
+            matcher {
+                declaredClass { interfaces { add { className = iface.name } } }
+                name = ref.name
+                returnType = "long"
+                paramCount = 0
+            }
+        }
+    } else {
+        listOf(ref)
+    }
 }
 
 internal val sideRailDpCompareMethodRef = findMethodDirect {

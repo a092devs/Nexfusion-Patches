@@ -1,14 +1,23 @@
 package io.github.a092devs.nexfusion.morphe.youtube.layout.dearrow
 
 import app.morphe.extension.youtube.patches.dearrow.DeArrowPatch
+import app.morphe.extension.youtube.patches.dearrow.DeArrowVoteButton
 import app.morphe.extension.youtube.settings.preference.DeArrowAboutPreference
+import app.morphe.extension.youtube.settings.preference.DeArrowAccountPreferenceCategory
+import app.morphe.extension.youtube.settings.preference.DeArrowGuidelinesPreference
+import app.morphe.extension.youtube.settings.preference.DeArrowPrivateUserIdPreference
+import app.morphe.extension.youtube.settings.preference.DeArrowTimeStepPreference
+import app.morphe.extension.youtube.settings.preference.DeArrowVoteButtonSwitchPreference
 import io.github.a092devs.nexfusion.hookMethod
 import io.github.a092devs.nexfusion.morphe.AccessFlags
 import io.github.a092devs.nexfusion.morphe.Fingerprint
 import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterWithin
 import io.github.a092devs.nexfusion.morphe.Opcode
 import io.github.a092devs.nexfusion.morphe.fieldAccess
+import io.github.a092devs.nexfusion.morphe.findClassDirect
+import io.github.a092devs.nexfusion.morphe.findFieldDirect
 import io.github.a092devs.nexfusion.morphe.string
+import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.InputType
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.NonInteractivePreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.screenInfoPreferenceCategory
@@ -16,30 +25,54 @@ import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.Prefe
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceScreenPreference.Sorting
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.TextPreference
+import io.github.a092devs.nexfusion.morphe.youtube.misc.playercontrols.addPlayerTopButton
 import io.github.a092devs.nexfusion.morphe.youtube.misc.imageurlhook.addImageUrlErrorCallbackHook
 import io.github.a092devs.nexfusion.morphe.youtube.misc.imageurlhook.addImageUrlHook
 import io.github.a092devs.nexfusion.morphe.youtube.misc.imageurlhook.addImageUrlSuccessCallbackHook
 import io.github.a092devs.nexfusion.morphe.youtube.misc.imageurlhook.cronetImageUrlHookPatch
+import io.github.a092devs.nexfusion.morphe.youtube.misc.navigation.NavigationBarHook
+import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.VersionCheck
 import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.PreferenceScreen
+import io.github.a092devs.nexfusion.morphe.youtube.video.information.VideoInformationPatch
 import io.github.a092devs.nexfusion.patch
 
 val deArrowPatch = patch(
     name = "DeArrow",
     description = "Adds options to replace video thumbnails and titles using the DeArrow API, " +
             "or replace video thumbnails with image captures from the video.",
-    use = false,
 ) {
     dependsOn(
         cronetImageUrlHookPatch,
-        // Thumbnails that fail to load are loaded again by mounting the Litho views again.
-//        lithoRelayoutPatch,
-        // Titles are replaced by the same hooks that restore the original titles.
-//        restoreOriginalTitlesPatch,
+        NavigationBarHook,
+        VideoInformationPatch,
+        VersionCheck,
     )
     io.github.a092devs.nexfusion.morphe.setExtensionIsPatchIncluded(DeArrowPatch::class.java)
+    addPlayerTopButton(DeArrowVoteButton::initializeTopButton)
     val entries = "morphe_dearrow_thumbnail_options_entries"
     val values = "morphe_dearrow_thumbnail_options_entry_values"
     PreferenceScreen.DEARROW.addPreferences(
+        PreferenceCategory(
+            key = "morphe_dearrow_titles_category",
+            titleKey = "morphe_dearrow_titles_title",
+            sorting = Sorting.UNSORTED,
+            preferences = setOf(
+                SwitchPreference("morphe_dearrow_titles_home"),
+                SwitchPreference("morphe_dearrow_titles_subscription"),
+                SwitchPreference("morphe_dearrow_titles_library"),
+                SwitchPreference("morphe_dearrow_titles_player"),
+                SwitchPreference("morphe_dearrow_titles_search"),
+                SwitchPreference("morphe_dearrow_titles_icon", summary = true),
+                SwitchPreference("morphe_dearrow_clean_up_titles", summary = true),
+                SwitchPreference(
+                    key = "morphe_dearrow_vote_button",
+                    summary = true,
+                    tag = DeArrowVoteButtonSwitchPreference::class.java
+                ),
+                SwitchPreference("morphe_dearrow_casual_mode", summary = true),
+                TextPreference("morphe_dearrow_casual_mode_min_votes", inputType = InputType.NUMBER)
+            )
+        ),
         PreferenceCategory(
             key = "morphe_dearrow_thumbnails_category",
             titleKey = "morphe_dearrow_thumbnails_title",
@@ -77,6 +110,7 @@ val deArrowPatch = patch(
                 ),
                 NonInteractivePreference("morphe_dearrow_thumbnail_stills_about"),
                 ListPreference("morphe_dearrow_thumbnail_stills_time"),
+                SwitchPreference("morphe_dearrow_unblur_thumbnails", summary = true),
             )
         ),
         PreferenceCategory(
@@ -88,6 +122,31 @@ val deArrowPatch = patch(
                 SwitchPreference("morphe_dearrow_anonymize", summary = true),
                 SwitchPreference("morphe_dearrow_connection_toast", titleKey = "morphe_toast_on_connection_error_title", summary = true),
             )
+        ),
+        PreferenceCategory(
+            key = "morphe_dearrow_submitting_category",
+            titleKey = "morphe_dearrow_submitting_title",
+            sorting = Sorting.UNSORTED,
+            preferences = setOf(
+                NonInteractivePreference(
+                    key = "morphe_dearrow_guidelines",
+                    tag = DeArrowGuidelinesPreference::class.java,
+                    selectable = true
+                ),
+                TextPreference(
+                    key = "morphe_dearrow_vote_time_step",
+                    titleKey = "morphe_time_adjustment_step_title",
+                    tag = DeArrowTimeStepPreference::class.java,
+                    inputType = InputType.NUMBER
+                ),
+                TextPreference(
+                    key = "morphe_sb_private_user_id_Do_Not_Share",
+                    titleKey = "morphe_private_user_id_title",
+                    summaryKey = "morphe_dearrow_private_user_id_summary",
+                    tag = DeArrowPrivateUserIdPreference::class.java
+                )
+            ),
+            tag = DeArrowAccountPreferenceCategory::class.java,
         ),
         screenInfoPreferenceCategory(
             key = "morphe_dearrow_about_category",
@@ -118,7 +177,50 @@ val deArrowPatch = patch(
             }
         }
     }
+
+    runCatching {
+        val imageModelField = ::glideImageModelField.field.apply { isAccessible = true }
+        val viewTargetClass = ::glideViewTargetClass.clazz
+        val viewTargetViewField = ::glideViewTargetViewField.field.apply { isAccessible = true }
+        GlideRequestBuilderIntoFingerprint.hookMethod {
+            before { param ->
+                val target = param.args?.getOrNull(0) ?: return@before
+                val view = if (viewTargetClass.isInstance(target)) {
+                    viewTargetViewField.get(target) as? android.view.View
+                } else {
+                    null
+                }
+                val imageModel = imageModelField.get(param.thisObject)
+                DeArrowPatch.onImageLoadStarted(view, target, imageModel)
+            }
+        }
+    }
 }
+
+private val glideImageModelField = findFieldDirect {
+    GlideRequestBuilderLoadGenericFingerprint.instructionMatches.first().instruction.fieldRef!!
+}
+
+private val glideViewTargetClass = findClassDirect {
+    GlideViewTargetGetRequestFingerprint().declaredClass!!
+}
+
+private val glideViewTargetViewField = findFieldDirect {
+    GlideViewTargetGetRequestFingerprint.instructionMatches.first().instruction.fieldRef!!
+}
+
+private object GlideViewTargetGetRequestFingerprint : Fingerprint(
+    returnType = "L",
+    parameters = listOf(),
+    filters = listOf(
+        fieldAccess(
+            opcode = Opcode.IGET_OBJECT,
+            definingClass = "this",
+            type = "Landroid/view/View;",
+        ),
+        string("You must not call setTag() on a view Glide is targeting"),
+    ),
+)
 
 /**
  * Glide RequestBuilder.into(Target, RequestListener, BaseRequestOptions, Executor).

@@ -73,6 +73,7 @@ val AppleMusicArtwork = patch(
                     selectable = true
                 ),
                 ListPreference("morphe_music_animated_artwork_priority"),
+                SwitchPreference("morphe_music_fullscreen_exclude_apple_artwork", summary = true),
                 screenInfoPreferenceCategory(
                     key = "morphe_music_animated_artwork_about_category",
                     preferences = setOf(

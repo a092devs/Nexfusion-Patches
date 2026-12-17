@@ -37,8 +37,11 @@ internal val endpointField = findFieldDirect {
 
 internal val browserIdMethod = findMethodDirect {
     val method = BrowseFragmentOnCreateViewFingerprint()
+    val strIdx = method.instructions.indexOfFirst {
+        it.string == "Browse Fragment was given a navigation endpoint without browse data."
+    }
     val epField = endpointField()
-    val epIdx = method.instructions.indexOfFirst { it.fieldRef?.descriptor == epField.descriptor }
+    val epIdx = method.instructions.take(strIdx).indexOfLast { it.fieldRef?.descriptor == epField.descriptor }
     val browseDataExtensionField = method.instructions.drop(epIdx + 1)
         .first { it.opcode == Opcode.SGET_OBJECT.opCode }
         .fieldRef!!

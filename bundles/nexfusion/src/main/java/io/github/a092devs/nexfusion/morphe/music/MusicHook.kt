@@ -41,6 +41,7 @@ import io.github.a092devs.nexfusion.morphe.music.misc.audio.drc.DisableDRCAudio
 import io.github.a092devs.nexfusion.morphe.music.misc.backgroundplayback.BackgroundPlayback
 import io.github.a092devs.nexfusion.morphe.music.misc.debugging.EnableDebugging
 import io.github.a092devs.nexfusion.morphe.music.misc.mediasession.MediaSessionHook
+import io.github.a092devs.nexfusion.morphe.music.misc.musiclinks.ShareMusicServiceLinks
 import io.github.a092devs.nexfusion.morphe.music.misc.privacy.SanitizeSharingLinks
 import io.github.a092devs.nexfusion.morphe.music.misc.settings.SettingsHook
 import io.github.a092devs.nexfusion.morphe.music.misc.sharesheet.OpenSystemShareSheet
@@ -313,6 +314,7 @@ val YTMusicPatches = arrayOf(
     EnableDebugging,
     SanitizeSharingLinks,
     OpenSystemShareSheet,
+    ShareMusicServiceLinks,
     RememberVideoQuality,
     DisableAutoCaptions,
     VideoEffects,

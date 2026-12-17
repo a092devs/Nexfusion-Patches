@@ -70,6 +70,7 @@ val CustomPlaybackSpeed = patch(
                 "morphe_custom_playback_speeds",
                 inputType = InputType.TEXT_MULTI_LINE
             ),
+            TextPreference("morphe_speed_tap_and_hold", inputType = InputType.NUMBER_DECIMAL),
         )
     )
 

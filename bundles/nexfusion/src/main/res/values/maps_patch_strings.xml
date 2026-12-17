@@ -16,4 +16,14 @@
     <string name="patch_desc_keep_screen_awake">Prevents the screen from dimming or turning off during active navigation and map exploration.</string>
     <string name="patch_name_suppress_calibration_prompts">Suppress calibration prompts</string>
     <string name="patch_desc_suppress_calibration_prompts">Suppresses repetitive compass figure-8 calibration popups and location accuracy alert dialogs.</string>
+    <string name="patch_name_clean_share_links">Clean share links</string>
+    <string name="patch_desc_clean_share_links">Strips g_st, g_ep, entry, coh, utm_*, fbclid, and other tracking parameters from shared Google Maps links.</string>
+    <string name="patch_name_mute_map_touch_haptics">Mute map touch haptics</string>
+    <string name="patch_desc_mute_map_touch_haptics">Disables haptic vibration feedback on map touches, pin drops, and navigation controls.</string>
+    <string name="patch_name_disable_picture_in_picture">Disable Picture-in-Picture</string>
+    <string name="patch_desc_disable_picture_in_picture">Prevents Google Maps from automatically entering Picture-in-Picture mode during navigation.</string>
+    <string name="patch_name_hide_maps_in_recents">Hide Maps in Recents</string>
+    <string name="patch_desc_hide_maps_in_recents">Applies FLAG_SECURE to Google Maps windows to hide map content and addresses in the Recents switcher.</string>
+    <string name="patch_name_block_update_prompts">Block update prompts</string>
+    <string name="patch_desc_block_update_prompts">Suppresses Play Core in-app update checks and update nag prompts in Google Maps.</string>
 </resources>

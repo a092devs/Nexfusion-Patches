@@ -79,6 +79,8 @@ val Downloads = patch(
             sorting = PreferenceScreenPreference.Sorting.UNSORTED,
             preferences = setOf(
                 ListPreference("morphe_download_mode"),
+                SwitchPreference("morphe_shorts_download_flyout_button", summary = true),
+                SwitchPreference("morphe_feed_download_flyout_button", summary = true),
                 SwitchPreference("morphe_download_force_4k", summary = true),
                 ListPreference(
                     "morphe_download_audio_language",
@@ -101,6 +103,8 @@ val Downloads = patch(
                     "morphe_external_downloader_name",
                     tag = ExternalDownloaderPreference::class.java
                 ),
+                SwitchPreference("morphe_external_downloader_quick_menu", summary = true),
+                SwitchPreference("morphe_external_downloader_mark_watched", summary = true),
             ),
         ),
     )

@@ -23,7 +23,7 @@
     <string name="patch_name_custom_seekbar_thumb">कस्टम सीकबार थंब</string>
     <string name="patch_desc_custom_seekbar_thumb">सीकबार थंब को कस्टम इमेज या एनिमेटेड GIF के साथ कस्टमाइज़ करने का ऑप्शन जोड़ता है।</string>
     <string name="patch_name_dearrow">DeArrow</string>
-    <string name="patch_desc_dearrow">DeArrow API यूज़ करके वीडियो थंबनेल और टाइटल बदलने के ऑप्शन जोड़ता है,</string>
+    <string name="patch_desc_dearrow">DeArrow API का उपयोग करके वीडियो थंबनेल और टाइटल बदलने, या वीडियो से ली गई छवियों के साथ वीडियो थंबनेल बदलने के विकल्प जोड़ता है।</string>
     <string name="patch_name_disable_chapter_skip_double_tap">चैप्टर स्किप डबल टैप बंद करें</string>
     <string name="patch_desc_disable_chapter_skip_double_tap">दो उंगलियों से डबल-टैप करने पर चैप्टर स्किप होना बंद करने का ऑप्शन जोड़ता है।</string>
     <string name="patch_name_disable_playlist_autoplay">प्लेलिस्ट ऑटोप्ले बंद करें</string>

@@ -23,7 +23,7 @@
     <string name="patch_name_custom_seekbar_thumb">Custom seekbar thumb</string>
     <string name="patch_desc_custom_seekbar_thumb">Adds an option to customize the seekbar thumb with a custom image or animated GIF.</string>
     <string name="patch_name_dearrow">DeArrow</string>
-    <string name="patch_desc_dearrow">Adds options to replace video thumbnails and titles using the DeArrow API,</string>
+    <string name="patch_desc_dearrow">Adds options to replace video thumbnails and titles using the DeArrow API, or replace video thumbnails with image captures from the video.</string>
     <string name="patch_name_disable_chapter_skip_double_tap">Disable chapter skip double tap</string>
     <string name="patch_desc_disable_chapter_skip_double_tap">Adds an option to disable chapter skipping when double-tapping with two fingers.</string>
     <string name="patch_name_disable_playlist_autoplay">Disable playlist autoplay</string>

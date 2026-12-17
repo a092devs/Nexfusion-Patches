@@ -84,6 +84,8 @@ var is_21_49_or_greater : Boolean = false
     private set
 var is_21_50_or_greater : Boolean = false
     private set
+var is_21_51_or_greater : Boolean = false
+    private set
 
 val VersionCheck = patch {
     val versionName = appContext.packageManager
@@ -131,4 +133,5 @@ val VersionCheck = patch {
     is_21_47_or_greater = isEqualsOrGreaterThan("21.47.00")
     is_21_49_or_greater = isEqualsOrGreaterThan("21.49.00")
     is_21_50_or_greater = isEqualsOrGreaterThan("21.50.000")
+    is_21_51_or_greater = isEqualsOrGreaterThan("21.51.000")
 }

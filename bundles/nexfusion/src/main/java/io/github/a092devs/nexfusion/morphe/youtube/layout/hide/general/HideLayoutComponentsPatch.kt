@@ -129,6 +129,7 @@ val HideLayoutComponents = patch(
 //                    )
 //                ),
                 SwitchPreference("morphe_hide_live_chat_ai_chat_summary"),
+                SwitchPreference("morphe_disable_comment_replies_collapse", summary = true),
                 SwitchPreference("morphe_hide_comments_channel_guidelines"),
                 SwitchPreference("morphe_hide_comments_by_members_header"),
                 SwitchPreference("morphe_hide_comments_section"),
@@ -158,6 +159,7 @@ val HideLayoutComponents = patch(
             ),
             sorting = Sorting.UNSORTED
         ),
+        SwitchPreference("morphe_hide_ask_gemini_button", summary = true),
         SwitchPreference("morphe_hide_channel_bar"),
         SwitchPreference("morphe_hide_channel_watermark"),
         SwitchPreference("morphe_hide_chapters_button"),
@@ -337,6 +339,38 @@ val HideLayoutComponents = patch(
             )
         ),
         PreferenceScreenPreference(
+            key = "morphe_unwatched_videos_screen",
+            sorting = Sorting.UNSORTED,
+            preferences = setOf(
+                NonInteractivePreference(
+                    key = "morphe_watched_video_percentage",
+                    tag = app.morphe.extension.shared.settings.preference.SeekBarPreference::class.java,
+                    selectable = true,
+                ),
+                SwitchPreference("morphe_unwatched_videos_button", summary = true),
+                PreferenceCategory(
+                    key = "morphe_unwatched_videos_screens",
+                    sorting = Sorting.UNSORTED,
+                    preferences = setOf(
+                        SwitchPreference("morphe_unwatched_videos_home"),
+                        SwitchPreference("morphe_unwatched_videos_subscriptions"),
+                        SwitchPreference("morphe_unwatched_videos_search"),
+                        SwitchPreference("morphe_unwatched_videos_channels"),
+                    ),
+                ),
+                screenInfoPreferenceCategory(
+                    key = "morphe_unwatched_videos_about_category",
+                    preferences = setOf(
+                        NonInteractivePreference(
+                            key = "morphe_unwatched_videos_about",
+                            titleKey = null,
+                            tag = BulletPointPreference::class.java,
+                        ),
+                    ),
+                ),
+            ),
+        ),
+        PreferenceScreenPreference(
             key = "morphe_hide_filter_bar_screen",
             preferences = setOf(
                 SwitchPreference("morphe_hide_filter_bar_in_channel_page", titleKey = "morphe_hide_in_channel_page_title"),
@@ -490,6 +524,7 @@ val HideLayoutComponents = patch(
 //    addSpanFilter(SearchLinksFilter())
     hookTreeNodeResult(CommentsFilter::hideCommentsFilterBarOptions)
     hookElement(KeywordContentFilter::onElementLoaded)
+    hookElement(ViewCountFilter::onElementLoaded)
 
     // region hide mix playlists
 

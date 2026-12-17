@@ -356,6 +356,7 @@ val AmbientMode = patch(
                     selectable = true,
                 ),
                 SwitchPreference("morphe_shorts_ambient_mode", summary = true),
+                ListPreference("morphe_enhanced_ambient_mode_battery_saving"),
                 SwitchPreference("morphe_interface_ambient_colors", summary = true),
                 SwitchPreference("morphe_bypass_ambient_mode_restrictions", summary = true),
                 SwitchPreference("morphe_disable_ambient_mode"),
@@ -544,6 +545,28 @@ val AmbientMode = patch(
                 val fragment = param.thisObject ?: return@after
                 val view = param.result as? View
                 PageAmbientColors.onBrowseViewCreated(browsePageFor(fragment), view)
+            }
+        }
+
+        io.github.a092devs.nexfusion.morphe.Fingerprint(
+            accessFlags = listOf(io.github.a092devs.nexfusion.morphe.AccessFlags.PUBLIC, io.github.a092devs.nexfusion.morphe.AccessFlags.FINAL),
+            returnType = "Landroid/view/View;",
+            parameters = listOf(
+                "Landroid/view/LayoutInflater;",
+                "Landroid/view/ViewGroup;",
+                "Landroid/os/Bundle;",
+            ),
+            filters = listOf(
+                io.github.a092devs.nexfusion.morphe.resourceLiteral(
+                    io.github.a092devs.nexfusion.morphe.ResourceType.LAYOUT,
+                    "downloads_page_fragment_with_constraint_layout",
+                ),
+            ),
+        ).hookMethod {
+            after { param ->
+                val fragment = param.thisObject ?: return@after
+                val view = param.result as? View
+                PageAmbientColors.onDownloadsViewCreated(fragment, view)
             }
         }
     }.onFailure {

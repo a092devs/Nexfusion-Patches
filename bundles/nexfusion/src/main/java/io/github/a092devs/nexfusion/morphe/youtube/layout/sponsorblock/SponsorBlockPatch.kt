@@ -77,6 +77,7 @@ val SponsorBlock = patch(
             key = "morphe_sb_appearance_category",
             sorting = PreferenceScreenPreference.Sorting.UNSORTED,
             preferences = setOf(
+                ListPreference("morphe_sb_chapters"),
                 SwitchPreference(
                     key = "morphe_sb_player_button",
                     summary = true,

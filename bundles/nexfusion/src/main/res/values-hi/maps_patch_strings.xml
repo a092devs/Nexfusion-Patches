@@ -16,4 +16,14 @@
     <string name="patch_desc_keep_screen_awake">नेविगेशन और मैप देखते समय स्क्रीन को डिम या बंद होने से रोकता है।</string>
     <string name="patch_name_suppress_calibration_prompts">कैलिब्रेशन प्रॉम्प्ट बंद करें</string>
     <string name="patch_desc_suppress_calibration_prompts">बार-बार आने वाले कम्पास फ़िगर-8 कैलिब्रेशन पॉपअप और लोकेशन एक्यूरेसी अलर्ट को रोकता है।</string>
+    <string name="patch_name_clean_share_links">साझा लिंक साफ़ करें</string>
+    <string name="patch_desc_clean_share_links">साझा किए गए Google Maps लिंक से g_st, g_ep, utm_*, fbclid और अन्य ट्रैकिंग पैरामीटर हटाता है।</string>
+    <string name="patch_name_mute_map_touch_haptics">मैप टच हैप्टिक्स बंद करें</string>
+    <string name="patch_desc_mute_map_touch_haptics">मैप टच, पिन ड्रॉप और नेविगेशन नियंत्रणों पर वाइब्रेशन फीडबैक बंद करता है।</string>
+    <string name="patch_name_disable_picture_in_picture">Picture-in-Picture बंद करें</string>
+    <string name="patch_desc_disable_picture_in_picture">नेविगेशन के दौरान Google Maps को अपने आप Picture-in-Picture मोड में जाने से रोकता है।</string>
+    <string name="patch_name_hide_maps_in_recents">Recents में Maps छुपाएं</string>
+    <string name="patch_desc_hide_maps_in_recents">Recents स्विचर और स्क्रीनशॉट में मैप सामग्री और पते छुपाने के लिए FLAG_SECURE लागू करता है।</string>
+    <string name="patch_name_block_update_prompts">अपडेट प्रॉम्प्ट ब्लॉक करें</string>
+    <string name="patch_desc_block_update_prompts">Google Maps में इन-ऐप अपडेट जांच और अपडेट प्रॉम्प्ट को रोकता है।</string>
 </resources>

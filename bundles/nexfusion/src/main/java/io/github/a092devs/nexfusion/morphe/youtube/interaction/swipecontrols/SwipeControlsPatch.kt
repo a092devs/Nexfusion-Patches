@@ -120,6 +120,12 @@ val SwipeControls = patch(
         ),
         TextPreference("morphe_swipe_overlay_timeout", inputType = InputType.NUMBER),
         TextPreference("morphe_swipe_threshold", inputType = InputType.NUMBER),
+        SwitchPreference("morphe_swipe_seek", summary = true),
+        NonInteractivePreference(
+            key = "morphe_swipe_seek_sensitivity",
+            tag = SeekBarPreference::class.java,
+            selectable = true,
+        ),
     )
 
     runCatching {
