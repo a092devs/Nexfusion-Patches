@@ -24,7 +24,7 @@ val FullscreenPlaylistPanel = patch(
     )
 
     PreferenceScreen.PLAYER.addPreferences(
-        SwitchPreference("morphe_fullscreen_playlist_panel", summary = true)
+        SwitchPreference("morphe_fullscreen_playlist_panel")
     )
 
     runCatching {

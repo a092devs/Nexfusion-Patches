@@ -80,11 +80,12 @@ val NavigationBarHook = patch(
     // Also delegates to NavigationBarPatch to handle long-press on Settings / Account switcher.
     PivotBarDispatchTouchEventFingerprint.hookMethod {
         before {
+            val navView = it.thisObject as? android.view.View ?: return@before
             val event = it.args[0] as? MotionEvent ?: return@before
             runCatching {
-                app.morphe.extension.youtube.patches.NavigationBarPatch.navigationBarTouched(event)
+                app.morphe.extension.youtube.patches.NavigationBarPatch.navigationBarTouched(navView, event)
             }
-            NavigationBar.navigationBarTouched(event)
+            NavigationBar.navigationBarTouched(navView, event)
         }
     }
 

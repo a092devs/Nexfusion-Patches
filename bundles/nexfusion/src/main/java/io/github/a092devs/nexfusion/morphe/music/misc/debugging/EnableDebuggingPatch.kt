@@ -2,7 +2,7 @@ package io.github.a092devs.nexfusion.morphe.music.misc.debugging
 
 import io.github.a092devs.nexfusion.morphe.music.misc.settings.PreferenceScreen
 import io.github.a092devs.nexfusion.morphe.shared.misc.debugging.enableDebuggingPatch
-import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
+import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference
 
 val EnableDebugging = enableDebuggingPatch(
     // String feature flag does not appear to be present with YT Music.
@@ -10,10 +10,5 @@ val EnableDebugging = enableDebuggingPatch(
     hookLongFeatureFlag = { true },
     hookDoubleFeatureFlag = { true },
     preferenceScreen = PreferenceScreen.MISC,
-    additionalDebugPreferences = listOf(
-        SwitchPreference(
-            "morphe_debug_protobuffer",
-            summary = true
-        )
-    )
+    additionalDebugPreferences = listOf(ListPreference("morphe_debug_litho"))
 )

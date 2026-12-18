@@ -5,6 +5,7 @@ import android.view.MotionEvent
 import app.morphe.extension.youtube.patches.MiniplayerPatch as ExtensionMiniplayerPatch
 import io.github.a092devs.nexfusion.hookMethod
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference
+import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceCategory
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceScreenPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceScreenPreference.Sorting
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
@@ -38,9 +39,15 @@ val Miniplayer = patch(
                 SwitchPreference("morphe_miniplayer_hide_title"),
                 SwitchPreference("morphe_miniplayer_glass", summary = true),
                 SwitchPreference("morphe_miniplayer_disable_rounded_corners"),
-                SwitchPreference("morphe_miniplayer_disable_drag_and_drop", summary = true),
-                SwitchPreference("morphe_miniplayer_disable_horizontal_drag", summary = true),
-                SwitchPreference("morphe_miniplayer_disable_horizontal_reposition", summary = true),
+                PreferenceCategory(
+                    key = "morphe_miniplayer_dragging_category",
+                    sorting = Sorting.UNSORTED,
+                    preferences = setOf(
+                        SwitchPreference("morphe_miniplayer_disable_drag_and_drop", summary = true),
+                        SwitchPreference("morphe_miniplayer_disable_horizontal_drag", summary = true),
+                        SwitchPreference("morphe_miniplayer_disable_horizontal_reposition", summary = true),
+                    )
+                ),
             ),
         ),
     )

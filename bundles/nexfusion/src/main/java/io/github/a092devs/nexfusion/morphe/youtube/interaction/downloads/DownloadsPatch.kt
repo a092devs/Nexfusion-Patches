@@ -20,6 +20,7 @@ import io.github.a092devs.nexfusion.morphe.string
 import io.github.a092devs.nexfusion.patches.R
 import org.luckypray.dexkit.query.enums.StringMatchType
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference
+import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceCategory
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceScreenPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.TextPreference
@@ -79,8 +80,6 @@ val Downloads = patch(
             sorting = PreferenceScreenPreference.Sorting.UNSORTED,
             preferences = setOf(
                 ListPreference("morphe_download_mode"),
-                SwitchPreference("morphe_shorts_download_flyout_button", summary = true),
-                SwitchPreference("morphe_feed_download_flyout_button", summary = true),
                 SwitchPreference("morphe_download_force_4k", summary = true),
                 ListPreference(
                     "morphe_download_audio_language",
@@ -98,13 +97,22 @@ val Downloads = patch(
                     tag = ExportFolderPreference::class.java,
                     selectable = true,
                 ),
-                SwitchPreference("morphe_external_downloader_overlay_button", summary = true),
                 TextPreference(
                     "morphe_external_downloader_name",
                     tag = ExternalDownloaderPreference::class.java
                 ),
                 SwitchPreference("morphe_external_downloader_quick_menu", summary = true),
                 SwitchPreference("morphe_external_downloader_mark_watched", summary = true),
+                PreferenceCategory(
+                    key = "morphe_external_downloader_buttons_category",
+                    titleKey = "morphe_buttons_category_title",
+                    sorting = PreferenceScreenPreference.Sorting.UNSORTED,
+                    preferences = setOf(
+                        SwitchPreference("morphe_external_downloader_overlay_button", summary = true),
+                        SwitchPreference("morphe_feed_download_flyout_button", summary = true),
+                        SwitchPreference("morphe_shorts_download_flyout_button", summary = true),
+                    )
+                ),
             ),
         ),
     )

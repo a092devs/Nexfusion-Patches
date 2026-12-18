@@ -10,6 +10,7 @@ import android.preference.PreferenceManager
 import app.morphe.extension.shared.Logger
 import app.morphe.extension.shared.settings.preference.NoTitlePreferenceCategory
 import app.morphe.extension.shared.settings.preference.ScreenInfoCategory
+import app.morphe.extension.shared.settings.preference.TitledPreferenceCategory
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceScreenPreference.Sorting
 
 open class PreferenceCategory(
@@ -19,7 +20,7 @@ open class PreferenceCategory(
     iconBold: String? = null,
     layout: String? = null,
     sorting: Sorting = Sorting.BY_TITLE,
-    tag: Class<out PreferenceGroup> = PreferenceCategory::class.java,
+    tag: Class<out PreferenceGroup> = TitledPreferenceCategory::class.java,
     val preferences: Set<BasePreference>
 ) : BasePreference(sorting.appendSortType(key), titleKey, null, icon, iconBold, layout, tag) {
     lateinit var children: List<Preference>

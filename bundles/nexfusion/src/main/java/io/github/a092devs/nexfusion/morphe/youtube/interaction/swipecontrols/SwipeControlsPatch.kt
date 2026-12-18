@@ -9,6 +9,8 @@ import app.morphe.extension.youtube.swipecontrols.SwipeControlsHostActivity
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.InputType
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.NonInteractivePreference
+import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceCategory
+import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceScreenPreference.Sorting
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.TextPreference
 import io.github.a092devs.nexfusion.morphe.youtube.insertLiteralOverride
@@ -39,92 +41,135 @@ val SwipeControls = patch(
 //    }
 
     PreferenceScreen.SWIPE_CONTROLS.addPreferences(
-        ListPreference(
-            "morphe_swipe_left_zone",
-            entriesKey = "morphe_swipe_zone_action_entries",
-            entryValuesKey = "morphe_swipe_zone_action_entry_values"
+        PreferenceCategory(
+            key = "morphe_swipe_zones_category",
+            sorting = Sorting.UNSORTED,
+            preferences = setOf(
+                ListPreference(
+                    "morphe_swipe_left_zone",
+                    entriesKey = "morphe_swipe_zone_action_entries",
+                    entryValuesKey = "morphe_swipe_zone_action_entry_values"
+                ),
+                ListPreference(
+                    "morphe_swipe_right_zone",
+                    entriesKey = "morphe_swipe_zone_action_entries",
+                    entryValuesKey = "morphe_swipe_zone_action_entry_values"
+                ),
+                ListPreference(
+                    "morphe_swipe_top_zone",
+                    entriesKey = "morphe_swipe_zone_action_entries",
+                    entryValuesKey = "morphe_swipe_zone_action_entry_values"
+                ),
+                NonInteractivePreference(
+                    key = "morphe_swipe_zone_width",
+                    tag = SeekBarPreference::class.java,
+                    selectable = true,
+                ),
+                NonInteractivePreference(
+                    key = "morphe_swipe_speed_zone_height",
+                    tag = SeekBarPreference::class.java,
+                    selectable = true,
+                ),
+                NonInteractivePreference(
+                    key = "morphe_swipe_zone_preview",
+                    summaryKey = null,
+                    tag = SwipeZonePreference::class.java,
+                ),
+            )
         ),
-        ListPreference(
-            "morphe_swipe_right_zone",
-            entriesKey = "morphe_swipe_zone_action_entries",
-            entryValuesKey = "morphe_swipe_zone_action_entry_values"
+        PreferenceCategory(
+            key = "morphe_swipe_seek_category",
+            sorting = Sorting.UNSORTED,
+            preferences = setOf(
+                SwitchPreference("morphe_swipe_seek", summary = true),
+                NonInteractivePreference(
+                    key = "morphe_swipe_seek_sensitivity",
+                    tag = SeekBarPreference::class.java,
+                    selectable = true,
+                ),
+            )
         ),
-        ListPreference(
-            "morphe_swipe_top_zone",
-            entriesKey = "morphe_swipe_zone_action_entries",
-            entryValuesKey = "morphe_swipe_zone_action_entry_values"
+        PreferenceCategory(
+            key = "morphe_swipe_brightness_category",
+            titleKey = "morphe_swipe_zone_label_brightness",
+            sorting = Sorting.UNSORTED,
+            preferences = setOf(
+                NonInteractivePreference(
+                    key = "morphe_swipe_brightness_sensitivity",
+                    tag = SeekBarPreference::class.java,
+                    selectable = true,
+                ),
+                SwitchPreference("morphe_swipe_save_and_restore_brightness", summary = true),
+                SwitchPreference("morphe_swipe_lowest_value_enable_auto_brightness", summary = true),
+            )
         ),
-        NonInteractivePreference(
-            key = "morphe_swipe_zone_width",
-            tag = SeekBarPreference::class.java,
-            // Upstream inflates this from XML where AttributeSet handles 'selectable'.
-            // NexFusion instantiates via reflection, applying 'selectable' AFTER the constructor.
-            // Aligning with SeekBar's init() default to avoid patching extension code.
-            selectable = true,
+        PreferenceCategory(
+            key = "morphe_swipe_volume_category",
+            titleKey = "morphe_swipe_zone_label_volume",
+            sorting = Sorting.UNSORTED,
+            preferences = setOf(
+                NonInteractivePreference(
+                    key = "morphe_swipe_volume_distance",
+                    tag = SeekBarPreference::class.java,
+                    selectable = true,
+                ),
+                ListPreference(
+                    "morphe_swipe_volume_steps",
+                    tag = SwipeVolumeStepsPreference::class.java
+                ),
+                SwitchPreference("morphe_volume_boost", summary = true),
+            )
         ),
-        NonInteractivePreference(
-            key = "morphe_swipe_speed_zone_height",
-            tag = SeekBarPreference::class.java,
-            selectable = true,
+        PreferenceCategory(
+            key = "morphe_swipe_speed_category",
+            titleKey = "morphe_swipe_zone_label_speed",
+            sorting = Sorting.UNSORTED,
+            preferences = setOf(
+                NonInteractivePreference(
+                    key = "morphe_swipe_speed_sensitivity",
+                    tag = SeekBarPreference::class.java,
+                    selectable = true,
+                ),
+                ListPreference("morphe_swipe_speed_step", titleKey = "morphe_speed_step_title"),
+            )
         ),
-        NonInteractivePreference(
-            key = "morphe_swipe_zone_preview",
-            summaryKey = null,
-            tag = SwipeZonePreference::class.java,
+        PreferenceCategory(
+            key = "morphe_swipe_behavior_category",
+            sorting = Sorting.UNSORTED,
+            preferences = setOf(
+                SwitchPreference("morphe_swipe_ignore_when_locked", summary = true),
+                SwitchPreference("morphe_swipe_press_to_engage", summary = true),
+                SwitchPreference("morphe_swipe_haptic_feedback", titleKey = "morphe_haptic_feedback_title", summary = true),
+                TextPreference("morphe_swipe_threshold", inputType = InputType.NUMBER),
+            )
         ),
-        NonInteractivePreference(
-            key = "morphe_swipe_brightness_sensitivity",
-            tag = SeekBarPreference::class.java,
-            selectable = true,
-        ),
-        NonInteractivePreference(
-            key = "morphe_swipe_volume_distance",
-            tag = SeekBarPreference::class.java,
-            selectable = true,
-        ),
-        ListPreference(
-            "morphe_swipe_volume_steps",
-            tag = SwipeVolumeStepsPreference::class.java
-        ),
-        SwitchPreference("morphe_volume_boost", summary = true),
-        NonInteractivePreference(
-            key = "morphe_swipe_speed_sensitivity",
-            tag = SeekBarPreference::class.java,
-            selectable = true,
-        ),
-        ListPreference("morphe_swipe_speed_step", titleKey = "morphe_speed_step_title"),
-        SwitchPreference("morphe_swipe_ignore_when_locked", summary = true),
-        SwitchPreference("morphe_swipe_press_to_engage", summary = true),
-        SwitchPreference("morphe_swipe_haptic_feedback", titleKey = "morphe_haptic_feedback_title", summary = true),
-        SwitchPreference("morphe_swipe_save_and_restore_brightness", summary = true),
-        SwitchPreference("morphe_swipe_lowest_value_enable_auto_brightness", summary = true),
-        ListPreference("morphe_swipe_overlay_style"),
-        NonInteractivePreference(
-            key = "morphe_swipe_overlay_background_opacity",
-            tag = SeekBarPreference::class.java,
-            selectable = true,
-        ),
-        TextPreference("morphe_swipe_overlay_progress_brightness_color",
-            tag = ColorPickerWithOpacitySliderPreference::class.java,
-            inputType = InputType.TEXT_CAP_CHARACTERS),
-        TextPreference("morphe_swipe_overlay_progress_volume_color",
-            tag = ColorPickerWithOpacitySliderPreference::class.java,
-            inputType = InputType.TEXT_CAP_CHARACTERS),
-        TextPreference("morphe_swipe_overlay_progress_speed_color",
-            tag = ColorPickerWithOpacitySliderPreference::class.java,
-            inputType = InputType.TEXT_CAP_CHARACTERS),
-        NonInteractivePreference(
-            key = "morphe_swipe_text_overlay_size",
-            tag = SeekBarPreference::class.java,
-            selectable = true,
-        ),
-        TextPreference("morphe_swipe_overlay_timeout", inputType = InputType.NUMBER),
-        TextPreference("morphe_swipe_threshold", inputType = InputType.NUMBER),
-        SwitchPreference("morphe_swipe_seek", summary = true),
-        NonInteractivePreference(
-            key = "morphe_swipe_seek_sensitivity",
-            tag = SeekBarPreference::class.java,
-            selectable = true,
+        PreferenceCategory(
+            key = "morphe_swipe_overlay_category",
+            sorting = Sorting.UNSORTED,
+            preferences = setOf(
+                ListPreference("morphe_swipe_overlay_style"),
+                NonInteractivePreference(
+                    key = "morphe_swipe_overlay_background_opacity",
+                    summaryKey = "morphe_opacity_summary",
+                    tag = SeekBarPreference::class.java,
+                    selectable = true,
+                ),
+                TextPreference("morphe_swipe_overlay_progress_brightness_color",
+                    tag = ColorPickerWithOpacitySliderPreference::class.java,
+                    inputType = InputType.TEXT_CAP_CHARACTERS),
+                TextPreference("morphe_swipe_overlay_progress_volume_color",
+                    tag = ColorPickerWithOpacitySliderPreference::class.java,
+                    inputType = InputType.TEXT_CAP_CHARACTERS),
+                TextPreference("morphe_swipe_overlay_progress_speed_color",
+                    tag = ColorPickerWithOpacitySliderPreference::class.java,
+                    inputType = InputType.TEXT_CAP_CHARACTERS),
+                NonInteractivePreference(
+                    key = "morphe_swipe_text_overlay_size",
+                    tag = SeekBarPreference::class.java,
+                    selectable = true,
+                ),
+                TextPreference("morphe_swipe_overlay_timeout", inputType = InputType.NUMBER),
+            )
         ),
     )
 

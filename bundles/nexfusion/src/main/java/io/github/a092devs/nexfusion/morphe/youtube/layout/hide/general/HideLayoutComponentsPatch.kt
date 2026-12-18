@@ -128,7 +128,6 @@ val HideLayoutComponents = patch(
 //                        inputType = InputType.TEXT_MULTI_LINE
 //                    )
 //                ),
-                SwitchPreference("morphe_hide_live_chat_ai_chat_summary"),
                 SwitchPreference("morphe_disable_comment_replies_collapse", summary = true),
                 SwitchPreference("morphe_hide_comments_channel_guidelines"),
                 SwitchPreference("morphe_hide_comments_by_members_header"),
@@ -140,21 +139,30 @@ val HideLayoutComponents = patch(
                 SwitchPreference("morphe_hide_comments_dislike_button", titleKey = "morphe_hide_dislike_button_title"),
                 SwitchPreference("morphe_hide_comments_emoji_button"),
                 SwitchPreference("morphe_hide_comments_filter_bar_options", summary = true),
-                SwitchPreference("morphe_hide_live_chat_gift_animation_and_cards"),
-                SwitchPreference("morphe_hide_live_chat_gift_button"),
                 SwitchPreference("morphe_hide_comments_info_button"),
-                SwitchPreference("morphe_hide_live_chat_donators_bar"),
-                SwitchPreference("morphe_hide_live_chat_scroll_to_bottom_button"),
-                SwitchPreference("morphe_hide_live_chat_tooltips", summary = true),
                 SwitchPreference("morphe_hide_comments_menu_button", summary = true),
 //                SwitchPreference("morphe_hide_comments_preview_comment", summary = true),
                 SwitchPreference("morphe_hide_comments_preview_comment_cards", summary = true),
                 SwitchPreference("morphe_hide_comments_thanks_button", titleKey = "morphe_hide_thanks_button_title"),
-                SwitchPreference("morphe_hide_live_chat_timed_reactions", summary = true),
                 SwitchPreference("morphe_hide_comments_timestamp_button"),
-                SwitchPreference("morphe_hide_live_chat_top_fans_button"),
-                SwitchPreference("morphe_show_live_chat_all_messages", summary = true),
                 SwitchPreference("morphe_hide_comments_translate_button", titleKey = "morphe_hide_translate_button_title"),
+                PreferenceScreenPreference(
+                    "morphe_live_chat_screen",
+                    preferences = setOf(
+                        SwitchPreference("morphe_hide_live_chat_ai_chat_summary"),
+                        SwitchPreference("morphe_hide_live_chat_donators_bar"),
+                        SwitchPreference("morphe_hide_live_chat_emoji_button", titleKey = "morphe_hide_comments_emoji_button_title"),
+                        SwitchPreference("morphe_hide_live_chat_gift_animation_and_cards"),
+                        SwitchPreference("morphe_hide_live_chat_gift_button"),
+                        SwitchPreference("morphe_hide_live_chat_scroll_to_bottom_button"),
+                        SwitchPreference("morphe_hide_live_chat_shop_button", titleKey = "morphe_hide_shop_button_title"),
+                        SwitchPreference("morphe_hide_live_chat_thanks_button", titleKey = "morphe_hide_thanks_button_title"),
+                        SwitchPreference("morphe_hide_live_chat_timed_reactions", summary = true),
+                        SwitchPreference("morphe_hide_live_chat_tooltips", summary = true),
+                        SwitchPreference("morphe_hide_live_chat_top_fans_button"),
+                        SwitchPreference("morphe_show_live_chat_all_messages", summary = true)
+                    )
+                ),
 //                SwitchPreference("morphe_sanitize_comments_highlighted_search_links", summary = true)
             ),
             sorting = Sorting.UNSORTED
@@ -420,7 +428,7 @@ val HideLayoutComponents = patch(
                 SwitchPreference("morphe_hide_post_like_dislike_buttons", titleKey = "morphe_hide_like_dislike_buttons_title"),
                 SwitchPreference("morphe_hide_post_dislike_button", titleKey = "morphe_hide_dislike_button_title", summary = true),
                 SwitchPreference("morphe_hide_post_comment_button"),
-                SwitchPreference("morphe_hide_post_share_button", summary = true),
+                SwitchPreference("morphe_hide_post_share_button", titleKey = "morphe_hide_share_button_title", summary = true),
                 SwitchPreference("morphe_hide_post_comments_preview", summary = true)
             )
         ),
@@ -782,7 +790,7 @@ val HideLayoutComponents = patch(
     // endregion
 
     // id hook
-    DexMethod("Landroid/view/ViewGroup;->findViewById(I)Landroid/view/View;").hookMethod {
+    DexMethod("Landroid/view/View;->findViewById(I)Landroid/view/View;").hookMethod {
         val parent_container = getIdIdentifier("parent_container")
         val information_button = getIdIdentifier("information_button")
         val related_chip_cloud = getIdIdentifier("related_chip_cloud")
@@ -790,6 +798,7 @@ val HideLayoutComponents = patch(
             getIdIdentifier("thumbnail_and_emoji_picker_container")
         val inline_extra_buttons_container = getIdIdentifier("inline_extra_buttons_container")
         val jewels_button_container = getIdIdentifier("jewels_button_container")
+        val lwe_heart_button_container = getIdIdentifier("lwe_heart_button_container")
         val time_bar_chapter_title = getIdIdentifier("time_bar_chapter_title")
         val time_bar_entry_point_tap_container =
             getIdIdentifier("time_bar_entry_point_tap_container")
@@ -803,6 +812,7 @@ val HideLayoutComponents = patch(
                 thumbnail_and_emoji_picker_container -> CommentsFilter.hideLiveChatEmojiButton(view)
                 inline_extra_buttons_container -> CommentsFilter.hideLiveChatThanksButton(view)
                 jewels_button_container -> CommentsFilter.hideLiveChatGiftButton(view)
+                lwe_heart_button_container -> CommentsFilter.hideLiveChatTimedReactionsButton(view)
                 time_bar_chapter_title -> LayoutComponentsFilter.hideChapterTitle(view)
                 time_bar_entry_point_tap_container -> LayoutComponentsFilter.hideChaptersTimelineButton(
                     view

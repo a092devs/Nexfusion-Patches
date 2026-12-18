@@ -182,6 +182,15 @@ val SettingsHook = patch(
         ListPreference("morphe_patches_update_notice"),
     )
 
+    runCatching {
+        val showDividers = app.morphe.extension.shared.settings.preference.TitledPreferenceCategory::class.java
+            .getDeclaredMethod("showDividers").apply { isAccessible = true }
+        io.github.a092devs.nexfusion.compat.XposedBridge.hookMethod(
+            showDividers,
+            io.github.a092devs.nexfusion.compat.XC_MethodReplacement.returnConstant(true)
+        )
+    }.getOrNull()
+
     PreferenceScreen.close()
 }
 

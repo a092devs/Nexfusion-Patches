@@ -57,23 +57,35 @@ val AppleMusicArtwork = patch(
             key = "morphe_music_animated_artwork_screen",
             sorting = PreferenceScreenPreference.Sorting.UNSORTED,
             preferences = setOf(
-                SwitchPreference("morphe_music_apple_music_artwork", summary = true),
-                SwitchPreference("morphe_music_spotify_canvas", summary = true),
-                NonInteractivePreference(
-                    key = "morphe_music_animated_artwork_spotify_token",
-                    tag = app.morphe.extension.music.settings.preference.SpotifyTokenPreference::class.java,
-                    selectable = true,
-                    dependency = "morphe_music_spotify_canvas"
+                io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceCategory(
+                    key = "morphe_music_animated_artwork_sources_category",
+                    sorting = PreferenceScreenPreference.Sorting.UNSORTED,
+                    preferences = setOf(
+                        SwitchPreference("morphe_music_apple_music_artwork", summary = true),
+                        SwitchPreference("morphe_music_spotify_canvas", summary = true),
+                        NonInteractivePreference(
+                            key = "morphe_music_animated_artwork_spotify_token",
+                            tag = app.morphe.extension.music.settings.preference.SpotifyTokenPreference::class.java,
+                            selectable = true,
+                            dependency = "morphe_music_spotify_canvas"
+                        ),
+                        SwitchPreference("morphe_music_yandex_music_video_shot", summary = true),
+                        NonInteractivePreference(
+                            key = "morphe_music_artwork_background_brightness",
+                            summaryKey = null,
+                            tag = app.morphe.extension.shared.settings.preference.SeekBarPreference::class.java,
+                            selectable = true
+                        ),
+                        ListPreference("morphe_music_animated_artwork_priority"),
+                    )
                 ),
-                SwitchPreference("morphe_music_yandex_music_video_shot", summary = true),
-                NonInteractivePreference(
-                    key = "morphe_music_artwork_background_brightness",
-                    summaryKey = null,
-                    tag = app.morphe.extension.shared.settings.preference.SeekBarPreference::class.java,
-                    selectable = true
+                io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceCategory(
+                    key = "morphe_music_animated_artwork_fullscreen_category",
+                    sorting = PreferenceScreenPreference.Sorting.UNSORTED,
+                    preferences = setOf(
+                        SwitchPreference("morphe_music_fullscreen_exclude_apple_artwork", summary = true),
+                    )
                 ),
-                ListPreference("morphe_music_animated_artwork_priority"),
-                SwitchPreference("morphe_music_fullscreen_exclude_apple_artwork", summary = true),
                 screenInfoPreferenceCategory(
                     key = "morphe_music_animated_artwork_about_category",
                     preferences = setOf(

@@ -239,41 +239,62 @@ val NavigationBar = patch(
             key = "morphe_navigation_bar_screen",
             sorting = PreferenceScreenPreference.Sorting.UNSORTED,
             preferences = setOf(
-                SwitchPreference("morphe_music_hide_navigation_bar_home_button"),
-                SwitchPreference("morphe_music_hide_navigation_bar_samples_button"),
-                SwitchPreference("morphe_music_hide_navigation_bar_explore_button"),
-                SwitchPreference("morphe_music_hide_navigation_bar_library_button"),
-                SwitchPreference("morphe_music_hide_navigation_bar_upgrade_button"),
-                SwitchPreference("morphe_music_show_navigation_bar_downloads_button"),
-                SwitchPreference("morphe_music_show_navigation_bar_settings_button", titleKey = "morphe_show_settings_button_title"),
-                SwitchPreference("morphe_music_show_navigation_bar_settings_button_type", titleKey = "morphe_show_settings_button_type_title", summary = true),
-                SwitchPreference("morphe_music_hide_navigation_bar", titleKey = "morphe_hide_navigation_bar_title"),
-                NonInteractivePreference(
-                    "morphe_music_navigation_buttons_order",
-                    titleKey = "morphe_navigation_buttons_order_title",
-                    summaryKey = "morphe_navigation_buttons_order_summary",
-                    tag = NavigationButtonsOrderPreference::class.java,
-                    selectable = true
+                io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceCategory(
+                    key = "morphe_music_navigation_bar_buttons_category",
+                    titleKey = "morphe_buttons_category_title",
+                    sorting = PreferenceScreenPreference.Sorting.UNSORTED,
+                    preferences = setOf(
+                        SwitchPreference("morphe_music_hide_navigation_bar_home_button"),
+                        SwitchPreference("morphe_music_hide_navigation_bar_samples_button"),
+                        SwitchPreference("morphe_music_hide_navigation_bar_explore_button"),
+                        SwitchPreference("morphe_music_hide_navigation_bar_library_button"),
+                        SwitchPreference("morphe_music_hide_navigation_bar_upgrade_button"),
+                        SwitchPreference("morphe_music_show_navigation_bar_downloads_button"),
+                        SwitchPreference("morphe_music_show_navigation_bar_settings_button", titleKey = "morphe_show_settings_button_title"),
+                        SwitchPreference("morphe_music_show_navigation_bar_settings_button_type", titleKey = "morphe_show_settings_button_type_title", summary = true),
+                        NonInteractivePreference(
+                            "morphe_music_navigation_buttons_order",
+                            titleKey = "morphe_navigation_buttons_order_title",
+                            summaryKey = "morphe_navigation_buttons_order_summary",
+                            tag = NavigationButtonsOrderPreference::class.java,
+                            selectable = true
+                        ),
+                    )
                 ),
-                SwitchPreference("morphe_music_hide_navigation_bar_labels", titleKey = "morphe_hide_navigation_button_labels_title"),
-                SwitchPreference("morphe_music_navigation_bar_glass", titleKey = "morphe_navigation_bar_glass_title", summary = true),
-                NonInteractivePreference(
-                    key = "morphe_music_navigation_bar_glass_height",
-                    titleKey = "morphe_music_navigation_bar_glass_size_title",
-                    summaryKey = "morphe_music_navigation_bar_glass_size_summary",
-                    tag = MusicGlassNavigationBarPreference::class.java,
-                    selectable = true
+                io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceCategory(
+                    key = "morphe_music_navigation_bar_appearance_category",
+                    titleKey = "morphe_appearance_title",
+                    sorting = PreferenceScreenPreference.Sorting.UNSORTED,
+                    preferences = setOf(
+                        SwitchPreference("morphe_music_hide_navigation_bar", titleKey = "morphe_hide_navigation_bar_title"),
+                        SwitchPreference("morphe_music_hide_navigation_bar_labels", titleKey = "morphe_hide_navigation_button_labels_title"),
+                    )
                 ),
-                SwitchPreference("morphe_music_navigation_bar_glass_full_width", summary = true),
-                SwitchPreference("morphe_music_navigation_bar_glass_round", summary = true),
-                NonInteractivePreference(
-                    key = "morphe_music_navigation_bar_glass_blur",
-                    tag = SeekBarPreference::class.java,
-                    selectable = true
+                io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceCategory(
+                    key = "morphe_music_navigation_bar_glass_category",
+                    titleKey = "morphe_glass_category_title",
+                    sorting = PreferenceScreenPreference.Sorting.UNSORTED,
+                    preferences = setOf(
+                        SwitchPreference("morphe_music_navigation_bar_glass", titleKey = "morphe_navigation_bar_glass_title", summary = true),
+                        NonInteractivePreference(
+                            key = "morphe_music_navigation_bar_glass_height",
+                            titleKey = "morphe_music_navigation_bar_glass_size_title",
+                            summaryKey = "morphe_music_navigation_bar_glass_size_summary",
+                            tag = MusicGlassNavigationBarPreference::class.java,
+                            selectable = true
+                        ),
+                        SwitchPreference("morphe_music_navigation_bar_glass_full_width", summary = true),
+                        SwitchPreference("morphe_music_navigation_bar_glass_round", summary = true),
+                        NonInteractivePreference(
+                            key = "morphe_music_navigation_bar_glass_blur",
+                            tag = SeekBarPreference::class.java,
+                            selectable = true
+                        ),
+                        SwitchPreference("morphe_music_navigation_bar_glass_light", summary = true),
+                        SwitchPreference("morphe_music_navigation_bar_glass_album_tint", summary = true),
+                        SwitchPreference("morphe_music_navigation_bar_glass_hide_indicator", summary = true),
+                    )
                 ),
-                SwitchPreference("morphe_music_navigation_bar_glass_light", summary = true),
-                SwitchPreference("morphe_music_navigation_bar_glass_album_tint", summary = true),
-                SwitchPreference("morphe_music_navigation_bar_glass_hide_indicator", summary = true),
             )
         ),
         PreferenceScreenPreference(
@@ -311,6 +332,7 @@ val NavigationBar = patch(
             preferences = setOf(
                 SwitchPreference("morphe_music_miniplayer_glass", summary = true),
                 SwitchPreference("morphe_music_miniplayer_glass_merge_navigation_bar", summary = true),
+                SwitchPreference("morphe_music_miniplayer_glass_normal_in_panels", summary = true),
                 NonInteractivePreference(
                     key = "morphe_music_miniplayer_glass_corner_radius",
                     titleKey = "morphe_music_miniplayer_glass_style_title",

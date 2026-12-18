@@ -349,10 +349,28 @@ val RestoreOldCast = patch(
     use = false,
 ) {
     PreferenceScreen.PLAYER.addPreferences(
-        SwitchPreference("morphe_restore_old_cast_behavior", summary = true)
+        SwitchPreference("morphe_restore_old_cast_behavior", summary = true),
+        SwitchPreference("morphe_disable_tv_autoconnect", summary = true)
     )
     insertLiteralOverride(45693138L) { app.morphe.extension.youtube.patches.CastingPatch.disconnectCastOnVideoSelect(it) }
     insertLiteralOverride(45798912L) { app.morphe.extension.youtube.patches.CastingPatch.disconnectCastOnPlayerClose(it) }
+    runCatching {
+        val tvAutoConnectFp = io.github.a092devs.nexfusion.morphe.Fingerprint(
+            returnType = "Ljava/lang/String;",
+            name = "toString",
+            strings = listOf("AutoconnectEnablement{isEnabled=")
+        )
+        io.github.a092devs.nexfusion.morphe.Fingerprint(
+            classFingerprint = tvAutoConnectFp,
+            name = "<init>",
+            parameters = listOf("Z", "Z", "Z", "Z", "L")
+        ).hookMethod {
+            before { param ->
+                val enabled = param.args.firstOrNull() as? Boolean ?: return@before
+                param.args[0] = app.morphe.extension.youtube.patches.CastingPatch.autoConnectToTv(enabled)
+            }
+        }
+    }
 }
 
 val DisableHapticFeedback = patch(

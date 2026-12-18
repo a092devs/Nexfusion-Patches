@@ -35,6 +35,8 @@ private class ModifierAdapter(var raw: Any) : ComposeUtils.Modifier {
 
     override fun patch_clip(shape: Any): Any = this
 
+    override fun patch_graphicsLayer(block: Function1<*, *>): Any = this
+
     override fun patch_then(other: Any): Any =
         bridge.thenMethod?.let { m -> bridge.wrapModifier(m.invoke(raw, unwrapModifier(other))!!) } ?: this
 }

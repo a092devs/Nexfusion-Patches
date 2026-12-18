@@ -66,7 +66,7 @@ val NavigationBar = patch(
         clientContextHookPatch,
     )
 
-    val navPreferences = mutableSetOf(
+    val buttonPreferences = mutableSetOf<io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.BasePreference>(
         SwitchPreference("morphe_hide_home_button"),
         SwitchPreference("morphe_hide_shorts_button"),
         SwitchPreference("morphe_hide_create_button"),
@@ -83,21 +83,28 @@ val NavigationBar = patch(
             selectable = true
         ),
         SwitchPreference("morphe_swap_create_with_notifications_button", summary = true),
-        SwitchPreference("morphe_hide_navigation_bar"),
-        // Narrow navigation buttons requires mid-method bytecode injection.
-//        SwitchPreference("morphe_narrow_navigation_buttons", summary = true),
-        SwitchPreference("morphe_hide_navigation_button_labels"),
         SwitchPreference("morphe_you_button_account_switcher", summary = true)
     )
 
     if (is_21_35_or_greater) {
-        navPreferences += SwitchPreference("morphe_disable_toolbar_navigation_tabs", summary = true)
+        buttonPreferences += SwitchPreference("morphe_disable_toolbar_navigation_tabs", summary = true)
     }
 
-    navPreferences += listOf(
+    val appearancePreferences = mutableSetOf<io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.BasePreference>(
+        SwitchPreference("morphe_hide_navigation_bar"),
+        // Narrow navigation buttons requires mid-method bytecode injection.
+//        SwitchPreference("morphe_narrow_navigation_buttons", summary = true),
+        SwitchPreference("morphe_hide_navigation_button_labels"),
         SwitchPreference("morphe_hide_navigation_new_content_dot"),
         SwitchPreference("morphe_navigation_bar_animations", summary = true),
         ListPreference("morphe_navigation_bar_style"),
+    )
+
+    if (is_20_31_or_greater) {
+        appearancePreferences += SwitchPreference("morphe_disable_auto_hide_navigation_bar", summary = true)
+    }
+
+    val glassPreferences = mutableSetOf<io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.BasePreference>(
         SwitchPreference("morphe_navigation_bar_glass", summary = true),
         NonInteractivePreference(
             key = "morphe_navigation_bar_glass_opacity",
@@ -121,9 +128,26 @@ val NavigationBar = patch(
         )
     )
 
-    if (is_20_31_or_greater) {
-        navPreferences += SwitchPreference("morphe_disable_auto_hide_navigation_bar", summary = true)
-    }
+    val navPreferences = setOf(
+        io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceCategory(
+            key = "morphe_navigation_bar_buttons_category",
+            titleKey = "morphe_buttons_category_title",
+            sorting = Sorting.UNSORTED,
+            preferences = buttonPreferences
+        ),
+        io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceCategory(
+            key = "morphe_navigation_bar_appearance_category",
+            titleKey = "morphe_appearance_title",
+            sorting = Sorting.UNSORTED,
+            preferences = appearancePreferences
+        ),
+        io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceCategory(
+            key = "morphe_navigation_bar_glass_category",
+            titleKey = "morphe_glass_category_title",
+            sorting = Sorting.UNSORTED,
+            preferences = glassPreferences
+        )
+    )
 
     val toolbarPreferences = mutableSetOf(
         SwitchPreference("morphe_hide_toolbar_cast_button", titleKey = "morphe_hide_cast_button_title"),
