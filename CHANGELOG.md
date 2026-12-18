@@ -7,6 +7,15 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.67
+
+- **YouTube**
+  - **Comment search**: Replies to searched comments are now shown by their replied comment ID.
+  - **Continue watching on startup**: Hid the restored miniplayer label while the startup animation view is visible.
+  - **Feed card layout**: Fixed missing avatars on collaboration videos and missing live rings on live avatars in the classic layout.
+  - **Navigation bar & Toolbar**: Reset the white toolbar settings icon after leaving Shorts.
+  - **Feed video cards**: Restored feed badges immediately after a refresh and on Shorts in search results.
+
 ## 5.1.66
 
 - **YouTube**
