@@ -7,6 +7,22 @@ falling back to generated commit notes when no section exists. Android CI
 validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.66
+
+- **YouTube**
+  - **Navigation bar**: Fixed navigation bar button touch detection in scaled floating windows.
+  - **Downloads**: Fixed playlist **Download** button offlineability to include 4K / 1440p formats and support interface save calls.
+  - **Glass thumbnail badges & Feed video actions**: Fixed thumbnail badge and action bar icon colors after watching Shorts, and fixed glass thumbnail duration badge backgrounds.
+  - **Hide layout components**: Sanitized watch page video subtitles with RenderNext and disabled menu filters that find no items.
+  - **Disable auto feed refresh & Comment search**: Fixed search back button behavior after returning from background, feed video card thumbnail buttons, restored miniplayer label visibility during startup animation, and comment search replies.
+  - **Hold gesture, Swipe controls, Miniplayer & Fullscreen playlist panel**: Updated to match upstream improvements.
+- **YouTube Music**
+  - **Miniplayer**: Added an option to keep the miniplayer glass effect normal inside panels.
+  - **Hide ads**: Filtered out the Smart Downloads promo banner in Your downloads.
+  - **Glass menus & UI**: Fixed glass menu blur on Samsung devices in power-saving mode, along with **Navigation bar**, **Apple Music artwork**, **Hide flyout menu components**, and **Enable debugging** updates.
+- **Reddit**
+  - **Glass navigation bar**: Added `graphicsLayer` modifier support.
+
 ## 5.1.65
 
 - **YouTube**
