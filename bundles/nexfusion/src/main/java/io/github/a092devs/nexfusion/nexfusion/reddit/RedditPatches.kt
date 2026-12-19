@@ -1176,6 +1176,16 @@ val MediaViewerStatusBarFix = patch(
                 }
             },
         )
+        XposedBridge.hookAllMethods(
+            fbpActivity,
+            "finishAfterTransition",
+            object : XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    val activity = param.thisObject as? Activity ?: return
+                    app.morphe.extension.reddit.patches.HideMediaViewerComponentsPatch.onMediaViewerClosing(activity)
+                }
+            },
+        )
         val cls = app.morphe.extension.reddit.patches.HideMediaViewerComponentsPatch::class.java
         XposedBridge.hookMethod(cls.getDeclaredMethod("isHideStatusBarIncluded"), XC_MethodReplacement.returnConstant(true))
     }.onFailure { PatcherLog.info(it) { "NexFusion Reddit: MediaViewerStatusBarFix hook skipped" } }

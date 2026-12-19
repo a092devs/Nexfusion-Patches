@@ -588,6 +588,9 @@ val HideLayoutComponents = patch(
     // hide Subscriptions section header buttons
     hookElement(LayoutComponentsFilter::hideSubscriptionsHeaderButtons)
 
+    // The labels of the elements that RenderNext draws are not parts of their own.
+    hookElement(LayoutComponentsFilter::hideChannelCardButtons)
+
     // hide comments carousel
     hookElement(CommentsFilter::onCommentsLoaded)
 

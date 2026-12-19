@@ -19,6 +19,16 @@ internal object ShortsBottomBarContainerFingerprint : Fingerprint(
     strings = listOf("r_pfvc"),
 )
 
+internal object ShortsStaticHeaderFingerprint : Fingerprint(
+    filters = listOf(
+        resourceLiteral(ResourceType.ID, "reel_static_header_group"),
+        methodCall(
+            smali = "Landroid/view/View;->findViewById(I)Landroid/view/View;",
+            location = MatchAfterWithin(5)
+        )
+    )
+)
+
 internal object ShortsExperimentalPlayerFeatureFlagFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
     returnType = "Z",

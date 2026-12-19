@@ -6,6 +6,19 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.69
+
+- **YouTube**
+  - **Navigation bar**: Added options to **clear the search box when opening search** and to **hide the account page Settings button**.
+  - **Hide Shorts components**: Added an option to **hide the Shorts header**.
+  - **Hide layout components**: Updated RenderNext channel card button filtering in search results.
+  - **Upstream fixes**: Synced latest `morphe-patches` `dev` updates (removed unreliable experimental visionOS spoof clients, mapped generic `zh` captions to Simplified Chinese, and preserved feed badges on inline cards after Shorts).
+- **YouTube Music**
+  - **Hide layout components**: Added an option to **hide the floating Play button** in playlists.
+  - **Upstream fixes**: Synced latest `morphe-patches` `dev` updates (honored custom navigation bar width when merged with the miniplayer, kept animated artwork playing while paused, hid double-tap overlays over Canvas, and updated translations).
+- **Reddit**
+  - **Hide media viewer components**: Prevented feed flicker when closing the media viewer.
+
 ## 5.1.68
 
 - **YouTube**

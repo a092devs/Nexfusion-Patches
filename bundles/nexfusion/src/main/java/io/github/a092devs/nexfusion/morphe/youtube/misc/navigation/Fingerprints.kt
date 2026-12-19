@@ -146,3 +146,14 @@ val getNavIconResIdFingerprint = findMethodListDirect {
         }
     }
 }
+
+internal object SearchFragmentOnCreateViewFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "Landroid/view/View;",
+    parameters = listOf(
+        "Landroid/view/LayoutInflater;",
+        "Landroid/view/ViewGroup;",
+        "Landroid/os/Bundle;"
+    ),
+    strings = listOf("search-lens-button")
+)

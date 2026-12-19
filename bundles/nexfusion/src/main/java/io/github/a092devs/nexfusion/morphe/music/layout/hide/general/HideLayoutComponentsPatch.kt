@@ -23,6 +23,7 @@ val HideLayoutComponents = patch(
 
     PreferenceScreen.FEED.addPreferences(
         SwitchPreference("morphe_music_hide_ask_for_music_shelf"),
+        SwitchPreference("morphe_music_hide_floating_play_button", summary = true),
         SwitchPreference(
             "morphe_music_hide_podcast_episode_download_button",
             titleKey = "morphe_music_hide_download_button_title",
@@ -90,4 +91,30 @@ val HideLayoutComponents = patch(
     addLithoFilter(LayoutComponentsFilter())
     addLithoFilter(CustomFilter())
     addLithoFilter(CommentsFilter())
+
+    // Hide the floating Play button in playlists.
+    runCatching {
+        val fabId = app.morphe.extension.shared.ResourceUtils.getIdIdentifier("extended_floating_action_button")
+        if (fabId != 0) {
+            io.github.a092devs.nexfusion.morphe.Fingerprint(
+                name = "onCreateView",
+                filters = listOf(
+                    io.github.a092devs.nexfusion.morphe.resourceLiteral(
+                        io.github.a092devs.nexfusion.morphe.ResourceType.ID,
+                        "extended_floating_action_button"
+                    ),
+                )
+            ).hookMethod(
+                io.github.a092devs.nexfusion.scopedHook(
+                    android.view.View::class.java.getDeclaredMethod("findViewById", Int::class.javaPrimitiveType)
+                ) {
+                    after { param ->
+                        if ((param.args[0] as? Int) == fabId) {
+                            LayoutComponentsFilter.hideFloatingPlayButton(param.result as? android.view.View)
+                        }
+                    }
+                }
+            )
+        }
+    }
 }

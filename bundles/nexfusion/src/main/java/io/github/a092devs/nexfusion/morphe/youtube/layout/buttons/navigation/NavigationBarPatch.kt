@@ -157,7 +157,9 @@ val NavigationBar = patch(
         SwitchPreference("morphe_hide_toolbar_microphone_button"),
         SwitchPreference("morphe_hide_toolbar_notification_button", titleKey = "morphe_hide_notifications_button_title"),
         SwitchPreference("morphe_hide_toolbar_search_button", titleKey = "morphe_hide_search_button_title"),
+        SwitchPreference("morphe_hide_toolbar_settings_button", summary = true),
         SwitchPreference("morphe_show_toolbar_settings_button", titleKey = "morphe_show_settings_button_title"),
+        SwitchPreference("morphe_clear_search_on_open", summary = true),
         SwitchPreference(
             "morphe_show_toolbar_settings_button_type",
             titleKey = "morphe_show_settings_button_type_title",
@@ -188,6 +190,13 @@ val NavigationBar = patch(
         NavigationBarPatch.swapCreateWithNotificationButton(osName)
     }
     setExtensionIsPatchIncluded(NavigationBarPatch::class.java)
+
+    // Clear search when opened.
+    io.github.a092devs.nexfusion.morphe.youtube.misc.navigation.SearchFragmentOnCreateViewFingerprint.hookMethod {
+        after { param ->
+            NavigationBarPatch.clearSearchOnOpen(param.thisObject, param.result as? View)
+        }
+    }
 
     // Hide navigation button labels.
     CreatePivotBarFingerprint.hookMethod(scopedHook(DexMethod("Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V").toMethod()) {

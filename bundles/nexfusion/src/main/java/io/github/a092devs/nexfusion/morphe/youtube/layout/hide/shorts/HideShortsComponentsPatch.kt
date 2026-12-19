@@ -118,6 +118,7 @@ val HideShortsComponents = patch(
 //                SwitchPreference("morphe_hide_shorts_sound_button"),
 
         // Upper and middle area of the player.
+        SwitchPreference("morphe_hide_shorts_header", summary = true),
         SwitchPreference("morphe_hide_shorts_join_button", titleKey = "morphe_hide_join_button_title"),
         SwitchPreference("morphe_hide_shorts_subscribe_button", titleKey = "morphe_hide_subscribe_button_title"),
         SwitchPreference("morphe_hide_shorts_gesture_hints"),
@@ -166,6 +167,24 @@ val HideShortsComponents = patch(
     )
 
     addLithoFilter(ShortsFilter())
+
+    // Hide the Shorts header.
+    runCatching {
+        val headerId = getIdIdentifier("reel_static_header_group")
+        if (headerId != 0) {
+            ShortsStaticHeaderFingerprint.hookMethod(
+                io.github.a092devs.nexfusion.scopedHook(
+                    View::class.java.getDeclaredMethod("findViewById", Int::class.javaPrimitiveType)
+                ) {
+                    after { param ->
+                        if ((param.args[0] as? Int) == headerId) {
+                            param.result = ShortsFilter.hideShortsHeader(param.result as? View)
+                        }
+                    }
+                }
+            )
+        }
+    }
 
     if (is_20_49_or_greater) {
         runCatching {
