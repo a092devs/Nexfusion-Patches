@@ -80,15 +80,6 @@ private val watchReplyEventConstructorMethod = findMethodDirect {
     }.first()
 }
 
-private val queueRestoreMethod = findMethodDirect {
-    val cls = queueLoadMethod(this).declaredClass!!
-    cls.methods.first { m ->
-        !Modifier.isStatic(m.modifiers) &&
-            m.paramTypes.map { it.name }.take(3) == listOf("java.util.List", "java.util.List", "int") &&
-            m.paramCount == 4
-    }
-}
-
 val NoAutomaticMix = patch(
     name = "No automatic mix",
     description = "Adds an option to play a single song without filling the queue with a mix. " +

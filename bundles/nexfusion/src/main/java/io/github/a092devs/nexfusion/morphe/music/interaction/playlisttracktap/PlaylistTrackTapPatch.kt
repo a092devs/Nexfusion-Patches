@@ -188,6 +188,14 @@ val PlaylistTrackTap = patch(
                         setExt.invoke(cmdBuilder, queueAddExt, parsed)
                         return buildMethod.invoke(cmdBuilder)
                     }
+
+                    override fun patch_createReplacementTrackCommand(watchEndpoint: ByteArray): Any {
+                        val parsed = parseFromMethod?.invoke(null, watchEndpointDefault, watchEndpoint)
+                            ?: return rawCommand
+                        val cmdBuilder = createBuilderMethod.invoke(commandDefault)
+                        setExt.invoke(cmdBuilder, watchExt, parsed)
+                        return buildMethod.invoke(cmdBuilder)
+                    }
                 }
                 val overridden = ExtPlaylistTrackTap.overrideCommand(wrapper)
                 if (commandClass.isInstance(overridden)) {

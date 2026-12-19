@@ -60,17 +60,6 @@ private val KNOWN_FLAG_CLASS_NAMES = listOf(
     "acps", "obw", "ntk", "nuw", "lhf", "lhg", "kgj", "acta", "actc", "jzp", "jzq"
 )
 
-private val SCREENSHOT_PREF_KEYS = setOf(
-    "enable_screenshot_in_clipboard",
-    "clipboard_screenshot_enabled_at_least_once",
-    "should_auto_enable_enable_screenshot_in_clipboard",
-    "enable_clipboard_image_suggestion",
-    "enable_screenshot_chip",
-    "enable_clipboard_recent_screenshot",
-    "pref_key_enable_clipboard_suggestion",
-    "enable_auto_paste_chips"
-)
-
 private val overrides = ConcurrentHashMap<String, FlagOverride>()
 private val nameFields = ConcurrentHashMap<Class<*>, Field>()
 private val nameMethods = ConcurrentHashMap<Class<*>, java.lang.reflect.Method>()

@@ -115,10 +115,6 @@ private val createStreamingDataGetField = findFieldDirect {
     CreateStreamingDataFingerprint.instructionMatches.first().instruction.fieldRef!!
 }
 
-private val createStreamingDataSetField = findFieldDirect {
-    CreateStreamingDataFingerprint.instructionMatches[1].instruction.fieldRef!!
-}
-
 private val createStreamingDataVideoDetailsField = findFieldDirect {
     CreateStreamingDataFingerprint.instructionMatches[5].instruction.fieldRef!!
 }

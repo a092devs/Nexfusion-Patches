@@ -86,18 +86,3 @@ internal object UserWasInShortsEvaluateLegacyFingerprint : Fingerprint(
         )
     )
 )
-
-/**
- * 20.02+
- */
-@RequireAppVersion("20.02.00", "21.03.00")
-internal object UserWasInShortsListenerFingerprint : Fingerprint(
-    returnType = "V",
-    parameters = listOf("Ljava/lang/Object;"),
-    filters = listOf(
-        checkCast("Ljava/lang/Boolean;"),
-        methodCall(smali = "Ljava/lang/Boolean;->booleanValue()Z", location = InstructionLocation.MatchAfterImmediately()),
-        opcode(Opcode.MOVE_RESULT, InstructionLocation.MatchAfterImmediately()),
-        string("ShortsStartup SetUserWasInShortsListener", StringComparisonType.CONTAINS, InstructionLocation.MatchAfterWithin(30))
-    )
-)

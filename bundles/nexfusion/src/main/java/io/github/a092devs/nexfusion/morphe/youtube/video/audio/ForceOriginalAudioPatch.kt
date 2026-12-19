@@ -26,6 +26,7 @@ val ForceOriginalAudio = forceOriginalAudioPatch(
     fixUseLocalizedAudioTrackFlag = { !is_21_26_or_greater },
     fixVideoFormatsMaxFrameRateFlag = { !is_21_45_or_greater },
     forcedServerAdaptiveStreaming = { is_21_26_or_greater },
+    shortsQualityMenuController = true,
     mainActivityOnCreateFingerprint = YouTubeActivityOnCreateFingerprint,
     subclassExtensionClassDescriptor = "Lapp/morphe/extension/youtube/patches/ForceOriginalAudioPatch;",
     preferenceScreen = PreferenceScreen.VIDEO,

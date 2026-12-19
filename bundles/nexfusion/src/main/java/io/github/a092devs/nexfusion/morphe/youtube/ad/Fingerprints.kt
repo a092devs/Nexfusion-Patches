@@ -24,23 +24,6 @@ private val ADD_METHOD_CALL = methodCall(
 )
 
 @SkipTest /*unused*/
-internal object FullScreenEngagementAdContainerFingerprint : Fingerprint(
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
-    returnType = "V",
-    parameters = listOf(),
-    filters = listOf(
-        resourceLiteral(ResourceType.ID, "fullscreen_engagement_ad_container"),
-        opcode(Opcode.IGET_BOOLEAN),
-        ADD_METHOD_CALL,
-        ADD_METHOD_CALL,
-        methodCall(
-            opcode = Opcode.INVOKE_VIRTUAL,
-            name = "size",
-            parameters = listOf(),
-            returnType = "I"
-        )
-    )
-)
 
 internal object GetPremiumViewFingerprint : Fingerprint(
     definingClass = "Lcom/google/android/apps/youtube/app/red/presenter/CompactYpcOfferModuleView;",

@@ -115,6 +115,7 @@ object NexFusionPatches : PatchBundle {
             packageName = "com.spotify.music",
             patches = SpotifyPatches,
             targets = listOf(
+                AppTarget("9.2.10.3040"),
                 AppTarget("9.2.8.2987"),
                 AppTarget("9.2.4.2644"),
             ),

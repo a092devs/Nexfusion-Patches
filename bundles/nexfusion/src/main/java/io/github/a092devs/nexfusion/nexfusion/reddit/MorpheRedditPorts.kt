@@ -20,6 +20,7 @@ import io.github.a092devs.nexfusion.morphe.Fingerprint
 import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterImmediately
 import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterWithin
 import io.github.a092devs.nexfusion.morphe.Opcode
+import io.github.a092devs.nexfusion.morphe.anyInstruction
 import io.github.a092devs.nexfusion.morphe.checkCast
 import io.github.a092devs.nexfusion.morphe.fieldAccess
 import io.github.a092devs.nexfusion.morphe.findMethodDirect
@@ -159,7 +160,14 @@ internal object VerticalChainingLegacyFingerprint : Fingerprint(
 
 private fun recommendedPostsRequestFilters(endpointClass: String) = listOf(
     methodCall(definingClass = MEDIA_CONTEXT_CLASS, name = "getSeedSubredditIds"),
-    methodCall(definingClass = MEDIA_CONTEXT_CLASS, name = "getListingType"),
+    anyInstruction(
+        methodCall(definingClass = MEDIA_CONTEXT_CLASS, name = "getListingType"),
+        methodCall(
+            definingClass = "this",
+            parameters = listOf(MEDIA_CONTEXT_CLASS),
+            returnType = "Lcom/reddit/listing/common/ListingType;",
+        ),
+    ),
     fieldAccess(definingClass = endpointClass, name = "COMMUNITY"),
     methodCall(definingClass = "Lcom/reddit/domain/model/listing/Listing;", name = "<init>"),
 )

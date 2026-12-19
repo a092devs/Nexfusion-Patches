@@ -93,38 +93,6 @@ internal object FeedFlyoutBufferObjectFingerprint : Fingerprint(
     )
 )
 
-internal object OnClickLithoButtonBufferObjectFingerprint : Fingerprint(
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
-    returnType = "V",
-    parameters = listOf("L"),
-    filters = listOf(
-        opcode(opcode = Opcode.NEW_INSTANCE),
-        opcode(opcode = Opcode.INVOKE_DIRECT, location = MatchAfterImmediately()),
-        newInstance(type = "Ljava/util/HashMap;", location = MatchAfterWithin(5)),
-        methodCall(
-            opcode = Opcode.INVOKE_DIRECT,
-            smali = "Ljava/util/HashMap;-><init>(Ljava/util/Map;)V",
-            location = MatchAfterWithin(5)
-        ),
-        string("command_status_callback", location = MatchAfterImmediately())
-    )
-)
-
-internal object FullHistoryFlyoutBufferObjectFingerprint : Fingerprint(
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
-    returnType = "V",
-    parameters = listOf("Landroid/view/View;"),
-    filters = listOf(
-        resourceLiteral(ResourceType.ID, "innertube_menu_anchor_model"),
-        resourceLiteral(ResourceType.ID, "innertube_menu_anchor_tag"),
-        opcode(Opcode.MOVE_RESULT_OBJECT),
-        resourceLiteral(ResourceType.ID, "innertube_menu_anchor_interaction_logger"),
-    ),
-    custom = {
-        name("onClick")
-    }
-)
-
 val getSubMessageReference = findMethodDirect {
     FeedFlyoutButtonsInitializerFingerprint.instructionMatches.first().instruction.methodRef!!
 }
@@ -172,10 +140,6 @@ internal object FeedFlyoutButtonsInitializerFingerprint : Fingerprint(
 
 @SkipTest
 @RequireAppVersion(maxVersion = "21.05.000")
-internal object FeedFlyoutButtonsInitializerOnItemClickFingerprint : Fingerprint(
-    classFingerprint = FeedFlyoutButtonsInitializerFingerprint,
-    name = "onItemClick"
-)
 
 internal object InteractiveStickerRendererGetEditViewFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
@@ -200,16 +164,3 @@ internal object FlyoutMenuItemMessageFingerprint : Fingerprint(
         string("downloads_page_downloads_item_section_identifier")
     )
 )
-
-@SkipTest
-internal object SingularGeneratedExtensionFingerprint : Fingerprint(
-    accessFlags = listOf(AccessFlags.CONSTRUCTOR, AccessFlags.STATIC),
-    filters = listOf(
-        methodCall(name = "registerDefaultInstance"),
-        fieldAccess(opcode = Opcode.SGET_OBJECT, type = "L", location = MatchAfterWithin(2)),
-        string(""),
-        literal(125983101),
-        methodCall(name = "newSingularGeneratedExtension")
-    )
-)
-

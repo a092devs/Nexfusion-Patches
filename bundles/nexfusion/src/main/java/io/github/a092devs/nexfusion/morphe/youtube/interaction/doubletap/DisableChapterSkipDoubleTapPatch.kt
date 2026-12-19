@@ -21,14 +21,6 @@ import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_50_or_
 import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.PreferenceScreen
 import io.github.a092devs.nexfusion.patch
 
-internal object SeekTypeEnumFingerprint : Fingerprint(
-    accessFlags = listOf(AccessFlags.STATIC, AccessFlags.CONSTRUCTOR),
-    strings = listOf(
-        "SEEK_SOURCE_SEEK_TO_NEXT_CHAPTER",
-        "SEEK_SOURCE_SEEK_TO_PREVIOUS_CHAPTER",
-    ),
-)
-
 internal object DoubleTapInfoCtorFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.CONSTRUCTOR),
     parameters = listOf(
@@ -44,10 +36,6 @@ internal object DoubleTapInfoGetSeekSourceFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
     returnType = "L",
     parameters = listOf("Z"),
-)
-
-internal object DoubleTapChapterSkipFeatureFlagFingerprint : Fingerprint(
-    filters = listOf(literal(45767151L)),
 )
 
 internal object DoubleTapChapterSkipConfigFingerprint : Fingerprint(

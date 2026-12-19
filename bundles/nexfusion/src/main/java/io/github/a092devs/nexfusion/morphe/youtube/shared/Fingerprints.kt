@@ -192,31 +192,6 @@ val VideoQualityReceiver = findMethodDirect {
     videoQualityChangedFingerprint().invokes.single { it.paramCount == 1 && it.paramTypeNames[0] == videoQualityClassName }
 }
 
-internal object WatchNextResponseParserFingerprint : Fingerprint(
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
-    parameters = listOf("Ljava/lang/Object;"),
-    returnType = "Ljava/util/List;",
-    filters = listOf(
-        literal(49399797L),
-        opcode(Opcode.SGET_OBJECT),
-        fieldAccess(
-            opcode = Opcode.IGET_OBJECT,
-            location = MatchAfterImmediately()
-        ),
-        literal(51779735L),
-        fieldAccess(
-            opcode = Opcode.IGET_OBJECT,
-            type = "Ljava/lang/Object;",
-            location = MatchAfterWithin(5)
-        ),
-        opcode(
-            Opcode.CHECK_CAST,
-            location = MatchAfterImmediately()
-        ),
-        literal(46659098L),
-    )
-)
-
 internal object InitializePlaybackSpeedValuesFingerprint : Fingerprint(
     parameters = listOf("[L", "I"),
     filters = listOf(

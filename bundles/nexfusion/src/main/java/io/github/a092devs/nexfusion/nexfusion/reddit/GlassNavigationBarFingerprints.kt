@@ -480,46 +480,12 @@ internal val modernBackdropBackgroundMethodRef = findMethodDirect {
     BottomNavBackdropFingerprint.instructionMatches[4].instruction.methodRef!!
 }
 
-internal val modernBackgroundImplMethods = findMethodListDirect {
-    val ref = BottomNavBackdropFingerprint.instructionMatches[2].instruction.methodRef!!
-    val iface = ref.declaredClass!!
-    if (java.lang.reflect.Modifier.isInterface(iface.modifiers)) {
-        findMethod {
-            matcher {
-                declaredClass { interfaces { add { className = iface.name } } }
-                name = ref.name
-                returnType = "long"
-                paramCount = 0
-            }
-        }
-    } else {
-        listOf(ref)
-    }
-}
-
 internal val legacyBackgroundMethodRef = findMethodDirect {
     BottomNavBackdropLegacyFingerprint.instructionMatches[2].instruction.methodRef!!
 }
 
 internal val legacyBackdropBackgroundMethodRef = findMethodDirect {
     BottomNavBackdropLegacyFingerprint.instructionMatches[4].instruction.methodRef!!
-}
-
-internal val legacyBackgroundImplMethods = findMethodListDirect {
-    val ref = BottomNavBackdropLegacyFingerprint.instructionMatches[2].instruction.methodRef!!
-    val iface = ref.declaredClass!!
-    if (java.lang.reflect.Modifier.isInterface(iface.modifiers)) {
-        findMethod {
-            matcher {
-                declaredClass { interfaces { add { className = iface.name } } }
-                name = ref.name
-                returnType = "long"
-                paramCount = 0
-            }
-        }
-    } else {
-        listOf(ref)
-    }
 }
 
 internal val railBackgroundMethodRef = findMethodDirect {
@@ -565,10 +531,6 @@ internal val navStackHostMethodRef = findMethodDirect {
 
 internal val barHeightFieldRef = findFieldDirect {
     BottomNavBarPlacementFingerprint.instructionMatches[2].instruction.fieldRef!!
-}
-
-internal val barPlaceMethodRef = findMethodDirect {
-    BottomNavBarPlacementFingerprint.instructionMatches[6].instruction.methodRef!!
 }
 
 internal val roundToIntMethodRef = findMethodDirect {

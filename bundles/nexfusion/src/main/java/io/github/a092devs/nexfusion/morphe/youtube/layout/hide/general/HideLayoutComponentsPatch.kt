@@ -469,11 +469,14 @@ val HideLayoutComponents = patch(
         SwitchPreference("morphe_hide_latest_videos_button", summary = true),
         SwitchPreference("morphe_hide_live_streams", summary = true),
         SwitchPreference("morphe_hide_members_only_videos", summary = true),
+        SwitchPreference("morphe_hide_course_cards"),
         SwitchPreference("morphe_hide_mix_playlists"),
         SwitchPreference("morphe_hide_movies_section"),
         SwitchPreference("morphe_hide_notifications_menu_header", summary = true),
         SwitchPreference("morphe_hide_notify_me_button", summary = true),
         SwitchPreference("morphe_hide_playables", summary = true),
+        SwitchPreference("morphe_hide_playlist_cards"),
+        SwitchPreference("morphe_hide_podcast_cards"),
 //        SwitchPreference("morphe_hide_search_term_thumbnails", summary = true),
 //        SwitchPreference("morphe_hide_show_more_button", summary = true),
         SwitchPreference("morphe_hide_subscribed_channels_bar"),
@@ -571,7 +574,7 @@ val HideLayoutComponents = patch(
     // hide page header buttons
     hookElement(LayoutComponentsFilter::hidePageHeaderButtons)
 
-    hookElement(LayoutComponentsFilter::hideMixCards)
+    hookElement(LayoutComponentsFilter::hidePlaylistCards)
 
     // post buttons
     hookElement(LayoutComponentsFilter::setPostButtons)

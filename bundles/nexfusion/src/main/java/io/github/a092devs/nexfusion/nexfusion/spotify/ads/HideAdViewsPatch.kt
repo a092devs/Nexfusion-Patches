@@ -28,7 +28,7 @@ private val adClassMarkers = listOf(
  * The remaining names are used by older builds.
  */
 private val adResourceMarkers = listOf(
-    "ad_container", "ad_info_row", "ad_context_header_stub", "ad_context_header_text",
+    "ad_container", "ad_info_row", "ad_context_header_stub", "ad_context_header_text", "ad_tag",
     "audio_ad", "video_ad", "banner_ad", "ad_nudge", "brand_ad",
     "upsell", "nudge", "simple_nudge", "promo_v1", "promo_v3", "live_upsell",
     "google_meet_upsell", "now_playing_bar_promo_indicator", "premium_offer_cta_button",
@@ -65,8 +65,25 @@ private fun isAdView(view: View): Boolean {
 
 private fun hideAdView(view: View) {
     if (!isAdView(view)) return
-    PatcherLog.info { "Hide ad views: hiding ${view.javaClass.name}" }
-    HideAdViewsPatch.hideView(view)
+    val target = findCardContainerIfAdTag(view)
+    PatcherLog.info { "Hide ad views: hiding ${target.javaClass.name}" }
+    HideAdViewsPatch.hideView(target)
+}
+
+private fun findCardContainerIfAdTag(view: View): View {
+    val id = view.id
+    if (id == View.NO_ID) return view
+    val entry = runCatching { view.resources.getResourceEntryName(id) }.getOrNull() ?: return view
+    if (entry != "ad_tag") return view
+    // Walk up to the RecyclerView item container so the entire ad card collapses cleanly.
+    var cur: View = view
+    for (depth in 0 until 4) {
+        val parent = cur.parent as? View ?: break
+        val parentName = parent.javaClass.name
+        if (parentName.contains("RecyclerView")) return cur
+        cur = parent
+    }
+    return view.parent as? View ?: view
 }
 
 private fun hideAdViewsInTree(view: View) {

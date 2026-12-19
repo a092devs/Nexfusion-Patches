@@ -80,85 +80,9 @@ internal object SearchResultsFragmentOnCreateViewFingerprint : Fingerprint(
 )
 
 /**
- * Picks the hint of the search box.
- */
-internal object SearchBoxHintFingerprint : Fingerprint(
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
-    returnType = "Ljava/lang/String;",
-    filters = listOf(
-        resourceLiteral(ResourceType.STRING, "shorts_search_hint"),
-        resourceLiteral(ResourceType.STRING, "playlists_search_hint"),
-        resourceLiteral(ResourceType.STRING, "search_hint"),
-        opcode(Opcode.MOVE_RESULT_OBJECT)
-    )
-)
-
-/**
  * Every search submit path funnels through this method.
  */
 @StrictQuery
-internal object SearchSubmitFingerprint : Fingerprint(
-    returnType = "V",
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
-    custom = {
-        paramCount(6, 8)
-        addInvoke {
-            name = "toByteArray"
-        }
-    },
-    filters = listOf(
-        anyInstruction(
-            methodCall( // 21.43+
-                parameters = listOf(
-                    "Ljava/lang/String;",
-                    "[B",
-                    "Ljava/lang/String;",
-                    "I",
-                    "L",
-                    "L",
-                    "Ljava/lang/String;",
-                    "Ljava/lang/String;",
-                    "Ljava/lang/String;",
-                    "Ljava/lang/String;",
-                    "Z",
-                    "Ljava/lang/String;",
-                ),
-                returnType = "V"
-            ),
-            methodCall( // 21.31 - 21.42
-                parameters = listOf(
-                    "Ljava/lang/String;",
-                    "[B",
-                    "Ljava/lang/String;",
-                    "I",
-                    "L",
-                    "L",
-                    "Ljava/lang/String;",
-                    "Ljava/lang/String;",
-                    "Ljava/lang/String;",
-                    "Ljava/lang/String;",
-                    "Z"
-                ),
-                returnType = "V"
-            ),
-            methodCall( // 21.30 and older.
-                parameters = listOf(
-                    "Ljava/lang/String;",
-                    "[B",
-                    "Ljava/lang/String;",
-                    "I",
-                    "L",
-                    "L",
-                    "Ljava/lang/String;",
-                    "Ljava/lang/String;",
-                    "Ljava/lang/String;",
-                    "Ljava/lang/String;"
-                ),
-                returnType = "V"
-            )
-        )
-    )
-)
 
 internal object ToolBarButtonFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),

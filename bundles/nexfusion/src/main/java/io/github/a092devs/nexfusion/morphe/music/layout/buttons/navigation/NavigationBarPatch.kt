@@ -83,15 +83,6 @@ internal object MusicActivityOnCreateOptionsMenuFingerprint : Fingerprint(
     )
 )
 
-internal object ToolbarServerButtonsFingerprint : Fingerprint(
-    returnType = "V",
-    filters = listOf(
-        methodCall(smali = "Ljava/util/List;->isEmpty()Z"),
-        methodCall(smali = "Landroid/view/Menu;->clear()V"),
-        methodCall(name = "forEach", location = MatchAfterWithin(10))
-    )
-)
-
 internal object FloatingMiniplayerFeatureFlagFingerprint : Fingerprint(
     filters = listOf(literal(45823962L))
 )

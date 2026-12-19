@@ -17,18 +17,6 @@ import io.github.a092devs.nexfusion.morphe.string
 import io.github.a092devs.nexfusion.patch
 import io.github.a092devs.nexfusion.scopedHook
 
-internal object AdultContentRunnableFingerprint : Fingerprint(
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
-    returnType = "V",
-    parameters = listOf("L"),
-    filters = listOf(
-        opcode(Opcode.IGET_OBJECT),
-        string("allowControversialContent"),
-        methodCall(parameters = listOf(), returnType = "Z", location = MatchAfterWithin(1)),
-        string("allowAdultContent")
-    )
-)
-
 internal object SkipDialogFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
     returnType = "V",

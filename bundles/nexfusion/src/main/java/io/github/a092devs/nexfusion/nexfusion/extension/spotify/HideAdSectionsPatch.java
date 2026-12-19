@@ -70,10 +70,32 @@ public final class HideAdSectionsPatch {
         return cases;
     }
 
-    private static boolean isHomeAd(Object section, Set<Integer> adCases) throws ReflectiveOperationException {
-        if (adCases.contains(Reflection.getIntField(section, "featureTypeCase_"))) return true;
+    private static Object getOneOfFeatureType(Object section) {
+        try {
+            return Reflection.getField(section, "featureType_");
+        } catch (ReflectiveOperationException ignored) {
+        }
+        // R8-obfuscated protobuf Section: the oneof payload is the java.lang.Object field (e.g. `c`).
+        for (Field f : section.getClass().getDeclaredFields()) {
+            if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
+            if (f.getType() == Object.class) {
+                try {
+                    f.setAccessible(true);
+                    return f.get(section);
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+        return null;
+    }
 
-        Object featureType = Reflection.getField(section, "featureType_");
+    private static boolean isHomeAd(Object section, Set<Integer> adCases) throws ReflectiveOperationException {
+        try {
+            if (adCases.contains(Reflection.getIntField(section, "featureTypeCase_"))) return true;
+        } catch (NoSuchFieldException ignored) {
+        }
+
+        Object featureType = getOneOfFeatureType(section);
         if (featureType == null) return false;
         try {
             if (Reflection.getField(featureType, "adMetadata_") != null) return true;
@@ -81,7 +103,18 @@ public final class HideAdSectionsPatch {
         }
         String name = featureType.getClass().getSimpleName().toLowerCase(java.util.Locale.ROOT);
         return name.contains("promo") || name.contains("banner") || name.contains("upsell") ||
-                name.contains("ad") || name.contains("campaign");
+                name.contains("brandad") || name.contains("campaign") || name.contains("calltoaction") ||
+                name.contains("embeddedad");
+    }
+
+    private static boolean isSectionList(Class<?> sectionClass) {
+        try {
+            Reflection.findField(sectionClass, "featureTypeCase_");
+            return true;
+        } catch (Throwable ignored) {
+        }
+        String name = sectionClass.getName();
+        return name.endsWith(".Section") && (name.contains("casita") || name.contains("homeapi"));
     }
 
     /**
@@ -90,12 +123,7 @@ public final class HideAdSectionsPatch {
     public static void removeHomeSections(List<?> sections) {
         if (sections == null || sections.isEmpty()) return;
         Class<?> sectionClass = sections.get(0).getClass();
-        try {
-            // Only filter lists of home sections.
-            Reflection.findField(sectionClass, "featureTypeCase_");
-        } catch (Throwable ignored) {
-            return;
-        }
+        if (!isSectionList(sectionClass)) return;
 
         Set<Integer> adCases = getAdCases(sectionClass, HOME_AD_FIELD_NAMES, HOME_AD_FEATURE_TYPES_FALLBACK);
         try {
@@ -105,6 +133,57 @@ public final class HideAdSectionsPatch {
             }
         } catch (Throwable ex) {
             Logger.error("removeHomeSections failure", ex);
+        }
+    }
+
+    public static void removeAdsFromHomeStructure(Object homeStructure) {
+        if (homeStructure == null || !homeStructure.getClass().getName().endsWith(".HomeStructure")) return;
+        for (Field f : homeStructure.getClass().getDeclaredFields()) {
+            if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
+            if (List.class.isAssignableFrom(f.getType())) {
+                try {
+                    f.setAccessible(true);
+                    Object list = f.get(homeStructure);
+                    if (list instanceof List<?>) {
+                        removeHomeSections((List<?>) list);
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+    }
+
+    public static void removeAdsFromBrowseStructure(Object browseStructure) {
+        if (browseStructure == null || !browseStructure.getClass().getName().endsWith(".BrowseStructure")) return;
+        for (Field f : browseStructure.getClass().getDeclaredFields()) {
+            if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
+            if (List.class.isAssignableFrom(f.getType())) {
+                try {
+                    f.setAccessible(true);
+                    Object list = f.get(browseStructure);
+                    if (list instanceof List<?>) {
+                        removeBrowseSections((List<?>) list);
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+    }
+
+    public static void removeAdsFromNpvStructure(Object npvStructure) {
+        if (npvStructure == null || !npvStructure.getClass().getName().endsWith(".NpvScrollStructure")) return;
+        for (Field f : npvStructure.getClass().getDeclaredFields()) {
+            if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
+            if (List.class.isAssignableFrom(f.getType())) {
+                try {
+                    f.setAccessible(true);
+                    Object list = f.get(npvStructure);
+                    if (list instanceof List<?>) {
+                        HideNpvBrandAdsPatch.removeNpvBrandAdSections((List<?>) list);
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
         }
     }
 

@@ -3,9 +3,25 @@
 All notable changes to the NexFusion patch bundles are documented here. Releases are dispatched
 automatically on every push to `main` for the version of the first `X.Y.Z` section below when that
 version has no release yet. The section matching the release tag becomes the release notes,
-falling back to generated commit notes when no section exists. Android CI
-validates changes; the dedicated release workflow builds and publishes release
+falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
+
+## 5.1.68
+
+- **YouTube**
+  - **Force original audio**: Implemented `21.26+` (`forcedServerAdaptiveStreaming`) and `setEnabled()` hooks so every new video and Short resets back to the original (`.4`) audio track instead of remembering the previously selected dubbed/AI language.
+  - **Hide layout components**: Added options to hide **course cards**, **playlist cards**, and **podcast cards** in Feed Shelves and updated playlist/mix card filtering.
+  - **Upstream fixes**: Pulled latest `morphe-patches` `dev` updates (Return YouTube Dislike / Feed view count / Glass thumbnail badge redraws, Playback speed menu display, Incognito account switcher, Ambient colors on Messages page, Client/Premium queue from History, Channel whitelist 1x speed, Android 8/9 dark mode, and renaming the "Library" start page to "You").
+- **YouTube Music**
+  - **Playlist track tap**: Updated command builder support for replacement tracks (`patch_createReplacementTrackCommand`).
+  - **Upstream fixes**: Pulled latest `morphe-patches` `dev` updates (Animated artwork background recovery, Apple Music player fade, Third-party lyrics glyph/HTML entity fixes, Custom branding header logo, Discord Rich Presence local tracks & custom activity name, and Toolbar overflow fixes).
+- **Spotify**
+  - **Compatibility**: Added support for Spotify `9.2.10.3040`.
+  - **Hide ad sections & Hide ad views**: Added protobuf deserialization hooks (`HomeStructure`, `BrowseStructure`, `NpvScrollStructure`) and collapsed the Home `"Advertisement"` (`ad_tag`) banner/video card container.
+- **Reddit**
+  - **Keep media viewer in subreddit**: Updated request matching for Reddit `2026.50.0+`.
+  - **Upstream fixes**: Rounded post cards AMOLED pure-black fix and Swipe posts recommended-post menu fix.
+- **Cleanup**: Removed 29 unused internal declarations and fingerprints across YouTube, YouTube Music, Reddit, and Gboard.
 
 ## 5.1.67
 

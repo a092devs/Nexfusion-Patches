@@ -58,35 +58,6 @@ internal object GetOutboundClickTrackingFingerprint : Fingerprint(
     returnType = "Z",
 )
 
-internal object GetOutboundLinkFingerprint : Fingerprint(
-    classFingerprint = LinkToStringFingerprint,
-    name = "getOutboundLink",
-    returnType = "L",
-    parameters = listOf(),
-)
-
-/** Score / view-count getters on the `Link` model. */
-internal object GetScoreFingerprint : Fingerprint(
-    classFingerprint = LinkToStringFingerprint,
-    name = "getScore",
-    returnType = "I",
-    parameters = listOf(),
-)
-
-internal object GetHideScoreFingerprint : Fingerprint(
-    classFingerprint = LinkToStringFingerprint,
-    name = "getHideScore",
-    returnType = "Z",
-    parameters = listOf(),
-)
-
-internal object GetViewCountFingerprint : Fingerprint(
-    classFingerprint = LinkToStringFingerprint,
-    name = "getViewCount",
-    returnType = "Ljava/lang/Long;",
-    parameters = listOf(),
-)
-
 /** The small dispatcher that creates and emits an `OnAutoRefreshFeed` event. */
 internal object OnAutoRefreshFeedFingerprint : Fingerprint(
     name = "invoke",
@@ -101,24 +72,6 @@ internal object OnAutoRefreshFeedFingerprint : Fingerprint(
             name = "onEvent",
             location = MatchAfterImmediately(),
         ),
-    )
-)
-
-/**
- * The dispatcher that decides an [com.reddit.screen.AppResumeAction;] on app resume; upstream
- * returns early from it so `REDIRECT_TO_HOME` never runs. Upstream also has a fallback that
- * splices a return into an `onResume` override; a runtime hook cannot splice instructions
- * mid-method, so only the dispatcher is ported and a miss is logged instead.
- */
-internal object AppResumeRedirectFingerprint : Fingerprint(
-    returnType = "V",
-    parameters = listOf("L"),
-    filters = listOf(
-        fieldAccess(
-            definingClass = "Lcom/reddit/screen/AppResumeAction;",
-            name = "REDIRECT_TO_HOME",
-        ),
-        literal(0x10008000),
     )
 )
 

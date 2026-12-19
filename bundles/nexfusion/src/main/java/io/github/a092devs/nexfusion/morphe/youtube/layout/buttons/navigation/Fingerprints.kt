@@ -360,15 +360,6 @@ internal object NavigationBarBlurTintCallFingerprint : Fingerprint(
     )
 )
 
-internal object NavigationBarBlurTintFingerprint : Fingerprint(
-    returnType = "V",
-    parameters = listOf("I"),
-    filters = listOf(
-        methodCall(smali = "Landroid/graphics/Paint;->setColor(I)V"),
-        methodCall(smali = "Landroid/graphics/Paint;->setAlpha(I)V", location = MatchAfterWithin(4))
-    )
-)
-
 internal val navigationBarBlurTintMethod = findMethodDirect {
     NavigationBarBlurTintCallFingerprint.match().instructionMatches[2].instruction.methodRef!!
 }

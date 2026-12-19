@@ -130,29 +130,6 @@ private val mdxPerformClickMethod = findMethodDirect {
     }.first()
 }
 
-private val closeAudioEffectSessionMethod = findMethodDirect {
-    findMethod {
-        matcher {
-            returnType = "void"
-            paramTypes("int")
-            usingStrings("android.media.extra.AUDIO_SESSION")
-        }
-    }.first()
-}
-
-private val audioVideoToggleMethod = findMethodDirect {
-    findMethod {
-        matcher {
-            returnType = "void"
-            usingStrings("audio_video_switch")
-        }
-    }.firstOrNull() ?: findMethod {
-        matcher {
-            usingStrings(listOf("NbaToggle"), StringMatchType.Contains)
-        }
-    }.first()
-}
-
 private val loadVideoMethod = findMethodDirect {
     val stopCls = stopVideoMethod(this).declaredClass!!
     stopCls.methods.first { m ->
@@ -209,30 +186,6 @@ private val playerSetVolumeDexMethod = findMethodDirect {
             m.invokes.none { inv -> inv.declaredClassName.contains("PlaybackParameters") }
         }
         ?: ifaceCandidates.first()
-}
-
-private val sleepTimerSetterMethod = findMethodDirect {
-    val enumCls = findClass {
-        matcher {
-            methods {
-                add {
-                    name = "<clinit>"
-                    usingStrings("INACTIVE", "ACTIVE_TIMER", "ACTIVE_END_OF_TRACK")
-                }
-            }
-        }
-    }.first()
-    val getter = findMethod {
-        matcher {
-            returnType = enumCls.name
-            paramCount = 0
-        }
-    }.first { !Modifier.isStatic(it.modifiers) }
-    getter.declaredClass!!.methods.first { m ->
-        !Modifier.isStatic(m.modifiers) &&
-            m.returnType?.name == "void" &&
-            m.paramTypes.map { it.name } == listOf(enumCls.name)
-    }
 }
 
 private val exoReleaseImplMethod = findMethodDirect {
