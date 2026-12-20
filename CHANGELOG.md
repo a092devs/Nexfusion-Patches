@@ -6,6 +6,12 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.70
+
+- **YouTube**
+  - Fixed a playback crash when using the hold-to-speed gesture.
+  - Fixed navigation bar button ordering so custom order applies properly after restarting the app.
+
 ## 5.1.69
 
 - **YouTube**

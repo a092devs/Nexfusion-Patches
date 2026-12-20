@@ -118,10 +118,22 @@ val HoldGesture = patch(
 
     runCatching {
         val fasterField = ::alreadyPlayingFasterFieldRef.field.apply { isAccessible = true }
+        val receiverClass = fasterField.declaringClass
         TapAndHoldSpeedFingerprint.hookMethod {
             before { param ->
                 val thiz = param.thisObject ?: return@before
-                if (!fasterField.getBoolean(thiz) && HoldGestureController.onTapAndHold()) {
+                val target = if (receiverClass.isInstance(thiz)) {
+                    thiz
+                } else {
+                    thiz.javaClass.declaredFields.firstNotNullOfOrNull { f ->
+                        if (receiverClass.isAssignableFrom(f.type)) {
+                            f.isAccessible = true
+                            f.get(thiz)
+                        } else null
+                    }
+                } ?: return@before
+                val isFaster = runCatching { fasterField.getBoolean(target) }.getOrDefault(false)
+                if (!isFaster && HoldGestureController.onTapAndHold()) {
                     param.result = null
                 }
             }

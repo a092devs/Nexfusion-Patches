@@ -38,6 +38,7 @@ object NexFusionPatches : PatchBundle {
             packageName = "com.google.android.youtube",
             patches = YouTubePatches,
             targets = listOf(
+                AppTarget("21.50.523", experimental = true),
                 AppTarget("21.50.522"),
                 AppTarget("21.49.128", experimental = true),
                 AppTarget("21.49.127", experimental = true),
@@ -101,6 +102,7 @@ object NexFusionPatches : PatchBundle {
             packageName = "com.reddit.frontpage",
             patches = RedditPatches,
             targets = listOf(
+                AppTarget("2026.51.0", experimental = true),
                 AppTarget("2026.50.0"),
                 AppTarget("2026.49.0", experimental = true),
                 AppTarget("2026.48.2", experimental = true),

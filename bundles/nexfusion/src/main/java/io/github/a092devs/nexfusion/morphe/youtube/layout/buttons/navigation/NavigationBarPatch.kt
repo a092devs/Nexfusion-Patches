@@ -540,34 +540,14 @@ val NavigationBar = patch(
 
     // Apply Navigation Bar buttons ordering and custom items list
     runCatching {
-        val listBuilderMethod = ::pivotBarRendererListBuilderMethod.method
-        val returnType = listBuilderMethod.returnType
-        val copyOfMethod = returnType.declaredMethods.firstOrNull {
-            java.lang.reflect.Modifier.isStatic(it.modifiers) &&
-                    it.returnType == returnType &&
-                    it.parameterTypes.size == 1 &&
-                    it.parameterTypes[0] == java.util.Collection::class.java
-        } ?: returnType.methods.firstOrNull {
-            java.lang.reflect.Modifier.isStatic(it.modifiers) &&
-                    it.returnType == returnType &&
-                    it.parameterTypes.size == 1 &&
-                    it.parameterTypes[0] == java.util.Collection::class.java
-        } ?: returnType.declaredMethods.firstOrNull {
-            java.lang.reflect.Modifier.isStatic(it.modifiers) &&
-                    returnType.isAssignableFrom(it.returnType) &&
-                    it.parameterTypes.size == 1 &&
-                    it.parameterTypes[0].isAssignableFrom(java.util.Collection::class.java)
-        } ?: returnType.methods.firstOrNull {
-            java.lang.reflect.Modifier.isStatic(it.modifiers) &&
-                    returnType.isAssignableFrom(it.returnType) &&
-                    it.parameterTypes.size == 1 &&
-                    it.parameterTypes[0].isAssignableFrom(java.util.Collection::class.java)
-        }
-        listBuilderMethod.hookMethod {
+        val listBuilderMethod = ::pivotBarRendererListBuilderMethod.method.apply { isAccessible = true }
+        val listField = ::pivotBarRendererListField.field.apply { isAccessible = true }
+        PivotBarRendererListFingerprint.hookMethod {
             after { param ->
                 runCatching {
+                    val thiz = param.thisObject ?: return@after
                     @Suppress("UNCHECKED_CAST")
-                    val currentList = param.result as? List<Any> ?: return@after
+                    val currentList = listField.get(thiz) as? List<Any> ?: return@after
                     var modified = NavigationBarPatch.getPivotBarRendererList(currentList) ?: currentList
                     val needsSubs = if (is_21_35_or_greater &&
                         subsFactoryMethod != null &&
@@ -593,22 +573,19 @@ val NavigationBar = patch(
                         }
                     }
                     if (modified === currentList) return@after
-                    if (copyOfMethod != null) {
-                        copyOfMethod.isAccessible = true
-                        val res = copyOfMethod.invoke(null, modified)
-                        if (res != null && returnType.isInstance(res)) {
-                            param.result = res
-                        }
-                    } else if (returnType.isInstance(modified)) {
-                        param.result = modified
+                    val converted = listBuilderMethod.invoke(null, modified)
+                    if (converted != null && listField.type.isInstance(converted)) {
+                        listField.set(thiz, converted)
+                    } else if (listField.type.isInstance(modified)) {
+                        listField.set(thiz, modified)
                     }
                 }.onFailure {
-                    io.github.a092devs.nexfusion.PatcherLog.error(it) { "NexFusionNav: Error in pivotBarRendererList hook" }
+                    io.github.a092devs.nexfusion.PatcherLog.error(it) { "NexFusionNav: Error in PivotBarRendererList hook" }
                 }
             }
         }
     }.onFailure {
-        io.github.a092devs.nexfusion.PatcherLog.error(it) { "NexFusionNav: pivotBarRendererListBuilderMethod setup failed" }
+        io.github.a092devs.nexfusion.PatcherLog.error(it) { "NexFusionNav: PivotBarRendererList hook setup failed" }
     }
 
     // Clip Live Chat scroll button
