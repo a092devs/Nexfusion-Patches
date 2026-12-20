@@ -15,7 +15,7 @@ import java.lang.reflect.Field
 import java.lang.reflect.Member
 import java.lang.reflect.Method
 import java.lang.reflect.Proxy
-import java.util.IdentityHashMap
+import java.util.WeakHashMap
 
 private class ModifierAdapter(var raw: Any) : ComposeUtils.Modifier {
     companion object {
@@ -110,7 +110,7 @@ private class FastComposeBridge(
         }?.apply { isAccessible = true }
     }.getOrNull()
     private val sameFunction1Type: Boolean = appFunction1Class === Function1::class.java
-    private val drawProxyCache = IdentityHashMap<Function1<*, *>, Any>()
+    private val drawProxyCache = WeakHashMap<Function1<*, *>, Any>()
     private val mainScopeAdapter = ContentDrawScopeAdapter()
     private var mainThreadInContentDraw = false
     private val mainThread = android.os.Looper.getMainLooper().thread

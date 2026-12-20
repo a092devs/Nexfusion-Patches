@@ -276,23 +276,31 @@ val RemoveSubRedditDialog = patch(
             }
         }
     }
-    runCatching {
-        XposedBridge.hookMethod(
-            ShowNsfwAlertFingerprint.method,
-            object : XC_MethodHook() {
-                override fun beforeHookedMethod(param: MethodHookParam) {
-                    if (!app.morphe.extension.reddit.patches.RemoveSubRedditDialogPatch.spoofHasBeenVisitedStatus(false)) {
-                        return
+    // Reddit 2026.50.0+ removed NsfwCommunityBottomSheet and always uses the dialog.
+    val redditVer = runCatching {
+        appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName.orEmpty()
+    }.getOrDefault("")
+    val verParts = redditVer.split(".").mapNotNull { it.toIntOrNull() }
+    val is202650OrGreater = verParts.size >= 2 && (verParts[0] > 2026 || (verParts[0] == 2026 && verParts[1] >= 50))
+    if (!is202650OrGreater) {
+        runCatching {
+            XposedBridge.hookMethod(
+                ShowNsfwAlertFingerprint.method,
+                object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam) {
+                        if (!app.morphe.extension.reddit.patches.RemoveSubRedditDialogPatch.spoofHasBeenVisitedStatus(false)) {
+                            return
+                        }
+                        val onContinue = param.args.getOrNull(0) ?: return
+                        runCatching {
+                            onContinue.javaClass.getMethod("invoke").invoke(onContinue)
+                            param.result = null
+                        }
                     }
-                    val onContinue = param.args.getOrNull(0) ?: return
-                    runCatching {
-                        onContinue.javaClass.getMethod("invoke").invoke(onContinue)
-                        param.result = null
-                    }
-                }
-            },
-        )
-    }.onFailure { PatcherLog.info(it) { "Reddit: RemoveSubRedditDialog ShowNsfwAlertFingerprint hook skipped" } }
+                },
+            )
+        }.onFailure { PatcherLog.info(it) { "Reddit: RemoveSubRedditDialog ShowNsfwAlertFingerprint hook skipped" } }
+    }
     listOf(NsfwWarningTargetDialogFingerprint, NsfwLegacyDialogFingerprint).forEach { fp ->
         runCatching {
             XposedBridge.hookMethod(

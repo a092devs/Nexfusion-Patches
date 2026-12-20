@@ -6,6 +6,12 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.72
+
+- **Reddit**
+  - Fixed a startup fingerprint error on Reddit `2026.50.0` and newer.
+  - Reduced memory buildup during feed scrolling when using the Glass navigation bar.
+
 ## 5.1.71
 
 - **YouTube**
