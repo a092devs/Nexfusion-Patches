@@ -6,6 +6,17 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.71
+
+- **YouTube**
+  - Added TV DASH as a selectable video spoofing client and improved retry handling for stale website sessions.
+  - Added experimental support for `21.50.524`.
+- **YouTube Music**
+  - Fixed a crash when opening Liked Music with manual song replacement enabled.
+  - Added experimental support for `9.51.51`.
+- **Reddit**
+  - Added a **Change start page** option.
+
 ## 5.1.70
 
 - **YouTube**

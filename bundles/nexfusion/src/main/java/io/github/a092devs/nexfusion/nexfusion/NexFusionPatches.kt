@@ -38,6 +38,7 @@ object NexFusionPatches : PatchBundle {
             packageName = "com.google.android.youtube",
             patches = YouTubePatches,
             targets = listOf(
+                AppTarget("21.50.524", experimental = true),
                 AppTarget("21.50.523", experimental = true),
                 AppTarget("21.50.522"),
                 AppTarget("21.49.128", experimental = true),
@@ -56,6 +57,7 @@ object NexFusionPatches : PatchBundle {
             packageName = "com.google.android.apps.youtube.music",
             patches = YTMusicPatches,
             targets = listOf(
+                AppTarget("9.51.51", experimental = true),
                 AppTarget("9.50.51"),
                 AppTarget("9.49.54", experimental = true),
                 AppTarget("9.44.56", experimental = true),
