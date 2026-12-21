@@ -6,6 +6,10 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.75
+
+- Signed release bundles consistently with the official release key so future updates verify without certificate mismatches.
+
 ## 5.1.74
 
 - **YouTube**
