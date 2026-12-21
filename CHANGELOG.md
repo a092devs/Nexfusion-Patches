@@ -6,6 +6,16 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.74
+
+- **YouTube**
+  - Fixed replay behavior in Client-side queue, Save to playlist in Ghost mode, cold-start feed padding, Search exit animation, and memory usage when hiding Shorts.
+  - Added support for overriding publisher caption styles while preserving shadow and outline effects.
+- **YouTube Music**
+  - Added **Gemini support for Android Auto** and fixed the Android Auto Premium screen appearing after Bluetooth connection.
+- **Reddit**
+  - Added **Navigation icon size** and reorganized the settings pages.
+
 ## 5.1.73
 
 - **YouTube Music**
