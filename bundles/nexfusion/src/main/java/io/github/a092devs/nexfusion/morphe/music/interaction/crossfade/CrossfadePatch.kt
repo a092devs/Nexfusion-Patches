@@ -361,7 +361,7 @@ private class CrossfadeEnvironment(
     private val exoAnalyticsField: Field?
     private val exoClockField: Field?
     private val analyticsAddListenerMethod: Method?
-    private val coordinatorAnalyticsListenerField: Field?
+    private val coordinatorAnalyticsListenerFields: List<Field>
     private val coordinatorAudioOffloadListenerField: Field?
     private val exoAudioOffloadSetField: Field?
     private val exoListenerSetField: Field?
@@ -526,11 +526,11 @@ private class CrossfadeEnvironment(
                 }
         }
         analyticsAddListenerMethod = addListenerM?.apply { isAccessible = true }
-        coordinatorAnalyticsListenerField = addListenerM?.let { m ->
-            coordFields.firstOrNull { f ->
+        coordinatorAnalyticsListenerFields = addListenerM?.let { m ->
+            coordFields.filter { f ->
                 f.type != exoPlayerCls && f.type != analyticsType && m.parameterTypes[0].isAssignableFrom(f.type)
-            }?.apply { isAccessible = true }
-        }
+            }.onEach { it.isAccessible = true }
+        }.orEmpty()
 
         videoSurfaceField = coordinatorCls.declaredFields.firstOrNull { f ->
             !Modifier.isStatic(f.modifiers) &&
@@ -569,11 +569,13 @@ private class CrossfadeEnvironment(
                 "patch_setPlayerWithBindings" -> {
                     val realPlayer = CrossfadeRuntimeBridge.unwrap(args?.getOrNull(0))
                     val addMethod = analyticsAddListenerMethod
-                    if (realPlayer != null && exoAnalyticsField != null && coordinatorAnalyticsListenerField != null && addMethod != null) {
+                    if (realPlayer != null && exoAnalyticsField != null && coordinatorAnalyticsListenerFields.isNotEmpty() && addMethod != null) {
                         val ac = exoAnalyticsField.get(realPlayer)
-                        val listener = coordinatorAnalyticsListenerField.get(target)
-                        if (ac != null && listener != null) {
-                            runCatching { addMethod.invoke(ac, listener) }
+                        if (ac != null) {
+                            for (listenerField in coordinatorAnalyticsListenerFields) {
+                                val listener = listenerField.get(target) ?: continue
+                                runCatching { addMethod.invoke(ac, listener) }
+                            }
                         }
                     }
                     coordinatorExoField.set(target, realPlayer)
