@@ -6,6 +6,8 @@ import android.content.Intent
 import android.view.WindowManager
 import app.morphe.extension.reddit.patches.HideCommunityMenuBadgePatch
 import app.morphe.extension.reddit.patches.HideInAppToastsPatch
+import app.morphe.extension.reddit.patches.HidePinnedPostsPatch
+import app.morphe.extension.reddit.patches.RecentlyVisitedLimitPatch
 import app.morphe.extension.reddit.patches.HideInteractivePostsPatch
 import app.morphe.extension.reddit.patches.SharePostContentPatch
 import com.reddit.domain.model.Link
@@ -14,6 +16,7 @@ import io.github.a092devs.nexfusion.IScopedHookCallback
 import io.github.a092devs.nexfusion.PatcherLog
 import io.github.a092devs.nexfusion.compat.XC_MethodHook
 import io.github.a092devs.nexfusion.compat.XposedBridge
+import io.github.a092devs.nexfusion.morphe.AccessFlags
 import io.github.a092devs.nexfusion.morphe.Fingerprint
 import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterImmediately
 import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterWithin
@@ -22,6 +25,7 @@ import io.github.a092devs.nexfusion.morphe.checkCast
 import io.github.a092devs.nexfusion.morphe.fieldAccess
 import io.github.a092devs.nexfusion.morphe.findMethodDirect
 import io.github.a092devs.nexfusion.morphe.findMethodListDirect
+import io.github.a092devs.nexfusion.morphe.literal
 import io.github.a092devs.nexfusion.morphe.methodCall
 import io.github.a092devs.nexfusion.morphe.opcode
 import io.github.a092devs.nexfusion.morphe.string
@@ -409,4 +413,94 @@ val HideInAppToasts = patch(
             ComposeToastPlacementFingerprint.hookMethod(scopedHook(*placeHooks))
         }
     }.onFailure { PatcherLog.error(it) { "Reddit: HideInAppToasts ComposeToastPlacement hook failed" } }
+}
+
+private object PinnedPostsElementFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "Ljava/lang/Object;",
+    parameters = listOf("Ljava/lang/Object;"),
+    filters = listOf(
+        string("PinnedPostsElement(pinnedPosts="),
+    )
+)
+
+val HidePinnedPosts = patch(
+    name = "Hide pinned posts",
+    description = "Adds an option to hide pinned posts in subreddit feeds.",
+    use = false,
+) {
+    runCatching {
+        val isEmptyMethod = java.util.List::class.java.getDeclaredMethod("isEmpty")
+        PinnedPostsElementFingerprint.hookMethod(
+            scopedHook(isEmptyMethod) {
+                after { param ->
+                    param.result = HidePinnedPostsPatch.isPinnedPostsListEmpty(param.result as Boolean)
+                }
+            }
+        )
+    }.onFailure { PatcherLog.error(it) { "Reddit: HidePinnedPosts hook failed" } }
+}
+
+private object RecentSubredditsQueryFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "Ljava/lang/Object;",
+    parameters = listOf("Ljava/lang/Object;"),
+    filters = listOf(
+        literal(25),
+        methodCall(smali = "Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;", location = MatchAfterImmediately()),
+        methodCall(smali = "Ljava/util/List;->subList(II)Ljava/util/List;", location = MatchAfterWithin(10)),
+    ),
+    strings = listOf("call to 'resume' before 'invoke' with coroutine")
+)
+
+private object RecentSubredditsCleanupFingerprint : Fingerprint(
+    returnType = "Ljava/lang/Object;",
+    parameters = listOf("Ljava/lang/Object;"),
+    filters = listOf(
+        string("DELETE FROM recent_subreddits WHERE"),
+        string("LIMIT 25", location = MatchAfterImmediately()),
+    )
+)
+
+val RecentlyVisitedLimit = patch(
+    name = "Recently visited community limit",
+    description = "Adds an option to change the number of recently visited communities Reddit keeps.",
+    use = false,
+) {
+    runCatching {
+        val subListMethod = java.util.List::class.java.getDeclaredMethod(
+            "subList",
+            Int::class.javaPrimitiveType,
+            Int::class.javaPrimitiveType,
+        )
+        RecentSubredditsQueryFingerprint.hookMethod(
+            scopedHook(subListMethod) {
+                before { param ->
+                    param.args[1] = RecentlyVisitedLimitPatch.getQueryLimit(param.args[1] as Int)
+                }
+            }
+        )
+    }.onFailure { PatcherLog.error(it) { "Reddit: RecentlyVisitedLimit query hook failed" } }
+
+    runCatching {
+        val execSqlMethod = android.database.sqlite.SQLiteDatabase::class.java.getDeclaredMethod(
+            "execSQL",
+            String::class.java,
+        )
+        val compileMethod = android.database.sqlite.SQLiteDatabase::class.java.getDeclaredMethod(
+            "compileStatement",
+            String::class.java,
+        )
+        val sqlHook: HookDsl<IScopedHookCallback>.() -> Unit = {
+            before { param ->
+                val sql = param.args[0] as? String ?: return@before
+                if (sql.contains("recent_subreddits")) {
+                    param.args[0] = RecentlyVisitedLimitPatch.getCleanupQuery(sql)
+                }
+            }
+        }
+        RecentSubredditsCleanupFingerprint.hookMethod(
+            scopedHook(execSqlMethod to sqlHook, compileMethod to sqlHook)
+        )
+    }.onFailure { PatcherLog.error(it) { "Reddit: RecentlyVisitedLimit cleanup hook failed" } }
 }

@@ -34,6 +34,7 @@ import io.github.a092devs.nexfusion.morphe.youtube.interaction.playlistsearch.Pl
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.doubletap.disableChapterSkipDoubleTapPatch
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.onthego.onTheGoPatch
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.pictureinpicture.PictureinPictureButton
+import io.github.a092devs.nexfusion.morphe.youtube.interaction.playlist.PlaylistPatch
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.playlistpanel.PlaylistPanelButton
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.sleeptimer.SleepTimerButton
 import io.github.a092devs.nexfusion.morphe.youtube.interaction.videobookmarks.VideoBookmarks
@@ -567,6 +568,7 @@ val YouTubePatches = arrayOf(
     FixVerticalScroll,
     AutoplayControl,
     DisableContinueWatchingPrompt,
+    PlaylistPatch,
     PlaylistPanelButton,
     SleepTimerButton,
     PictureinPictureButton,

@@ -99,6 +99,8 @@ val RedditSettings = patch(
         "app.morphe.extension.reddit.patches.HideExitHintPatch",
         "app.morphe.extension.reddit.patches.HideHomeTabsPatch",
         "app.morphe.extension.reddit.patches.HideInAppToastsPatch",
+        "app.morphe.extension.reddit.patches.HidePinnedPostsPatch",
+        "app.morphe.extension.reddit.patches.RecentlyVisitedLimitPatch",
         "app.morphe.extension.reddit.patches.HideInteractivePostsPatch",
         "app.morphe.extension.reddit.patches.HideMediaViewerComponentsPatch",
         "app.morphe.extension.reddit.patches.HideNavigationButtonsPatch",

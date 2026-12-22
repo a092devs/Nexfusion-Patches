@@ -275,3 +275,46 @@ internal object AccountMenuLegacyFingerprint : Fingerprint(
 internal val accountMenuLegacySetTextMethod = findMethodDirect {
     AccountMenuLegacyFingerprint.instructionMatches[2].instruction.methodRef!!
 }
+
+internal object LithoTextLayoutFingerprint : Fingerprint(
+    returnType = "Landroid/text/Layout;",
+    parameters = listOf(),
+    filters = listOf(
+        methodCall(definingClass = $$"Landroid/text/StaticLayout$Builder;", name = "obtain"),
+        methodCall(definingClass = $$"Landroid/text/StaticLayout$Builder;", name = "setMaxLines"),
+        methodCall(definingClass = $$"Landroid/text/StaticLayout$Builder;", name = "build")
+    ),
+    strings = listOf(
+        "TextLayoutBuilder",
+        "Hit bug #35412, retrying with Spannables removed"
+    )
+)
+
+internal object RenderNextParagraphLayoutFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.STATIC),
+    returnType = "Landroid/text/Layout;",
+    parameters = listOf(
+        "Ljava/lang/CharSequence;",
+        "Landroid/text/TextPaint;",
+        "I",
+        $$"Landroid/text/Layout$Alignment;",
+        "Landroid/text/TextDirectionHeuristic;",
+        "Z",
+        "Z",
+        $$"Landroid/text/TextUtils$TruncateAt;",
+        "I",
+        "Z",
+        "L",
+        "L",
+        "Ljava/lang/Integer;"
+    ),
+    filters = listOf(
+        methodCall(definingClass = $$"Landroid/text/StaticLayout$Builder;", name = "obtain"),
+        methodCall(definingClass = $$"Landroid/text/StaticLayout$Builder;", name = "setMaxLines"),
+        methodCall(definingClass = $$"Landroid/text/StaticLayout$Builder;", name = "build")
+    )
+)
+
+internal val renderNextParagraphMethods = findMethodListDirect {
+    RenderNextParagraphLayoutFingerprint.matchAll().map { it.method }
+}

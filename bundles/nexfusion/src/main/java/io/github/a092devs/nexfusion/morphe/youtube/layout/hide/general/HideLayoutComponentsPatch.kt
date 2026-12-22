@@ -16,6 +16,7 @@ import app.morphe.extension.youtube.patches.components.CommentsFilter
 import app.morphe.extension.youtube.patches.components.CustomFilter
 import app.morphe.extension.youtube.patches.components.DescriptionComponentsFilter
 import app.morphe.extension.youtube.patches.components.ExploreMenuFilter
+import app.morphe.extension.youtube.patches.components.FeedTitlePatch
 import app.morphe.extension.youtube.patches.components.HorizontalShelvesFilter
 import app.morphe.extension.youtube.patches.components.KeywordContentFilter
 import app.morphe.extension.youtube.patches.components.LayoutComponentsFilter
@@ -183,6 +184,7 @@ val HideLayoutComponents = patch(
         SwitchPreference("morphe_hide_subscribers_community_guidelines"),
         SwitchPreference("morphe_hide_sync_button"),
         SwitchPreference("morphe_hide_video_title", summary = true),
+        SwitchPreference("morphe_show_full_feed_titles", summary = true),
 //        SwitchPreference("morphe_sanitize_video_subtitle", summary = true)
     )
 
@@ -537,6 +539,56 @@ val HideLayoutComponents = patch(
     hookTreeNodeResult(CommentsFilter::hideCommentsFilterBarOptions)
     hookElement(KeywordContentFilter::onElementLoaded)
     hookElement(ViewCountFilter::onElementLoaded)
+    hookElement(FeedTitlePatch::onElementLoaded)
+    hookSpannableStringOverride { ctx, text -> FeedTitlePatch.onLithoTextLoaded(ctx, text) ?: text }
+
+    runCatching {
+        val currentText = ThreadLocal<CharSequence?>()
+        val obtainMethod = android.text.StaticLayout.Builder::class.java.getDeclaredMethod(
+            "obtain",
+            CharSequence::class.java,
+            Int::class.javaPrimitiveType,
+            Int::class.javaPrimitiveType,
+            android.text.TextPaint::class.java,
+            Int::class.javaPrimitiveType,
+        )
+        val setMaxLinesMethod = android.text.StaticLayout.Builder::class.java.getDeclaredMethod(
+            "setMaxLines",
+            Int::class.javaPrimitiveType,
+        )
+        LithoTextLayoutFingerprint.hookMethod(
+            scopedHook(
+                obtainMethod to {
+                    before { param ->
+                        currentText.set(param.args[0] as? CharSequence)
+                    }
+                },
+                setMaxLinesMethod to {
+                    before { param ->
+                        val maxLines = param.args[0] as Int
+                        param.args[0] = FeedTitlePatch.getMaxLines(currentText.get(), maxLines)
+                    }
+                },
+            )
+        )
+    }.onFailure { io.github.a092devs.nexfusion.PatcherLog.error(it) { "LithoTextLayout hook failed" } }
+
+    if (io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_15_or_greater) {
+        runCatching {
+            ::renderNextParagraphMethods.dexMethodList.forEach { method ->
+                method.hookMethod {
+                    before { param ->
+                        val text = param.args[0] as? CharSequence
+                        param.args[7] = FeedTitlePatch.getEllipsize(
+                            text,
+                            param.args[7] as? android.text.TextUtils.TruncateAt,
+                        )
+                        param.args[8] = FeedTitlePatch.getMaxLines(text, param.args[8] as Int)
+                    }
+                }
+            }
+        }.onFailure { io.github.a092devs.nexfusion.PatcherLog.error(it) { "RenderNextParagraphLayout hook failed" } }
+    }
 
     // region hide mix playlists
 

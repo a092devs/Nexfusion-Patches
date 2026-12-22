@@ -17,6 +17,7 @@ import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.Switc
 import io.github.a092devs.nexfusion.morphe.youtube.insertLiteralOverride
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.VersionCheck
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_11_or_greater
+import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_30_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_50_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.PreferenceScreen
 import io.github.a092devs.nexfusion.patch
@@ -88,6 +89,17 @@ val disableChapterSkipDoubleTapPatch = patch(
     PreferenceScreen.PLAYER.addPreferences(
         SwitchPreference("morphe_disable_chapter_skip_double_tap", summary = true),
     )
+
+    if (is_21_30_or_greater) {
+        PreferenceScreen.PLAYER.addPreferences(
+            SwitchPreference("morphe_disable_double_tap_seek_pill", summary = true),
+        )
+        runCatching {
+            insertLiteralOverride(45768382L, DisableDoubleTapActionsPatch::disableDoubleTapSeekPill)
+        }.onFailure {
+            Logger.printException({ "DisableChapterSkipDoubleTap: SeekPill FeatureFlag hook failed" }, it)
+        }
+    }
 
     runCatching {
         DoubleTapInfoGetSeekSourceFingerprint.hookMethod {

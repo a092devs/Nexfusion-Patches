@@ -6,6 +6,26 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.77
+
+- **YouTube**
+  - Added **Keep playlist panel position** option under Player settings to stop the playlist panel from jumping while browsing.
+  - Added **Restore old playlist button** option under Player settings (YouTube 21.26+).
+  - Added **Show full feed titles** option under Feed settings so video titles in the feed are no longer truncated.
+  - Added **Disable double-tap seek pill** option (YouTube 21.30+).
+  - Fixed **Force RenderNext** Ask panel suggestions being sent when tapped.
+  - Fixed **Interface ambient colors** so feed bars stay tinted on light gray pages.
+  - Fixed **Copy text** for auto-translated titles and Shorts with RenderNext.
+  - Updated **Ambient mode** integration with latest upstream changes.
+- **YouTube Music**
+  - Added **Lyrics save format** option under Lyrics settings (when the copy button is enabled).
+  - Fixed **Crossfade** equalizer error after quick skips and pauses.
+- **Reddit**
+  - Added **Hide pinned posts** patch to hide pinned posts in subreddit feeds.
+  - Added **Recently visited community limit** patch to customize how many recently visited communities Reddit keeps.
+- **Upstream Sync**
+  - Synced with `MorpheApp/morphe-patches` `v2.8.0-dev.1`.
+
 ## 5.1.76
 
 - **Spotify**

@@ -427,7 +427,7 @@ val AmbientMode = patch(
             scopedHook(::ambientModeToggleSetterMethod.dexMethod.toMember()) {
                 before { param ->
                     if (param.args.size >= 2 && param.args[0] == "menu_item_cinematic_lighting") {
-                        AmbientLightController.setAmbientModeToggle(param.args[1] as? Boolean)
+                        ExtensionAmbientModePatch.setAmbientModeToggle(param.args[1] as? Boolean)
                     }
                 }
             }
