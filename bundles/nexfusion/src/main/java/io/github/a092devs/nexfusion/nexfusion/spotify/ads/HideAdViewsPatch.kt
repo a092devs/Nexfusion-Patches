@@ -65,25 +65,21 @@ private fun isAdView(view: View): Boolean {
 
 private fun hideAdView(view: View) {
     if (!isAdView(view)) return
-    val target = findCardContainerIfAdTag(view)
+    val target = findAdCardContainer(view)
     PatcherLog.info { "Hide ad views: hiding ${target.javaClass.name}" }
     HideAdViewsPatch.hideView(target)
 }
 
-private fun findCardContainerIfAdTag(view: View): View {
-    val id = view.id
-    if (id == View.NO_ID) return view
-    val entry = runCatching { view.resources.getResourceEntryName(id) }.getOrNull() ?: return view
-    if (entry != "ad_tag") return view
-    // Walk up to the RecyclerView item container so the entire ad card collapses cleanly.
+private fun findAdCardContainer(view: View): View {
     var cur: View = view
-    for (depth in 0 until 4) {
+    for (depth in 0 until 5) {
         val parent = cur.parent as? View ?: break
         val parentName = parent.javaClass.name
         if (parentName.contains("RecyclerView")) return cur
+        if (parent.id == android.R.id.content) break
         cur = parent
     }
-    return view.parent as? View ?: view
+    return view
 }
 
 private fun hideAdViewsInTree(view: View) {

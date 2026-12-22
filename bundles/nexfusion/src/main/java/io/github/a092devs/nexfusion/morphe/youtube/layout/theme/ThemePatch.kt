@@ -176,19 +176,13 @@ val Theme = patch(
 
     PreferenceScreen.GENERAL.addPreferences(
         noTitleUnsortedPreferenceCategory(
-            ListPreference(
-                "morphe_theme_color_dark",
-                tag = app.morphe.extension.shared.theme.ThemeColorListPreference::class.java
-            ),
+            ListPreference("morphe_theme_color_dark"),
             TextPreference(
                 "morphe_theme_color_dark_custom",
                 tag = app.morphe.extension.shared.settings.preference.ColorPickerPreference::class.java,
                 inputType = InputType.TEXT_CAP_CHARACTERS
             ),
-            ListPreference(
-                "morphe_theme_color_light",
-                tag = app.morphe.extension.shared.theme.ThemeColorListPreference::class.java
-            ),
+            ListPreference("morphe_theme_color_light"),
             TextPreference(
                 "morphe_theme_color_light_custom",
                 tag = app.morphe.extension.shared.settings.preference.ColorPickerPreference::class.java,

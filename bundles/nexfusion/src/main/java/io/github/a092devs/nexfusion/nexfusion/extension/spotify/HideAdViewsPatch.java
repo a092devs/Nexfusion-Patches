@@ -68,10 +68,17 @@ public final class HideAdViewsPatch {
      */
     public static void hideView(View view) {
         view.setVisibility(View.GONE);
+        view.setMinimumWidth(0);
+        view.setMinimumHeight(0);
+        view.setPadding(0, 0, 0, 0);
         ViewGroup.LayoutParams params = view.getLayoutParams();
         if (params != null) {
             params.width = 0;
             params.height = 0;
+            if (params instanceof ViewGroup.MarginLayoutParams) {
+                ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) params;
+                mlp.setMargins(0, 0, 0, 0);
+            }
             view.setLayoutParams(params);
         }
         try {

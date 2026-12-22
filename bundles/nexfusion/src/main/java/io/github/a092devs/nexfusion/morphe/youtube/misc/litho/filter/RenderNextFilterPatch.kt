@@ -1,6 +1,6 @@
 package io.github.a092devs.nexfusion.morphe.youtube.misc.litho.filter
 
-import app.morphe.extension.shared.patches.components.LithoFilterPatch
+import app.morphe.extension.shared.patches.components.RenderNextFilterPatch
 import io.github.a092devs.nexfusion.morphe.AccessFlags
 import io.github.a092devs.nexfusion.morphe.Fingerprint
 import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterWithin
@@ -63,7 +63,7 @@ internal val RenderNextFilter = patch(
         if (enablementCheck.parameterTypes.firstOrNull() == ByteArray::class.java) {
             RenderNextEnablementCheckFingerprint.hookMethod {
                 before { param ->
-                    param.args[0] = LithoFilterPatch.getRenderNextElement(param.args[0] as? ByteArray)
+                    param.args[0] = RenderNextFilterPatch.getRenderNextElement(param.args[0] as? ByteArray)
                 }
             }
             return@patch
@@ -76,7 +76,7 @@ internal val RenderNextFilter = patch(
             caller.hookMethod(scopedHook(newInputMember) {
                 before { param ->
                     val orig = param.args[0] as? ByteArray ?: return@before
-                    val filtered = LithoFilterPatch.getRenderNextElement(orig)
+                    val filtered = RenderNextFilterPatch.getRenderNextElement(orig)
                     if (filtered !== orig) {
                         param.args[0] = filtered
                         param.args[1] = 0
