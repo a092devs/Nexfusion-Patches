@@ -25,11 +25,11 @@ android {
 
     defaultConfig {
         applicationId = "io.github.a092devs.nexfusion"
-        versionCode = 216
+        versionCode = 217
         val patchVersion = Properties().apply {
             rootProject.file("morphe-patches/gradle.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
         }["version"]
-        versionName = "5.1.79"
+        versionName = "5.1.80"
         buildConfigField("String", "PATCH_VERSION", "\"$patchVersion\"")
         resourceConfigurations += listOf(
             "en",

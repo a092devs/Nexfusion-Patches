@@ -193,8 +193,14 @@ val NavigationBar = patch(
 
     // Clear search when opened.
     io.github.a092devs.nexfusion.morphe.youtube.misc.navigation.SearchFragmentOnCreateViewFingerprint.hookMethod {
-        after { param ->
-            NavigationBarPatch.clearSearchOnOpen(param.thisObject, param.result as? View)
+        before { param ->
+            val frag = param.thisObject ?: return@before
+            val args = runCatching {
+                frag.javaClass.getMethod("getArguments").invoke(frag) as? android.os.Bundle
+            }.getOrNull() ?: return@before
+            val cur = args.getString("query") ?: return@before
+            val updated = NavigationBarPatch.getOpenedSearchQuery(cur)
+            if (updated != cur) args.putString("query", updated)
         }
     }
 

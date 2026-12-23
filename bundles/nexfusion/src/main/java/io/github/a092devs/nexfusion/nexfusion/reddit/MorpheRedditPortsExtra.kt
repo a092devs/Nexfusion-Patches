@@ -551,3 +551,55 @@ val HidePostMenuButton = patch(
         PatcherLog.info { "Reddit: HidePostMenuButton ClassicPostElement hook registered" }
     }.onFailure { PatcherLog.info(it) { "Reddit: HidePostMenuButton ClassicPostElement hook skipped" } }
 }
+
+val HideSearchBarLogo = patch(
+    name = "Hide search bar logo",
+    description = "Hides the Reddit logo in the search bar.",
+    use = false,
+) {
+    runCatching {
+        val brandId = appContext.resources.getIdentifier("icon_brand_full_color", "drawable", appContext.packageName)
+        val snooId = appContext.resources.getIdentifier("icon_global_search_snoo", "drawable", appContext.packageName)
+        if (brandId == 0 && snooId == 0) {
+            PatcherLog.info { "Reddit: HideSearchBarLogo drawable ids not found" }
+            return@runCatching
+        }
+        val logoPainters = java.util.Collections.synchronizedMap(java.util.WeakHashMap<Any, Boolean>())
+        val painterResCls = classLoader.loadClass("androidx.compose.ui.res.PainterResources_androidKt")
+        for (m in painterResCls.declaredMethods) {
+            if (m.name == "painterResource" && m.parameterTypes.isNotEmpty() && m.parameterTypes[0] == Int::class.javaPrimitiveType) {
+                io.github.a092devs.nexfusion.compat.XposedBridge.hookMethod(
+                    m,
+                    object : io.github.a092devs.nexfusion.compat.XC_MethodHook() {
+                        override fun afterHookedMethod(param: MethodHookParam) {
+                            val id = param.args.getOrNull(0) as? Int ?: return
+                            if (id == brandId || id == snooId) {
+                                param.result?.let { logoPainters[it] = true }
+                            }
+                        }
+                    },
+                )
+            }
+        }
+        val imageKtCls = classLoader.loadClass("androidx.compose.foundation.ImageKt")
+        for (m in imageKtCls.declaredMethods) {
+            val pt = m.parameterTypes
+            if (m.name == "Image" && pt.size >= 9 && pt[0].name == "androidx.compose.ui.graphics.painter.Painter") {
+                io.github.a092devs.nexfusion.compat.XposedBridge.hookMethod(
+                    m,
+                    object : io.github.a092devs.nexfusion.compat.XC_MethodHook() {
+                        override fun beforeHookedMethod(param: MethodHookParam) {
+                            val painter = param.args.getOrNull(0) ?: return
+                            if (logoPainters.containsKey(painter) &&
+                                app.morphe.extension.reddit.patches.HideSearchBarLogoPatch.hideSearchBarLogo()
+                            ) {
+                                param.result = null
+                            }
+                        }
+                    },
+                )
+            }
+        }
+        PatcherLog.info { "Reddit: HideSearchBarLogo hooks registered (brand=$brandId snoo=$snooId)" }
+    }.onFailure { PatcherLog.error(it) { "Reddit: HideSearchBarLogo hook failed" } }
+}

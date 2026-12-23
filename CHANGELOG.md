@@ -6,6 +6,22 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.80
+
+- **Reddit**
+  - Added **Hide search bar logo** option to hide the Reddit logo in the Home and Post search bars.
+  - Added `{title}` filename token support in **Download location** so downloaded media filenames can include the post title.
+- **YouTube**
+  - Added tap-and-hold on **Video bookmarks** to delete all bookmarks of a video.
+  - Fixed **Hide Shorts components** so Join buttons, product stickers, info panels, and paid promotion labels are hidden with RenderNext.
+  - Fixed **Hide layout components** so **Hide video labels** also hides the "Earns commission" label below videos.
+  - Fixed **Hide Chat button** so it also hides the button in the Shorts player.
+  - Fixed **Clear search when opened** so searches opened from search results are cleared properly.
+  - Fixed **Picture-in-picture button** playback controls when picture-in-picture is turned off in YouTube settings.
+  - Fixed **Shorts ambient mode** for videos shorter than the screen height.
+- **YouTube & YouTube Music**
+  - Fixed **Downloads** so files exported to documents are named by the video title instead of the video ID.
+
 ## 5.1.79
 
 - **YouTube, YouTube Music & Reddit**
