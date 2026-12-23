@@ -26,6 +26,7 @@ import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.VersionCheck
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_20_49_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_23_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_42_or_greater
+import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_51_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.PreferenceScreen
 import io.github.a092devs.nexfusion.patch
 import org.luckypray.dexkit.wrap.DexMethod
@@ -268,12 +269,25 @@ val HideShortsComponents = patch(
 
     // region Disable double-tap to like.
 
-    DoubleTapToLikeLogicFingerprint.hookMethod {
-        val doubleTapField = ::isDoubleTapField.field
-        before {
-            val originalValue = doubleTapField.get(it.thisObject) as Boolean
-            val newValue = ShortsFilter.allowDoubleTapToLike(originalValue)
-            doubleTapField.set(it.thisObject, newValue)
+    if (is_21_51_or_greater) {
+        DoubleTapToLikeLogicFingerprint.hookMethod {
+            val tracedField = ::isTracedDoubleTapField.field
+            val doubleTapField = ::isDoubleTapField.field
+            before {
+                if (!ShortsFilter.allowDoubleTapToLike(true)) {
+                    tracedField.set(it.thisObject, null)
+                    doubleTapField.set(it.thisObject, false)
+                }
+            }
+        }
+    } else {
+        DoubleTapToLikeLogicLegacyFingerprint.hookMethod {
+            val doubleTapField = ::isDoubleTapLegacyField.field
+            before {
+                val originalValue = doubleTapField.get(it.thisObject) as Boolean
+                val newValue = ShortsFilter.allowDoubleTapToLike(originalValue)
+                doubleTapField.set(it.thisObject, newValue)
+            }
         }
     }
 

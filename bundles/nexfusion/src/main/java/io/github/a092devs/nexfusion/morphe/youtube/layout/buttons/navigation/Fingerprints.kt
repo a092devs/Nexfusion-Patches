@@ -105,27 +105,22 @@ internal object AutoHideNavigationBarOnFeedScrollingFingerprint : Fingerprint(
 )
 
 internal object AutoHideNavigationBarOnDismissMiniplayerFingerprint : Fingerprint(
-    accessFlags = listOf(AccessFlags.PRIVATE, AccessFlags.FINAL),
+    classFingerprint = Fingerprint(
+        filters = listOf(
+            resourceLiteral(ResourceType.DIMEN, "pivot_bar_cairo_height")
+        )
+    ),
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
     returnType = "V",
     parameters = listOf("F"),
     filters = listOf(
-        literal(2),
-        methodCall(
-            smali = "Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;",
-            location = MatchAfterWithin(5)
-        ),
-        methodCall(
-            smali = "Ljava/util/Set;->iterator()Ljava/util/Iterator;",
-            location = MatchAfterWithin(5)
-        ),
-        methodCall(
-            smali = "Ljava/util/Iterator;->hasNext()Z",
-            location = MatchAfterWithin(5)
-        ),
-        methodCall(
-            smali = "Ljava/util/Iterator;->next()Ljava/lang/Object;",
-            location = MatchAfterWithin(5)
-        )
+        opcode(Opcode.IGET),
+        opcode(Opcode.IGET, location = MatchAfterWithin(2)),
+        opcode(Opcode.ADD_INT_2ADDR, location = MatchAfterWithin(2)),
+        opcode(Opcode.INT_TO_FLOAT, location = MatchAfterWithin(2)),
+        opcode(Opcode.MUL_FLOAT_2ADDR, location = MatchAfterWithin(2)),
+        opcode(Opcode.IPUT, location = MatchAfterWithin(2)),
+        opcode(Opcode.INVOKE_VIRTUAL, location = MatchAfterWithin(2)),
     )
 )
 

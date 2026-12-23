@@ -6,7 +6,7 @@ body:
   attributes:
     value: |
       **PLEASE READ BEFORE SUBMITTING**
-      Please describe your proposed feature clearly and verify that it does not duplicate an existing request. Note that some target applications or features may have technical constraints under runtime hooking.
+      Feature requests here are only for enhancements to already-supported apps in NexFusion Patches. For new app requests, please open an issue in [NexFusion-Extras](https://github.com/a092devs/NexFusion-Extras/issues). Note that some target applications or features may have technical constraints under runtime hooking.
 - type: textarea
   attributes:
     label: Describe the feature you'd like

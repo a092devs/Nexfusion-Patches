@@ -6,6 +6,22 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.78
+
+- **YouTube**
+  - Added experimental support for YouTube `21.51.370`.
+  - Added option to hide captions while dragging down in fullscreen.
+- **YouTube Music**
+  - Fixed unclickable Morphe settings options on `9.51.51` and added `SoundFx` support.
+  - Fixed **Crossfade** fade duration when picking a track on a watch.
+  - Fixed TTML romanization disappearing after lines without one, and prevented binary PetitLyrics line timings from showing as lyrics text.
+  - Fixed Jam failures without a message not being displayed.
+- **Reddit**
+  - Removed bold and italic formatting from post text in the feed.
+- **General**
+  - Fixed an Android 10 crash when a screen reader reads a sortable list.
+  - Merged latest upstream Morphe patch updates.
+
 ## 5.1.77
 
 - **YouTube**

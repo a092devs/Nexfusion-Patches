@@ -649,6 +649,9 @@ val HideLayoutComponents = patch(
     // fix description like and view counts showing older count
     hookElement(app.morphe.extension.youtube.patches.FixDescriptionCountsPatch::onElementLoaded)
 
+    // The view count below the title of the watch page and at the top of the description.
+    hookElement(LayoutComponentsFilter::hideWatchPageViewCount)
+
     // hide comments info button
     // id.information_button
 

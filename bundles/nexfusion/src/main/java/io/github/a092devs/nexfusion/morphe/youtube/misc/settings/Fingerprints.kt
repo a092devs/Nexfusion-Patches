@@ -21,16 +21,20 @@ val PreferenceFragmentCompatClass = findClassDirect {
 
 val PreferenceFragmentCompat_addPreferencesFromResource = findMethodDirect {
     PreferenceFragmentCompatClass().let { preferenceFragmentCompat ->
-        preferenceFragmentCompat.findMethod {
+        val candidates = preferenceFragmentCompat.findMethod {
             matcher {
                 returnType = "void"
                 paramTypes("int")
             }
-        }.singleOrNull() ?: preferenceFragmentCompat.findMethod {
-            matcher {
-                name = "addPreferencesFromResource"
-            }
-        }.single()
+        }
+        candidates.singleOrNull()
+            ?: candidates.firstOrNull { (it.modifiers and Modifier.FINAL) != 0 }
+            ?: candidates.firstOrNull()
+            ?: preferenceFragmentCompat.findMethod {
+                matcher {
+                    name = "addPreferencesFromResource"
+                }
+            }.single()
     }
 }
 

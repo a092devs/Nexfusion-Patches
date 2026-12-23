@@ -234,6 +234,8 @@ val SettingsHook = patch(
         "app.morphe.extension.music.patches.ReturnYouTubeDislikePatch",
         "app.morphe.extension.music.patches.SettingsMenuFilterPatch",
         "app.morphe.extension.music.patches.SonosCastPatch",
+        "app.morphe.extension.music.patches.SoundFxDialog",
+        "app.morphe.extension.music.patches.SoundFxEngine",
         "app.morphe.extension.music.patches.SoundProofPatch",
         "app.morphe.extension.music.patches.StartupAnimationPatch",
         "app.morphe.extension.music.patches.ThemePatch",

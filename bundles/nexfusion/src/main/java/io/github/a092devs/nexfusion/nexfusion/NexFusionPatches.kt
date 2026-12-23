@@ -38,6 +38,7 @@ object NexFusionPatches : PatchBundle {
             packageName = "com.google.android.youtube",
             patches = YouTubePatches,
             targets = listOf(
+                AppTarget("21.51.370", experimental = true),
                 AppTarget("21.50.524", experimental = true),
                 AppTarget("21.50.523", experimental = true),
                 AppTarget("21.50.522"),
