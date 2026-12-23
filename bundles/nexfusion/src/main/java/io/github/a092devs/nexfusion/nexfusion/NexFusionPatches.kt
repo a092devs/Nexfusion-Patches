@@ -15,6 +15,31 @@ import io.github.a092devs.nexfusion.nexfusion.google.GoogleDiscoverPatches
 import io.github.a092devs.nexfusion.nexfusion.maps.GoogleMapsPatches
 import io.github.a092devs.nexfusion.nexfusion.reddit.RedditPatches
 import io.github.a092devs.nexfusion.nexfusion.spotify.SpotifyPatches
+import io.github.a092devs.nexfusion.patch
+
+private val YouTubeMorphePatches = patch(
+    name = "Enable Morphe patches",
+    description = "Enables all Morphe YouTube patches and Morphe settings inside YouTube.",
+    use = true,
+) {
+    dependsOn(*YouTubePatches)
+}
+
+private val YTMusicMorphePatches = patch(
+    name = "Enable Morphe patches",
+    description = "Enables all Morphe YouTube Music patches and Morphe settings inside YouTube Music.",
+    use = true,
+) {
+    dependsOn(*YTMusicPatches)
+}
+
+private val RedditMorphePatches = patch(
+    name = "Enable Morphe patches",
+    description = "Enables all Morphe Reddit patches and Morphe settings inside Reddit.",
+    use = true,
+) {
+    dependsOn(*RedditPatches)
+}
 
 /** Entry point of the NexFusion Patches bundle, named in its manifest. */
 object NexFusionPatches : PatchBundle {
@@ -36,7 +61,7 @@ object NexFusionPatches : PatchBundle {
         morpheApp(
             appName = "YouTube",
             packageName = "com.google.android.youtube",
-            patches = YouTubePatches,
+            patches = arrayOf(YouTubeMorphePatches),
             targets = listOf(
                 AppTarget("21.51.370", experimental = true),
                 AppTarget("21.50.524", experimental = true),
@@ -56,7 +81,7 @@ object NexFusionPatches : PatchBundle {
         morpheApp(
             appName = "YT Music",
             packageName = "com.google.android.apps.youtube.music",
-            patches = YTMusicPatches,
+            patches = arrayOf(YTMusicMorphePatches),
             targets = listOf(
                 AppTarget("9.51.51", experimental = true),
                 AppTarget("9.50.51"),
@@ -103,7 +128,7 @@ object NexFusionPatches : PatchBundle {
         morpheApp(
             appName = "Reddit",
             packageName = "com.reddit.frontpage",
-            patches = RedditPatches,
+            patches = arrayOf(RedditMorphePatches),
             targets = listOf(
                 AppTarget("2026.51.0", experimental = true),
                 AppTarget("2026.50.0"),

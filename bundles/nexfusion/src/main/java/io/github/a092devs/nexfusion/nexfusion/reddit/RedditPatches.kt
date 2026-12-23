@@ -303,19 +303,35 @@ val RemoveSubRedditDialog = patch(
     }
     listOf(NsfwWarningTargetDialogFingerprint, NsfwLegacyDialogFingerprint).forEach { fp ->
         runCatching {
+            val targetMethod = fp.method
             XposedBridge.hookMethod(
-                fp.method,
+                targetMethod,
                 object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam) {
+                        if (!app.morphe.extension.reddit.patches.RemoveSubRedditDialogPatch.spoofHasBeenVisitedStatus(false)) {
+                            return
+                        }
+                        if (targetMethod.returnType == Void.TYPE) {
+                            val positiveListener = param.args.getOrNull(1) as? android.content.DialogInterface.OnClickListener
+                            runCatching {
+                                positiveListener?.onClick(null, android.content.DialogInterface.BUTTON_POSITIVE)
+                            }
+                            param.result = null
+                        }
+                    }
+
                     override fun afterHookedMethod(param: MethodHookParam) {
                         if (!app.morphe.extension.reddit.patches.RemoveSubRedditDialogPatch.spoofHasBeenVisitedStatus(false)) {
                             return
                         }
-                        val dialog = param.result as? android.app.Dialog ?: return
+                        val dialog = param.result as? android.app.Dialog
                         val positiveListener = param.args.getOrNull(1) as? android.content.DialogInterface.OnClickListener
                         runCatching {
                             positiveListener?.onClick(dialog, android.content.DialogInterface.BUTTON_POSITIVE)
                         }
-                        app.morphe.extension.reddit.patches.RemoveSubRedditDialogPatch.dismissNSFWDialog(dialog)
+                        if (dialog != null) {
+                            app.morphe.extension.reddit.patches.RemoveSubRedditDialogPatch.dismissNSFWDialog(dialog)
+                        }
                     }
                 },
             )
@@ -1265,6 +1281,7 @@ val RedditPatches = arrayOf(
     HideInAppToasts,
     HidePinnedPosts,
     RecentlyVisitedLimit,
+    HidePostMenuButton,
 )
 
 

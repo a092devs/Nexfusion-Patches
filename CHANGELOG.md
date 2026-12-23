@@ -6,6 +6,15 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.79
+
+- **YouTube, YouTube Music & Reddit**
+  - Simplified patch selection in NexFusion Manager to a single **Enable Morphe patches** toggle (enabled by default), while keeping all individual feature toggles inside each app's in-app Morphe Settings.
+- **Reddit**
+  - Added **Hide post menu button** option under feed layout customization.
+  - Fixed **Remove subreddit dialog** NSFW warning bypass.
+  - Fixed **Recently visited community limit** database cleanup support.
+
 ## 5.1.78
 
 - **YouTube**

@@ -21,6 +21,7 @@ import io.github.a092devs.nexfusion.morphe.Fingerprint
 import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterImmediately
 import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterWithin
 import io.github.a092devs.nexfusion.morphe.Opcode
+import io.github.a092devs.nexfusion.morphe.StringComparisonType
 import io.github.a092devs.nexfusion.morphe.checkCast
 import io.github.a092devs.nexfusion.morphe.fieldAccess
 import io.github.a092devs.nexfusion.morphe.findMethodDirect
@@ -457,8 +458,10 @@ private object RecentSubredditsCleanupFingerprint : Fingerprint(
     returnType = "Ljava/lang/Object;",
     parameters = listOf("Ljava/lang/Object;"),
     filters = listOf(
-        string("DELETE FROM recent_subreddits WHERE"),
-        string("LIMIT 25", location = MatchAfterImmediately()),
+        string(
+            "SELECT subredditId FROM recent_subreddits ORDER BY lastVisited DESC LIMIT 25",
+            StringComparisonType.CONTAINS,
+        ),
     )
 )
 
@@ -503,4 +506,48 @@ val RecentlyVisitedLimit = patch(
             scopedHook(execSqlMethod to sqlHook, compileMethod to sqlHook)
         )
     }.onFailure { PatcherLog.error(it) { "Reddit: RecentlyVisitedLimit cleanup hook failed" } }
+}
+
+private val MetadataHeaderElementCtorFingerprint = Fingerprint(
+    classFingerprint = Fingerprint(
+        name = "toString",
+        returnType = "Ljava/lang/String;",
+        strings = listOf(", shouldHideOverflowButton="),
+    ),
+    name = "<init>",
+    returnType = "V",
+)
+
+val HidePostMenuButton = patch(
+    name = "Hide post menu button",
+    description = "Hides the three-dot menu button of posts in Reddit feeds.",
+    use = false,
+) {
+    runCatching {
+        MetadataHeaderElementCtorFingerprint.hookMethod {
+            before { param ->
+                val orig = param.args.getOrNull(0) as? Boolean ?: return@before
+                param.args[0] = app.morphe.extension.reddit.patches.HidePostMenuButtonPatch.hideMenuButton(orig)
+            }
+        }
+        PatcherLog.info { "Reddit: HidePostMenuButton MetadataHeaderElement hook registered" }
+    }.onFailure { PatcherLog.error(it) { "Reddit: HidePostMenuButton MetadataHeaderElement hook failed" } }
+
+    runCatching {
+        val classicClass = classLoader.loadClass("com.reddit.feeds.impl.ui.element.ClassicPostElement")
+        for (ctor in classicClass.declaredConstructors) {
+            if (ctor.parameterTypes.size > 3 && ctor.parameterTypes[3] == Boolean::class.javaPrimitiveType) {
+                io.github.a092devs.nexfusion.compat.XposedBridge.hookMethod(
+                    ctor,
+                    object : io.github.a092devs.nexfusion.compat.XC_MethodHook() {
+                        override fun beforeHookedMethod(param: MethodHookParam) {
+                            val orig = param.args.getOrNull(3) as? Boolean ?: return
+                            param.args[3] = app.morphe.extension.reddit.patches.HidePostMenuButtonPatch.hideMenuButton(orig)
+                        }
+                    },
+                )
+            }
+        }
+        PatcherLog.info { "Reddit: HidePostMenuButton ClassicPostElement hook registered" }
+    }.onFailure { PatcherLog.info(it) { "Reddit: HidePostMenuButton ClassicPostElement hook skipped" } }
 }

@@ -259,4 +259,6 @@
     <string name="patch_desc_fix_offline_playback_loop">Fixes infinite retry, state desync, and cellular pause loops during offline playback.</string>
     <string name="patch_name_force_system_language">Force system language</string>
     <string name="patch_desc_force_system_language">Forces Morphe patch strings and dialogs to use the device system language.</string>
+    <string name="patch_name_enable_morphe_patches">Enable Morphe patches</string>
+    <string name="patch_desc_enable_morphe_patches">Enables all Morphe patches for this app. Individual features can be toggled inside the app\'s Morphe Settings.</string>
 </resources>
