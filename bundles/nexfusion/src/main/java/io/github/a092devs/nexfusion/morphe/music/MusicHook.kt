@@ -24,6 +24,7 @@ import io.github.a092devs.nexfusion.morphe.music.interaction.sonos.SonosCast
 import io.github.a092devs.nexfusion.morphe.music.interaction.soundproof.SoundProof
 import io.github.a092devs.nexfusion.morphe.music.layout.applemusicartwork.AppleMusicArtwork
 import io.github.a092devs.nexfusion.morphe.music.layout.applemusicplayer.AppleMusicPlayer
+import io.github.a092devs.nexfusion.morphe.music.layout.viewcount.PlayerViewCount
 import io.github.a092devs.nexfusion.morphe.music.layout.buttons.navigation.NavigationBar
 import io.github.a092devs.nexfusion.morphe.music.layout.captions.DisableAutoCaptions
 import io.github.a092devs.nexfusion.morphe.music.layout.glassmenus.GlassMenus
@@ -338,6 +339,7 @@ val YTMusicPatches = arrayOf(
     Scrobbling,
     AppleMusicArtwork,
     AppleMusicPlayer,
+    PlayerViewCount,
     SonosCast,
     ReturnYouTubeDislike,
     DisableAudioDucking,

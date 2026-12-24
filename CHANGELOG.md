@@ -6,6 +6,20 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.81
+
+- **YouTube Music**
+  - Fixed startup crash when using Apple Music animated artwork.
+  - Added **Show view count** option to display song/video play counts before the Like button in the player.
+  - Added **SponsorBlock skip notification duration** option and support for tapping the skip notification to undo a skip.
+  - Fixed Return YouTube Dislike count alignment in the action bar.
+  - Fixed missing **Spotify token** option under **Animated artwork → Sources** and preserved its summary text.
+  - Reverted long-press account switcher on the profile icon.
+- **YouTube**
+  - Reverted long-press account switcher on the profile tab.
+- **Settings**
+  - Fixed dependent settings rows not appearing when constructing preference categories.
+
 ## 5.1.80
 
 - **Reddit**

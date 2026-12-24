@@ -111,7 +111,7 @@ val PlaybackSpeed = patch(
 
     addPlayerMenuItem(
         PlaybackSpeedMenuPatch::getPlaybackSpeedMenuItem,
-        PlaybackSpeedMenuPatch::addPlaybackSpeedMenuItem,
+        { list, item -> list + item },
         PlaybackSpeedMenuPatch::onMenuItemClick,
     )
 

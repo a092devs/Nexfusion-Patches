@@ -3,6 +3,7 @@ package io.github.a092devs.nexfusion.morphe.music.layout.applemusicplayer
 import android.widget.ImageView
 import app.morphe.extension.music.patches.AppleMusicPlayerPatch
 import app.morphe.extension.shared.Logger
+import io.github.a092devs.nexfusion.PatcherLog
 import io.github.a092devs.nexfusion.hookMethod
 import io.github.a092devs.nexfusion.morphe.music.layout.applemusicartwork.PlayerThumbnailFingerprint
 import io.github.a092devs.nexfusion.morphe.music.layout.applemusicartwork.playerThumbnailField
@@ -31,7 +32,9 @@ val AppleMusicPlayer = patch(
                 }
             }
         }
+        PatcherLog.state { "YTMusic: AppleMusicPlayer hooked -> ${thumbField.declaringClass.name}#${thumbField.name}" }
     } catch (t: Throwable) {
+        PatcherLog.error(t) { "YTMusic: AppleMusicPlayer hook failed" }
         Logger.printException({ "AppleMusicPlayer: PlayerThumbnail hook failed" }, t)
     }
 }

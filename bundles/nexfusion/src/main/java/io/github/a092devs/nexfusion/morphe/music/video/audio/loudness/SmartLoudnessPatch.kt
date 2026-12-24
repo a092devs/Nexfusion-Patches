@@ -150,7 +150,7 @@ val SmartLoudness = patch(
 
     addPlayerMenuItem(
         getMenuItem = { SmartLoudnessMenuPatch.getSmartLoudnessMenuItem(it) },
-        addMenuItem = { list, item -> SmartLoudnessMenuPatch.addSmartLoudnessMenuItem(list, item) },
+        addMenuItem = { list, item -> list + item },
         onMenuItemClick = { SmartLoudnessMenuPatch.onMenuItemClick(it) },
     )
 

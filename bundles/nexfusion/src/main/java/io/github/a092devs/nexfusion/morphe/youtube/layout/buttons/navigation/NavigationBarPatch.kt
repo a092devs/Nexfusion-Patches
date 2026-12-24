@@ -24,6 +24,7 @@ import io.github.a092devs.nexfusion.morphe.youtube.misc.contexthook.Endpoint
 import io.github.a092devs.nexfusion.morphe.youtube.misc.contexthook.addOSNameHook
 import io.github.a092devs.nexfusion.morphe.youtube.misc.contexthook.clientContextHookPatch
 import io.github.a092devs.nexfusion.morphe.youtube.misc.navigation.NavigationBarHook
+import io.github.a092devs.nexfusion.morphe.youtube.misc.commandrouter.CommandRouterHook
 import io.github.a092devs.nexfusion.morphe.youtube.misc.navigation.hookNavigationButtonCreated
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.VersionCheck
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_20_26_or_greater
@@ -62,6 +63,7 @@ val NavigationBar = patch(
 ) {
     dependsOn(
         NavigationBarHook,
+        CommandRouterHook,
         VersionCheck,
         clientContextHookPatch,
     )

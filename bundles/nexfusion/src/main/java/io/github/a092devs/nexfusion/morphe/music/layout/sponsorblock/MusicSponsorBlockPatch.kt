@@ -19,6 +19,7 @@ import io.github.a092devs.nexfusion.morphe.music.video.information.musicVideoIdH
 import io.github.a092devs.nexfusion.morphe.music.video.information.musicVideoTimeHooks
 import io.github.a092devs.nexfusion.morphe.music.video.information.onMusicCreateHook
 import io.github.a092devs.nexfusion.morphe.opcode
+import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.NonInteractivePreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceCategory
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceScreenPreference
@@ -120,6 +121,7 @@ val MusicSponsorBlock = patch(
     PreferenceScreen.SPONSORBLOCK.addPreferences(
         SwitchPreference("morphe_sb_enabled", summary = true),
         SwitchPreference("morphe_sb_toast_on_skip", titleKey = "morphe_toast_on_skip_title", summary = true),
+        ListPreference(key = "morphe_sb_toast_on_skip_duration"),
 
         PreferenceCategory(
             key = "morphe_sb_diff_segments",

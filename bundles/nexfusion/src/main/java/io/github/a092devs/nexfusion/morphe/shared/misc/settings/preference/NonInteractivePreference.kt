@@ -31,11 +31,20 @@ class NonInteractivePreference(
     val selectable: Boolean = false,
     val dependency: String? = null,
 ) : BasePreference(key, titleKey, summaryKey, icon, iconBold, layout, tag) {
+    private var builtPreference: Preference? = null
 
     override fun build(ctx: Context, prefMgr: PreferenceManager): Preference {
         return super.build(ctx, prefMgr).apply {
             isSelectable = selectable
-            this@NonInteractivePreference.dependency?.let { dependency = it }
+            builtPreference = this
+        }
+    }
+
+    override fun onAttachedToHierarchy() {
+        dependency?.let { dep ->
+            builtPreference?.let { pref ->
+                runCatching { pref.dependency = dep }
+            }
         }
     }
 }

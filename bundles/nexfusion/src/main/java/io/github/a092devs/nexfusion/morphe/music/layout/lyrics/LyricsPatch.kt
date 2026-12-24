@@ -2,6 +2,7 @@ package io.github.a092devs.nexfusion.morphe.music.layout.lyrics
 
 import app.morphe.extension.music.patches.components.LyricsPanelFilter
 import app.morphe.extension.music.patches.lyrics.LyricsButtonPatch
+import app.morphe.extension.music.shared.CommandResolvers
 import app.morphe.extension.music.patches.lyrics.session.LockScreenLyrics
 import app.morphe.extension.music.patches.lyrics.session.MiniplayerLyrics
 import app.morphe.extension.music.settings.preference.LyricsAiPromptPreference
@@ -361,8 +362,8 @@ val ThirdPartyLyrics = patch(
             MusicResolveCommandFingerprint.hookMethod {
                 before { param ->
                     val receiver = param.thisObject ?: return@before
-                    LyricsButtonPatch.setCommandResolver(
-                        LyricsButtonPatch.CommandResolver { commandBytes ->
+                    CommandResolvers.setCommandResolver(
+                        CommandResolvers.CommandResolver { commandBytes ->
                             val parsed = parseWithHostRegistry(classLoader, commandType, commandBytes)
                                 ?: return@CommandResolver
                             resolveMethod.invoke(receiver, parsed, HashMap<Any?, Any?>())
