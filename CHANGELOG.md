@@ -6,6 +6,15 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.83
+
+- **Google Photos**
+  - Fixed an issue on Android 17 devices where unlimited storage appeared enabled in the app, but uploaded photos and videos still consumed account storage.
+- **YouTube (Liquid Glass)**
+  - Fixed badges appearing blurred only over videos playing in the feed.
+  - Improved readability of text on badges, the miniplayer, and the navigation bar over bright or busy backgrounds.
+  - Fixed an issue where touching the navigation bar with a second finger could trigger another button while dragging.
+
 ## 5.1.82
 
 - **YouTube**

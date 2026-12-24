@@ -21,28 +21,80 @@ val SpoofFeaturesPatch = patch(
     )
 
     val buildClazz = Build::class.java
-    val unsafeTriple = runCatching {
+    val getUnsafeInstance: (Class<*>) -> Any? = { cls ->
+        runCatching { cls.getDeclaredField("theUnsafe").apply { isAccessible = true }.get(null) }.getOrNull()
+            ?: runCatching { cls.getDeclaredField("THE_ONE").apply { isAccessible = true }.get(null) }.getOrNull()
+            ?: runCatching { cls.getMethod("getUnsafe").invoke(null) }.getOrNull()
+    }
+    val getFieldOffset: (Field) -> Long? = { field ->
+        runCatching { (Field::class.java.getDeclaredMethod("getOffset").apply { isAccessible = true }.invoke(field) as Number).toLong() }.getOrNull()
+            ?: runCatching { (Field::class.java.getDeclaredField("offset").apply { isAccessible = true }.get(field) as Number).toLong() }.getOrNull()
+    }
+    val unsafeSetter: ((String, String) -> Boolean)? = runCatching {
+        val unsafeClass = Class.forName("jdk.internal.misc.Unsafe")
+        val unsafe = getUnsafeInstance(unsafeClass) ?: error("no jdk.internal.misc.Unsafe")
+        val putMethod = runCatching {
+            unsafeClass.getMethod("putReference", Any::class.java, Long::class.javaPrimitiveType, Any::class.java)
+        }.getOrElse {
+            unsafeClass.getMethod("putObject", Any::class.java, Long::class.javaPrimitiveType, Any::class.java)
+        }
+        val staticBase = runCatching { unsafeClass.getMethod("staticFieldBase", Field::class.java) }.getOrNull()
+        val staticOffset = runCatching { unsafeClass.getMethod("staticFieldOffset", Field::class.java) }.getOrNull()
+        val setter: (String, String) -> Boolean = { k, v ->
+            val field = buildClazz.getDeclaredField(k)
+            val base = staticBase?.invoke(unsafe, field) ?: buildClazz
+            val offset = (staticOffset?.invoke(unsafe, field) as? Number)?.toLong()
+                ?: getFieldOffset(field)
+                ?: error("no offset for $k")
+            putMethod.invoke(unsafe, base, offset, v)
+            true
+        }
+        setter
+    }.getOrNull() ?: runCatching {
         val unsafeClass = Class.forName("sun.misc.Unsafe")
-        val unsafe = unsafeClass.getDeclaredField("theUnsafe").apply { isAccessible = true }.get(null)
-        val staticFieldBase = unsafeClass.getMethod("staticFieldBase", Field::class.java)
-        val staticFieldOffset = unsafeClass.getMethod("staticFieldOffset", Field::class.java)
+        val unsafe = getUnsafeInstance(unsafeClass) ?: error("no sun.misc.Unsafe")
         val putObject = unsafeClass.getMethod("putObject", Any::class.java, Long::class.javaPrimitiveType, Any::class.java)
-        Triple(unsafe, Triple(staticFieldBase, staticFieldOffset, putObject), true)
+        val staticBase = runCatching { unsafeClass.getMethod("staticFieldBase", Field::class.java) }.getOrNull()
+        val staticOffset = runCatching { unsafeClass.getMethod("staticFieldOffset", Field::class.java) }.getOrNull()
+        val setter: (String, String) -> Boolean = { k, v ->
+            val field = buildClazz.getDeclaredField(k)
+            val base = staticBase?.invoke(unsafe, field) ?: buildClazz
+            val offset = (staticOffset?.invoke(unsafe, field) as? Number)?.toLong()
+                ?: getFieldOffset(field)
+                ?: error("no offset for $k")
+            putObject.invoke(unsafe, base, offset, v)
+            true
+        }
+        setter
     }.getOrNull()
 
     for ((k, v) in buildInfo) {
-        if (unsafeTriple != null) {
-            runCatching {
-                val (unsafe, methods, _) = unsafeTriple
-                val (staticFieldBase, staticFieldOffset, putObject) = methods
-                val field = buildClazz.getDeclaredField(k)
-                val base = staticFieldBase.invoke(unsafe, field)
-                val offset = staticFieldOffset.invoke(unsafe, field) as Long
-                putObject.invoke(unsafe, base, offset, v)
-            }.onFailure { XposedHelpers.setStaticObjectField(buildClazz, k, v) }
-        } else {
-            XposedHelpers.setStaticObjectField(buildClazz, k, v)
+        val setOk = unsafeSetter?.let { runCatching { it(k, v) }.getOrDefault(false) } ?: false
+        if (!setOk) {
+            runCatching { XposedHelpers.setStaticObjectField(buildClazz, k, v) }
         }
+    }
+
+    val sysPropInfo = mapOf(
+        "ro.product.brand" to "google",
+        "ro.product.manufacturer" to "Google",
+        "ro.product.device" to "marlin",
+        "ro.product.name" to "marlin",
+        "ro.product.model" to "Pixel XL",
+        "ro.build.fingerprint" to "google/marlin/marlin:10/QP1A.191005.007.A3/5972272:user/release-keys",
+    )
+    runCatching {
+        val sysPropCls = Class.forName("android.os.SystemProperties")
+        io.github.a092devs.nexfusion.compat.XposedBridge.hookAllMethods(
+            sysPropCls,
+            "get",
+            object : XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    val key = param.args.getOrNull(0) as? String ?: return
+                    sysPropInfo[key]?.let { param.result = it }
+                }
+            },
+        )
     }
 
     val featuresToEnable = setOf(
