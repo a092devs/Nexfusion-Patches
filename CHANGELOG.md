@@ -14,9 +14,6 @@ bundles after CI succeeds.
   - Added **SponsorBlock skip notification duration** option and support for tapping the skip notification to undo a skip.
   - Fixed Return YouTube Dislike count alignment in the action bar.
   - Fixed missing **Spotify token** option under **Animated artwork → Sources** and preserved its summary text.
-  - Reverted long-press account switcher on the profile icon.
-- **YouTube**
-  - Reverted long-press account switcher on the profile tab.
 - **Settings**
   - Fixed dependent settings rows not appearing when constructing preference categories.
 
