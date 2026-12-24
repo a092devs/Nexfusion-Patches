@@ -186,9 +186,10 @@ As per ReVanced Patcher documentation:
 > Instead of involving many abstract changes in one patch or writing entire methods or classes in a patch, you can write code in extensions.
 
 The NexFusion Patches bundle compiles the extensions of the `morphe-patches` and `morphe-patches-library` submodules
-(NexFusion forks). The nexfusion Patches bundle carries the Spotify extension code of the
-[2eno-patches](https://github.com/2eno/2eno-patches) project vendored in-tree under
-`bundles/nexfusion/src/main/java/app/twoeno/extension` (GPL-3.0, see the bundle's NOTICE).
+The NexFusion Patches bundle compiles the extensions of the `morphe-patches` and `morphe-patches-library` submodules
+(NexFusion forks) along with the in-tree Spotify patches under
+`bundles/nexfusion/src/main/java/io/github/a092devs/nexfusion/nexfusion/extension/spotify` and
+`bundles/nexfusion/src/main/java/io/github/a092devs/nexfusion/nexfusion/patches/spotify`.
 
 ## Unit Testing
 
