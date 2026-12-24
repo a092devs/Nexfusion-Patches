@@ -6,6 +6,13 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.82
+
+- **YouTube**
+  - Fixed channel headers not appearing when opening a channel link.
+  - Fixed dislike counts not showing when "Hide like count" is turned on.
+  - Fixed "Hide links preview" not hiding links on channel pages.
+
 ## 5.1.81
 
 - **YouTube Music**
