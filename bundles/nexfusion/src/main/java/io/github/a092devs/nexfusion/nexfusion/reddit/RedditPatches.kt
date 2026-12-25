@@ -1224,6 +1224,7 @@ val RedditPatches = arrayOf(
     OpenLinksExternally,
     RedditBlockAutoModComments,
     RedgifsAudio,
+    RedgifsHd,
     DisableAutoRefresh,
     ColorizeCommentIndentLines,
     HideAds,

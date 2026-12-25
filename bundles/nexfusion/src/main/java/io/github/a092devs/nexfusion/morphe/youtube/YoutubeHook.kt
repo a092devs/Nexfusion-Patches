@@ -80,6 +80,8 @@ import io.github.a092devs.nexfusion.morphe.youtube.misc.debugging.EnableDebuggin
 import io.github.a092devs.nexfusion.morphe.youtube.misc.privacy.DisablePostHistory
 import io.github.a092devs.nexfusion.morphe.youtube.misc.privacy.SanitizeSharingLinks
 import io.github.a092devs.nexfusion.morphe.youtube.misc.spoof.dimensions.SpoofDeviceDimensions
+import io.github.a092devs.nexfusion.morphe.youtube.misc.spoof.SpoofVideoStreams
+import io.github.a092devs.nexfusion.morphe.youtube.misc.whitelist.channelWhitelistPatch
 import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.SettingsHook
 import io.github.a092devs.nexfusion.morphe.youtube.misc.verticalscroll.FixVerticalScroll
 import io.github.a092devs.nexfusion.morphe.youtube.shared.YOUTUBE_MAIN_ACTIVITY_CLASS_TYPE
@@ -588,6 +590,8 @@ val YouTubePatches = arrayOf(
     OpenLinksExternally,
     DisablePostHistory,
     SpoofDeviceDimensions,
+    SpoofVideoStreams,
+    channelWhitelistPatch,
     HideEndScreenSuggestedVideo,
     CustomPlayerOverlayOpacity,
     DisableLayoutUpdates,

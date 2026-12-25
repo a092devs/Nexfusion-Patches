@@ -757,16 +757,16 @@ val NavigationBar = patch(
 
     // disableAutoHidingNavigationBar
     if (is_20_31_or_greater) {
-        listOf(
-            AutoHideNavigationBarOnFeedScrollingFingerprint,
-            AutoHideNavigationBarOnDismissMiniplayerFingerprint,
-        ).forEach {
-            it.hookMethod {
-                before { param ->
-                    if (NavigationBarPatch.disableAutoHidingNavigationBar()) {
-                        param.result = null
-                    }
+        AutoHideNavigationBarOnFeedScrollingFingerprint.hookMethod {
+            before { param ->
+                if (app.morphe.extension.youtube.settings.Settings.DISABLE_AUTO_HIDE_NAVIGATION_BAR.get()) {
+                    param.result = null
                 }
+            }
+        }
+        AutoHideNavigationBarOnDismissMiniplayerFingerprint.hookMethod {
+            before { param ->
+                param.result = null
             }
         }
     }

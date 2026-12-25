@@ -6,6 +6,21 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.84
+
+- **YouTube**
+  - Fixed oversized buttons in the Shorts player (Clear Screen, Download, and View count play icon).
+  - Added Channel Whitelist support.
+  - Updated the navigation bar auto-hide behavior to match the latest upstream fixes.
+  - Removed a broken Info Cards toggle that was no longer working.
+- **YouTube & YouTube Music**
+  - Added animated artwork and preview images for Discord Rich Presence.
+  - Updated translations.
+- **Reddit**
+  - Enabled HD playback support for Redgifs videos.
+- **Google Photos**
+  - Improved compatibility for unlimited storage spoofing across more devices and Android versions.
+
 ## 5.1.83
 
 - **Google Photos**

@@ -1,6 +1,7 @@
 package io.github.a092devs.nexfusion.revanced.googlephotos.misc.features
 
 import android.os.Build
+import io.github.a092devs.nexfusion.PatcherLog
 import io.github.a092devs.nexfusion.compat.XC_MethodHook
 import io.github.a092devs.nexfusion.compat.XposedHelpers
 import io.github.a092devs.nexfusion.patch
@@ -68,12 +69,40 @@ val SpoofFeaturesPatch = patch(
         setter
     }.getOrNull()
 
+    val results = mutableListOf<String>()
     for ((k, v) in buildInfo) {
-        val setOk = unsafeSetter?.let { runCatching { it(k, v) }.getOrDefault(false) } ?: false
-        if (!setOk) {
-            runCatching { XposedHelpers.setStaticObjectField(buildClazz, k, v) }
+        var setOk = false
+        if (unsafeSetter != null) {
+            runCatching {
+                setOk = unsafeSetter(k, v)
+            }.onFailure {
+                PatcherLog.info { "Photos SpoofFeatures: unsafeSetter failed for Build.$k: ${it.message}" }
+            }
         }
+        if (!setOk) {
+            runCatching {
+                val field = buildClazz.getDeclaredField(k)
+                field.isAccessible = true
+                // Android ART stores ArtField modifiers in 'accessFlags'; clear FINAL (0x0010) before Field.set
+                runCatching {
+                    val af = Field::class.java.getDeclaredField("accessFlags").apply { isAccessible = true }
+                    af.setInt(field, af.getInt(field) and java.lang.reflect.Modifier.FINAL.inv())
+                }
+                field.set(null, v)
+                setOk = true
+            }.onFailure {
+                runCatching {
+                    XposedHelpers.setStaticObjectField(buildClazz, k, v)
+                    setOk = true
+                }.onFailure { ex2 ->
+                    PatcherLog.info { "Photos SpoofFeatures: fallback set failed for Build.$k: ${ex2.message}" }
+                }
+            }
+        }
+        val actual = runCatching { buildClazz.getDeclaredField(k).get(null) as? String }.getOrNull()
+        results += "$k=${if (actual == v) "OK" else "FAIL(actual=$actual)"}"
     }
+    PatcherLog.info { "Photos SpoofFeatures: unsafe=${unsafeSetter != null} ${results.joinToString(", ")}" }
 
     val sysPropInfo = mapOf(
         "ro.product.brand" to "google",
