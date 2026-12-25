@@ -25,11 +25,11 @@ android {
 
     defaultConfig {
         applicationId = "io.github.a092devs.nexfusion"
-        versionCode = 221
+        versionCode = 222
         val patchVersion = Properties().apply {
             rootProject.file("morphe-patches/gradle.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
         }["version"]
-        versionName = "5.1.84"
+        versionName = "5.1.85"
         buildConfigField("String", "PATCH_VERSION", "\"$patchVersion\"")
         resourceConfigurations += listOf(
             "en",
@@ -142,6 +142,16 @@ dependencies {
     compileOnly("androidx.core:core:1.15.0")
     compileOnly("androidx.concurrent:concurrent-futures:1.2.0")
     compileOnly("com.google.mlkit:genai-prompt:1.0.0-beta5") {
+        exclude(group = "androidx.appcompat")
+        exclude(group = "org.jetbrains.kotlin")
+        exclude(group = "org.jetbrains.kotlinx")
+    }
+    compileOnly("com.google.mlkit:genai-speech-recognition:1.0.0-beta1") {
+        exclude(group = "androidx.appcompat")
+        exclude(group = "org.jetbrains.kotlin")
+        exclude(group = "org.jetbrains.kotlinx")
+    }
+    compileOnly("com.google.android.gms:play-services-mlkit-text-recognition:19.0.2") {
         exclude(group = "androidx.appcompat")
         exclude(group = "org.jetbrains.kotlin")
         exclude(group = "org.jetbrains.kotlinx")

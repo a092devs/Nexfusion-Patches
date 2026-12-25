@@ -6,6 +6,17 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.85
+
+- **YouTube**
+  - Added **Translate comments**, **Hide Shorts Gemini/DM icons**, player icon tinting, custom text filters, and search bar cursor animation.
+  - Fixed original titles with damaged emojis, liquid glass tab/player depth, auto feed refresh, background casting, regional captions, light-mode cards, missing avatars, community posts, show episodes, and hold gesture launcher.
+- **YouTube Music**
+  - Added **Live spectrogram**, **Show upload date**, **Translate comments**, and **Miniplayer top progress bar**.
+  - Fixed Force 1080p downloads (AV1 fallback) and UPnP/Cast track sync.
+- **Reddit**
+  - Added **Auto captions** (on-device, Android 13+) and **Latest** start page option.
+
 ## 5.1.84
 
 - **YouTube**

@@ -144,11 +144,23 @@ val SonosCast = patch(
             scopedHook(write) {
                 before { param ->
                     if (innerDepth != 0) return@before
+                    val track = param.thisObject as AudioTrack
+                    val buffer = param.args[0] as ByteBuffer
+                    val size = param.args[1] as Int
+                    val mode = param.args[2] as Int
+                    if (app.morphe.extension.music.patches.SpectrogramPatch.isEnabled()) {
+                        runCatching {
+                            app.morphe.extension.music.patches.SpectrogramPatch.onAudioWritten(
+                                track,
+                                buffer.duplicate()
+                            )
+                        }
+                    }
                     param.result = CastingPatch.writeAudio(
-                        param.thisObject as AudioTrack,
-                        param.args[0] as ByteBuffer,
-                        param.args[1] as Int,
-                        param.args[2] as Int
+                        track,
+                        buffer,
+                        size,
+                        mode
                     )
                 }
             }

@@ -122,6 +122,7 @@ val Downloads = patch(
             preferences = setOf(
                 ListPreference("morphe_download_mode"),
                 SwitchPreference("morphe_music_sync_in_app_downloads", summary = true),
+                SwitchPreference("morphe_download_force_1080p", summary = true),
                 SwitchPreference("morphe_download_force_4k", summary = true),
                 NonInteractivePreference(
                     key = "morphe_export_download_folder",

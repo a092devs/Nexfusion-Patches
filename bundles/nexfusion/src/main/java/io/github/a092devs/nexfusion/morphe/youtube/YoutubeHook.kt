@@ -546,6 +546,7 @@ val YouTubePatches = arrayOf(
     HideVideoActionButtons,
     PlaybackSpeed,
     AutoCaptions,
+    io.github.a092devs.nexfusion.morphe.youtube.layout.comments.CommentTranslate,
     CaptionsInPip,
     EnableDebugging,
     ForceOriginalAudio,

@@ -1284,6 +1284,7 @@ val RedditPatches = arrayOf(
     RecentlyVisitedLimit,
     HidePostMenuButton,
     HideSearchBarLogo,
+    RedditAutoCaptions,
 )
 
 
