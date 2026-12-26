@@ -1,3 +1,8 @@
+// Ported from MorpheApp/morphe-patches and jkennethcarino/adobo (GPL-3.0).
+// https://github.com/MorpheApp/morphe-patches
+// https://github.com/jkennethcarino/adobo
+// Modified by a092devs for NexFusion Patches, December 2026.
+
 package io.github.a092devs.nexfusion.nexfusion.reddit
 
 import app.morphe.extension.reddit.patches.HighContrastNavigationButtonsPatch

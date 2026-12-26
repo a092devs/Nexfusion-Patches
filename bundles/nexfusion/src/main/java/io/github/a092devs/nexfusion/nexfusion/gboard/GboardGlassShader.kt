@@ -1,3 +1,9 @@
+// Ported from vortexnode/GboardSamsung, jasonwu1994/Gboard-patches, and Akshayykadam/PixelBoard (GPL-3.0).
+// https://github.com/vortexnode/GboardSamsung
+// https://github.com/jasonwu1994/Gboard-patches
+// https://github.com/Akshayykadam/PixelBoard
+// Modified by a092devs for NexFusion Patches, December 2026.
+
 package io.github.a092devs.nexfusion.nexfusion.gboard
 
 import android.graphics.Canvas

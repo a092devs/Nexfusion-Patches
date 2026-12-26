@@ -1,3 +1,8 @@
+// Ported from 2eno/2eno-patches and yobreehs/yfimeF (GPL-3.0).
+// https://github.com/2eno/2eno-patches
+// https://github.com/yobreehs/yfimeF
+// Modified by a092devs for NexFusion Patches, December 2026.
+
 package io.github.a092devs.nexfusion.nexfusion.spotify.ads
 
 import io.github.a092devs.nexfusion.PatcherLog
