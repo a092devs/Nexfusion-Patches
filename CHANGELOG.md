@@ -20,8 +20,6 @@ bundles after CI succeeds.
 - **Spotify (`9.2.10.3040`)**
   - Fixed `Hide ad sections` failing on R8-obfuscated builds and restored safer ad-view filtering to avoid hiding legitimate cards.
   - Updated `npvSectionsGetter` and `canBindAppWidgetPermissionMethod` fingerprints.
-- **Google Maps**
-  - Preserved original launch, resume, and UI animations while turning dark Compose settings rows and the search bar pure AMOLED black (Gmail search bar remains elevated and untouched).
 
 ## 5.1.87
 
