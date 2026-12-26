@@ -2,6 +2,7 @@ package io.github.a092devs.nexfusion.nexfusion.google
 
 import io.github.a092devs.nexfusion.PatcherLog
 import io.github.a092devs.nexfusion.hookMethod
+import io.github.a092devs.nexfusion.nexfusion.common.createAmoledThemePatch
 import io.github.a092devs.nexfusion.patch
 import java.lang.reflect.Field
 import java.lang.reflect.Modifier
@@ -52,8 +53,11 @@ val FilterDiscoverAds = patch(
     }
 }
 
+val GoogleAmoledTheme = createAmoledThemePatch("Google")
+
 val GoogleDiscoverPatches = arrayOf(
     FilterDiscoverAds,
+    GoogleAmoledTheme,
 )
 
 internal object DiscoverAdFilter {

@@ -6,6 +6,23 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.87
+
+- **YouTube**
+  - Added **Live stream calendar** under *General* to add upcoming live streams to your calendar when tapping *Notify me*, and remove them when turning the reminder off.
+  - Added **Shorts 2× speed lock** (hold either side of a Short to play faster and slide down to lock the speed across Shorts).
+  - Restored missing settings screens and options (including **DeArrow**, **Return YouTube Dislike**, and **SponsorBlock**).
+  - Restored the toolbar **Search** icon and all 13 category menu icons in dark mode.
+  - Fixed the **DeArrow** `SettingChange` pop-up error toast caused by outdated preference keys.
+- **YouTube Music**
+  - Fixed the glass miniplayer progress bar scaling and added the active Downloads button indicator in the glass navigation bar.
+- **Gboard**
+  - Fixed **Key Press Visual Effects** turning Google Translate black by using a transient `ViewOverlay` animation and skipping toolbar/header buttons.
+- **Google Maps, Gmail, Google & Google Photos**
+  - Added **AMOLED black** for **Gmail**, **Google (Discover)**, and **Google Photos**, and improved **Google Maps** dark surfaces, cards, sheets, and search bars.
+- **Reddit**
+  - Added experimental compatibility for `2026.52.0`.
+
 ## 5.1.86
 
 - **Gboard**

@@ -7,7 +7,6 @@ import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.noTit
 import io.github.a092devs.nexfusion.morphe.shared.misc.textcomponent.hookSpannableStringOverride
 import io.github.a092devs.nexfusion.morphe.shared.misc.textcomponent.textComponentPatch
 import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.PreferenceScreen
-import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.SettingsHook
 import io.github.a092devs.nexfusion.patch
 
 val CommentTranslate = patch(
@@ -16,7 +15,6 @@ val CommentTranslate = patch(
     use = false,
 ) {
     dependsOn(
-        SettingsHook,
         textComponentPatch,
     )
 

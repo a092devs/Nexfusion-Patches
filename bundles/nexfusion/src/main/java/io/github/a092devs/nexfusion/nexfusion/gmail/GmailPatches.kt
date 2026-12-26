@@ -3,6 +3,7 @@ package io.github.a092devs.nexfusion.nexfusion.gmail
 import android.view.View
 import android.view.ViewGroup
 import io.github.a092devs.nexfusion.compat.XposedHelpers
+import io.github.a092devs.nexfusion.nexfusion.common.createAmoledThemePatch
 import io.github.a092devs.nexfusion.PatcherLog
 import io.github.a092devs.nexfusion.hookMethod
 import io.github.a092devs.nexfusion.patch
@@ -51,8 +52,11 @@ val HideAds = patch(
     PatcherLog.info { "NexFusion: Gmail ad views hooked: ${hooked.joinToString()}" }
 }
 
+val GmailAmoledTheme = createAmoledThemePatch("Gmail")
+
 val GmailPatches = arrayOf(
     HideAds,
+    GmailAmoledTheme,
 )
 
 private fun DexMethod.toConstructorOrNull(classLoader: ClassLoader): Constructor<*>? {

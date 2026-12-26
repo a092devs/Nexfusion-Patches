@@ -28,6 +28,7 @@ import io.github.a092devs.nexfusion.compat.XC_MethodHook
 import io.github.a092devs.nexfusion.compat.XC_MethodReplacement
 import io.github.a092devs.nexfusion.compat.XposedBridge
 import io.github.a092devs.nexfusion.compat.XposedHelpers
+import io.github.a092devs.nexfusion.nexfusion.common.createAmoledThemePatch
 import io.github.a092devs.nexfusion.patch
 
 val MapsHideAds = patch(
@@ -511,28 +512,7 @@ val MapsHideClutter = patch(
     }
 }
 
-val MapsBlackTheme = patch(
-    name = "AMOLED black theme",
-    description = "Applies pure AMOLED black backgrounds to Google Maps dark mode interface elements.",
-    use = false,
-) {
-    runCatching {
-        XposedBridge.hookAllMethods(
-            Activity::class.java,
-            "onPostCreate",
-            object : XC_MethodHook() {
-                override fun afterHookedMethod(param: MethodHookParam) {
-                    val activity = param.thisObject as? Activity ?: return
-                    val isDark = (activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-                    if (isDark) {
-                        activity.window?.setBackgroundDrawable(ColorDrawable(Color.BLACK))
-                        activity.window?.decorView?.setBackgroundColor(Color.BLACK)
-                    }
-                }
-            }
-        )
-    }
-}
+val MapsBlackTheme = createAmoledThemePatch("Google Maps")
 
 val MapsCleanShareLinks = patch(
     name = "Clean share links",

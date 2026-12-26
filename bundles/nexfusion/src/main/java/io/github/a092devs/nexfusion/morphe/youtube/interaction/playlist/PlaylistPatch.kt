@@ -17,7 +17,6 @@ import io.github.a092devs.nexfusion.morphe.youtube.insertLiteralOverride
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.VersionCheck
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_26_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.PreferenceScreen
-import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.SettingsHook
 import io.github.a092devs.nexfusion.patch
 
 private object PlaylistPanelScrollFingerprint : Fingerprint(
@@ -76,7 +75,6 @@ val PlaylistPatch = patch(
     use = false,
 ) {
     dependsOn(
-        SettingsHook,
         VersionCheck,
     )
 

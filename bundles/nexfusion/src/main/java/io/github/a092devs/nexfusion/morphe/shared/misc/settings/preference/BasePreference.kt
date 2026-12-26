@@ -74,11 +74,19 @@ abstract class BasePreference(
             trySetString(summaryKey) { pref.summary = it }
 
             val iconUsed = if (Utils.appIsUsingBoldIcons()) iconBold else icon
-            trySetRes(iconUsed, "drawable") { res, id ->
-                runCatching {
-                    pref.icon = res.getDrawable(id, res.newTheme().apply {
-                        applyStyle(R.style.MainTheme, true)
-                    })
+            if (iconUsed != null) {
+                val cleanIcon = iconUsed.removePrefix("@drawable/")
+                val iconDrawable = runCatching { ResourceUtils.getDrawable(cleanIcon) }.getOrNull()
+                    ?: runCatching {
+                        val id = ResourceUtils.getDrawableIdentifier(cleanIcon)
+                        if (id != 0) pref.context.getDrawable(id) else null
+                    }.getOrNull()
+                if (iconDrawable != null) {
+                    val mutated = iconDrawable.mutate()
+                    runCatching {
+                        mutated.setTint(app.morphe.extension.shared.theme.ThemeUtils.getAppForegroundColor())
+                    }
+                    pref.icon = mutated
                 }
             }
             layout?.let {

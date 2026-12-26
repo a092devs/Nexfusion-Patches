@@ -404,6 +404,7 @@ val NavigationBar = patch(
                             }
                             ExtNavBar.hideNavigationButton(view)
                             ExtNavBar.setNavigationSettingsButton(view)
+                            ExtNavBar.setNavigationDownloadsButton(view)
                             MusicGlassNavigationBar.navigationTabCreated(view)
                         }
                     }
@@ -656,7 +657,107 @@ val NavigationBar = patch(
     }.onFailure {
         Logger.printException({ "NavigationBar: AddNavigationButtons hook failed" }, it)
     }
+
+    // Downloads button tab separation and selected indicator in navigation bar.
+    runCatching {
+        val iconId = ResourceUtils.getIdentifier(ExtResourceType.ID, "icon")
+        val setImageResource = ImageView::class.java.getMethod("setImageResource", Int::class.javaPrimitiveType)
+        val downloadsSelectedIconId = ResourceUtils.getIdentifier(
+            ExtResourceType.DRAWABLE,
+            "morphe_music_downloads_selected",
+        )
+
+        NavigationButtonIconsFingerprint.hookMethod(
+            scopedHook(setImageResource) {
+                before { param ->
+                    if (innerDepth != 0) return@before
+                    val icon = param.thisObject as? ImageView ?: return@before
+                    if (iconId != 0 && icon.id != iconId) return@before
+                    val resId = param.args.getOrNull(0) as? Int ?: return@before
+                    val mapped = ExtNavBar.getNavigationButtonIcon(icon, resId)
+                    param.args[0] = mapped
+                    val isSelected = mapped == downloadsSelectedIconId || icon.isSelected
+                    if (mapped == downloadsSelectedIconId) {
+                        MusicGlassNavigationBar.navigationButtonIconSet(icon, isSelected)
+                    }
+                }
+            }
+        )
+
+        LibraryTabPageFingerprint.hookMethod {
+            after { param ->
+                val pageId = param.args.getOrNull(0) as? String ?: return@after
+                if (ExtNavBar.isDownloadsButtonPage(pageId)) {
+                    param.result = false
+                }
+            }
+        }
+
+        OpenTabFingerprint.hookMethod {
+            before { param ->
+                val pageId = param.args.getOrNull(0) as? String ?: return@before
+                ExtNavBar.openPageOfTab(pageId)
+            }
+        }
+    }.onFailure {
+        Logger.printException({ "NavigationBar: Downloads button indicator hook failed" }, it)
+    }
 }
+
+internal object LibraryTabPageFingerprint : Fingerprint(
+    returnType = "Z",
+    parameters = listOf("Ljava/lang/String;"),
+    filters = listOf(
+        methodCall(name = "contains", parameters = listOf("Ljava/lang/Object;"), returnType = "Z"),
+        opcode(Opcode.MOVE_RESULT, location = MatchAfterImmediately()),
+        methodCall(name = "contains", parameters = listOf("Ljava/lang/Object;"), returnType = "Z"),
+        string("FEmusic_library_landing"),
+    ),
+)
+
+internal object OpenPageFingerprint : Fingerprint(
+    returnType = "V",
+    filters = listOf(
+        string("FEmusic_liked"),
+        methodCall(smali = "Ljava/lang/String;->equals(Ljava/lang/Object;)Z"),
+        opcode(Opcode.MOVE_RESULT, location = MatchAfterImmediately()),
+        string("avatar_menu_activate_switch_account"),
+        string("FEmusic_moods_and_genres_category"),
+    ),
+)
+
+internal object OpenTabFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = listOf("Ljava/lang/String;", "L"),
+    filters = listOf(
+        methodCall(smali = "Ljava/lang/String;->equals(Ljava/lang/Object;)Z"),
+        opcode(Opcode.MOVE_RESULT, location = MatchAfterImmediately()),
+        fieldAccess(opcode = Opcode.IPUT_OBJECT, definingClass = "this", type = "Ljava/lang/String;"),
+        methodCall(opcode = Opcode.INVOKE_VIRTUAL, parameters = listOf("Ljava/lang/String;"), returnType = "L"),
+        opcode(Opcode.MOVE_RESULT_OBJECT, location = MatchAfterImmediately()),
+        string("FEmusic_search"),
+        string("hide_search_back_action"),
+    ),
+)
+
+internal object NavigationButtonIconsFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = listOf("Ljava/lang/String;"),
+    filters = listOf(
+        methodCall(smali = "Ljava/lang/String;->equals(Ljava/lang/Object;)Z"),
+        opcode(Opcode.MOVE_RESULT, location = MatchAfterImmediately()),
+        resourceLiteral(ResourceType.ID, "icon"),
+        methodCall(
+            smali = "Landroid/view/View;->findViewById(I)Landroid/view/View;",
+            location = MatchAfterWithin(5),
+        ),
+        checkCast("Landroid/widget/ImageView;", location = MatchAfterWithin(5)),
+        methodCall(smali = "Ljava/util/EnumMap;->containsKey(Ljava/lang/Object;)Z"),
+        methodCall(smali = "Landroid/widget/ImageView;->setImageResource(I)V"),
+    ),
+)
 
 internal object NavigationButtonsListFingerprint : Fingerprint(
     returnType = "V",

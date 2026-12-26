@@ -73,6 +73,7 @@ import io.github.a092devs.nexfusion.morphe.youtube.layout.shortsnoresume.Disable
 import io.github.a092devs.nexfusion.morphe.youtube.layout.startpage.changeStartPagePatch
 import io.github.a092devs.nexfusion.morphe.youtube.layout.thumbnails.BypassImageRegionRestrictionsPatch
 import io.github.a092devs.nexfusion.morphe.youtube.misc.backgroundplayback.BackgroundPlayback
+import io.github.a092devs.nexfusion.morphe.youtube.interaction.livecalendar.LiveStreamCalendar
 import io.github.a092devs.nexfusion.morphe.youtube.misc.commandrouter.CommandRouterHook
 import io.github.a092devs.nexfusion.morphe.youtube.misc.loadvideo.LoadVideoHook
 import io.github.a092devs.nexfusion.morphe.youtube.misc.dailylimit.DailyLimit
@@ -578,6 +579,7 @@ val YouTubePatches = arrayOf(
     VideoBookmarks,
     FullscreenPlaylistPanel,
     CommandRouterHook,
+    LiveStreamCalendar,
     LoadVideoHook,
     VideoEffects,
     DisableDRCAudio,

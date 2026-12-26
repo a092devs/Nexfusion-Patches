@@ -25,11 +25,11 @@ android {
 
     defaultConfig {
         applicationId = "io.github.a092devs.nexfusion"
-        versionCode = 223
+        versionCode = 224
         val patchVersion = Properties().apply {
             rootProject.file("morphe-patches/gradle.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
         }["version"]
-        versionName = "5.1.86"
+        versionName = "5.1.87"
         buildConfigField("String", "PATCH_VERSION", "\"$patchVersion\"")
         resourceConfigurations += listOf(
             "en",
@@ -303,7 +303,15 @@ abstract class CopyResourcesTask @Inject constructor() : DefaultTask() {
                                 } else {
                                     file.name
                                 }
-                                file.copyTo(File(targetDir, targetName), overwrite = true)
+                                val targetFile = File(targetDir, targetName)
+                                if (leaf.startsWith("drawable") && file.extension == "xml") {
+                                    targetFile.parentFile?.mkdirs()
+                                    targetFile.writeText(
+                                        file.readText().replace("\"?colorControlNormal\"", "\"?android:colorControlNormal\"")
+                                    )
+                                } else {
+                                    file.copyTo(targetFile, overwrite = true)
+                                }
                             }
                         }
                     }

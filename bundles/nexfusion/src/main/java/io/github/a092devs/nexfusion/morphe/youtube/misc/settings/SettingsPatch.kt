@@ -10,6 +10,7 @@ import app.morphe.extension.shared.settings.preference.SettingsNamePreference
 import app.morphe.extension.shared.settings.preference.SortedListPreference
 import app.morphe.extension.shared.settings.preference.about.MorpheAboutPreference
 import app.morphe.extension.youtube.settings.YouTubeActivityHook
+import io.github.a092devs.nexfusion.addModuleAssets
 import io.github.a092devs.nexfusion.compat.XC_MethodHook
 import io.github.a092devs.nexfusion.compat.XC_MethodReplacement
 import io.github.a092devs.nexfusion.patches.R
@@ -75,6 +76,7 @@ val SettingsHook = patch(
                 // Prevent original LicenseActivity.onCreate from running (which NPEs on missing license extra).
                 param.result = null
                 val activity = param.thisObject as Activity
+                activity.addModuleAssets()
                 YouTubeActivityHook.initialize(activity)
                 activity.theme.applyStyle(R.style.ListDividerNull, true)
                 if (superOnCreate != null) {
@@ -132,7 +134,7 @@ val SettingsHook = patch(
         titleKey = "morphe_about_screen_title",
         icon = "@drawable/morphe_settings_screen_morphe",
         iconBold = "@drawable/morphe_settings_screen_morphe_bold",
-        layout = "@layout/preference_with_icon",
+        layout = "@layout/morphe_preference_with_icon",
         summaryKey = null,
         tag = MorpheAboutPreference::class.java,
         selectable = true,
@@ -236,7 +238,7 @@ object PreferenceScreen : BasePreferenceScreen() {
         summaryKey = null,
         icon = "@drawable/morphe_settings_screen_ads",
         iconBold = "@drawable/morphe_settings_screen_ads_bold",
-        layout = "@layout/preference_with_icon",
+        layout = "@layout/morphe_preference_with_icon",
     )
     val DEARROW = Screen(
         key = "morphe_settings_screen_02_dearrow",
@@ -244,7 +246,7 @@ object PreferenceScreen : BasePreferenceScreen() {
         summaryKey = null,
         icon = "@drawable/morphe_settings_screen_dearrow",
         iconBold = "@drawable/morphe_settings_screen_dearrow_bold",
-        layout = "@layout/preference_with_icon",
+        layout = "@layout/morphe_preference_with_icon",
         sorting = Sorting.UNSORTED
     )
     val FEED = Screen(
@@ -253,7 +255,7 @@ object PreferenceScreen : BasePreferenceScreen() {
         summaryKey = null,
         icon = "@drawable/morphe_settings_screen_feed",
         iconBold = "@drawable/morphe_settings_screen_feed_bold",
-        layout = "@layout/preference_with_icon",
+        layout = "@layout/morphe_preference_with_icon",
     )
     val GENERAL = Screen(
         key = "morphe_settings_screen_04_general",
@@ -261,7 +263,7 @@ object PreferenceScreen : BasePreferenceScreen() {
         summaryKey = null,
         icon = "@drawable/morphe_settings_screen_general",
         iconBold = "@drawable/morphe_settings_screen_general_bold",
-        layout = "@layout/preference_with_icon",
+        layout = "@layout/morphe_preference_with_icon",
     )
     val PLAYER = Screen(
         key = "morphe_settings_screen_05_player",
@@ -269,7 +271,7 @@ object PreferenceScreen : BasePreferenceScreen() {
         summaryKey = null,
         icon = "@drawable/morphe_settings_screen_player",
         iconBold = "@drawable/morphe_settings_screen_player_bold",
-        layout = "@layout/preference_with_icon",
+        layout = "@layout/morphe_preference_with_icon",
     )
     val SHORTS = Screen(
         key = "morphe_settings_screen_06_shorts",
@@ -277,7 +279,7 @@ object PreferenceScreen : BasePreferenceScreen() {
         summaryKey = null,
         icon = "@drawable/morphe_settings_screen_shorts",
         iconBold = "@drawable/morphe_settings_screen_shorts",
-        layout = "@layout/preference_with_icon",
+        layout = "@layout/morphe_preference_with_icon",
     )
     val SEEKBAR = Screen(
         key = "morphe_settings_screen_07_seekbar",
@@ -285,7 +287,7 @@ object PreferenceScreen : BasePreferenceScreen() {
         summaryKey = null,
         icon = "@drawable/morphe_settings_screen_player",
         iconBold = "@drawable/morphe_settings_screen_player_bold",
-        layout = "@layout/preference_with_icon",
+        layout = "@layout/morphe_preference_with_icon",
     )
     val SWIPE_CONTROLS = Screen(
         key = "morphe_settings_screen_08_swipe_controls",
@@ -293,7 +295,7 @@ object PreferenceScreen : BasePreferenceScreen() {
         summaryKey = null,
         icon = "@drawable/morphe_settings_screen_gestures",
         iconBold = "@drawable/morphe_settings_screen_gestures_bold",
-        layout = "@layout/preference_with_icon",
+        layout = "@layout/morphe_preference_with_icon",
         sorting = Sorting.UNSORTED,
     )
     val RETURN_YOUTUBE_DISLIKE = Screen(
@@ -302,7 +304,7 @@ object PreferenceScreen : BasePreferenceScreen() {
         summaryKey = null,
         icon = "@drawable/morphe_settings_screen_return_youtube_dislike",
         iconBold = "@drawable/morphe_settings_screen_return_youtube_dislike_bold",
-        layout = "@layout/preference_with_icon",
+        layout = "@layout/morphe_preference_with_icon",
         sorting = Sorting.UNSORTED,
     )
     val SPONSORBLOCK = Screen(
@@ -311,7 +313,7 @@ object PreferenceScreen : BasePreferenceScreen() {
         summaryKey = null,
         icon = "@drawable/morphe_settings_screen_sponsorblock",
         iconBold = "@drawable/morphe_settings_screen_sponsorblock_bold",
-        layout = "@layout/preference_with_icon",
+        layout = "@layout/morphe_preference_with_icon",
         sorting = Sorting.UNSORTED,
     )
     val MISC = Screen(
@@ -320,7 +322,7 @@ object PreferenceScreen : BasePreferenceScreen() {
         summaryKey = null,
         icon = "@drawable/morphe_settings_screen_advanced",
         iconBold = "@drawable/morphe_settings_screen_advanced_bold",
-        layout = "@layout/preference_with_icon",
+        layout = "@layout/morphe_preference_with_icon",
     )
     val VIDEO = Screen(
         key = "morphe_settings_screen_12_video",
@@ -328,7 +330,7 @@ object PreferenceScreen : BasePreferenceScreen() {
         summaryKey = null,
         icon = "@drawable/morphe_settings_screen_video",
         iconBold = "@drawable/morphe_settings_screen_video_bold",
-        layout = "@layout/preference_with_icon",
+        layout = "@layout/morphe_preference_with_icon",
         sorting = Sorting.BY_KEY,
     )
 

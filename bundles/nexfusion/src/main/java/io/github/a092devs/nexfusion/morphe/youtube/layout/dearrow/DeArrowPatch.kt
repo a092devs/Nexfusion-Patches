@@ -62,7 +62,7 @@ val deArrowPatch = patch(
                 SwitchPreference("morphe_dearrow_titles_library"),
                 SwitchPreference("morphe_dearrow_titles_player"),
                 SwitchPreference("morphe_dearrow_titles_search"),
-                SwitchPreference("morphe_dearrow_titles_icon", summary = true),
+                ListPreference("morphe_dearrow_icon"),
                 SwitchPreference("morphe_dearrow_clean_up_titles", summary = true),
                 SwitchPreference(
                     key = "morphe_dearrow_vote_button",
@@ -110,7 +110,6 @@ val deArrowPatch = patch(
                 ),
                 NonInteractivePreference("morphe_dearrow_thumbnail_stills_about"),
                 ListPreference("morphe_dearrow_thumbnail_stills_time"),
-                SwitchPreference("morphe_dearrow_unblur_thumbnails", summary = true),
             )
         ),
         PreferenceCategory(
