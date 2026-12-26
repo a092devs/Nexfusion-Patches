@@ -48,3 +48,5 @@ rootProject.name = "Nexfusion-Patches"
 
 include(":stub")
 include(":bundles:nexfusion")
+
+include(":bundles:life360")
