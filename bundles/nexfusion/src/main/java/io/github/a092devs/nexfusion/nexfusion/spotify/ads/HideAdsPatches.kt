@@ -9,7 +9,6 @@ import android.media.MediaMetadata
 import android.media.session.MediaSession
 import io.github.a092devs.nexfusion.compat.XC_MethodHook
 import io.github.a092devs.nexfusion.compat.XposedBridge
-import io.github.a092devs.nexfusion.compat.XposedHelpers
 import io.github.a092devs.nexfusion.PatcherLog
 import io.github.a092devs.nexfusion.hookMethod
 import io.github.a092devs.nexfusion.patch
@@ -49,6 +48,7 @@ val HideAdSections = patch(
 ) {
     val homeGetters = ::homeSectionsGetters.dexMethodList
     val browseGetters = ::browseSectionsGetters.dexMethodList
+    if (homeGetters.isEmpty() && browseGetters.isEmpty()) throw Exception("Page sections not found")
 
     homeGetters.forEach {
         it.hookMethod {
@@ -61,71 +61,6 @@ val HideAdSections = patch(
         }
     }
 
-    // Hook protobuf Parser methods AND GeneratedMessageLite.parse* static methods
-    // so R8-inlined builds (e.g. 9.2.10.3040) are filtered right at deserialization time.
-    val hookedParserClasses = HashSet<Class<*>>()
-    listOf(
-        "com.spotify.casita.v1.resolved.HomeStructure",
-        "com.spotify.homeapi.proto.HomeStructure",
-        "com.spotify.browsita.v1.resolved.BrowseStructure",
-        "com.spotify.scrollsita.v1.NpvScrollStructure",
-    ).forEach { className ->
-        runCatching {
-            val structClass = XposedHelpers.findClassIfExists(className, classLoader) ?: return@forEach
-            val baseProtoClass = structClass.superclass
-            if (baseProtoClass != null && baseProtoClass != Any::class.java && hookedParserClasses.add(baseProtoClass)) {
-                baseProtoClass.declaredMethods.forEach { method ->
-                    if (!java.lang.reflect.Modifier.isStatic(method.modifiers)) return@forEach
-                    if (method.returnType != baseProtoClass) return@forEach
-                    val params = method.parameterTypes
-                    if (params.size < 2 || params[0] != baseProtoClass) return@forEach
-                    XposedBridge.hookMethod(method, object : XC_MethodHook() {
-                        override fun afterHookedMethod(param: MethodHookParam) {
-                            val res = param.result ?: return
-                            when {
-                                res.javaClass.name.endsWith(".HomeStructure") ->
-                                    HideAdSectionsPatch.removeAdsFromHomeStructure(res)
-                                res.javaClass.name.endsWith(".BrowseStructure") ->
-                                    HideAdSectionsPatch.removeAdsFromBrowseStructure(res)
-                                res.javaClass.name.endsWith(".NpvScrollStructure") ->
-                                    HideAdSectionsPatch.removeAdsFromNpvStructure(res)
-                            }
-                        }
-                    })
-                }
-            }
-            val parser = structClass.getMethod("parser").invoke(null) ?: return@forEach
-            var cls: Class<*>? = parser.javaClass
-            while (cls != null && cls != Any::class.java) {
-                if (hookedParserClasses.add(cls)) {
-                    cls.declaredMethods.forEach { method ->
-                        if (java.lang.reflect.Modifier.isStatic(method.modifiers)) return@forEach
-                        val ret = method.returnType
-                        if (ret == Void.TYPE || ret.isPrimitive) return@forEach
-                        XposedBridge.hookMethod(method, object : XC_MethodHook() {
-                            override fun afterHookedMethod(param: MethodHookParam) {
-                                val res = param.result ?: return
-                                when {
-                                    res.javaClass.name.endsWith(".HomeStructure") ->
-                                        HideAdSectionsPatch.removeAdsFromHomeStructure(res)
-                                    res.javaClass.name.endsWith(".BrowseStructure") ->
-                                        HideAdSectionsPatch.removeAdsFromBrowseStructure(res)
-                                    res.javaClass.name.endsWith(".NpvScrollStructure") ->
-                                        HideAdSectionsPatch.removeAdsFromNpvStructure(res)
-                                }
-                            }
-                        })
-                    }
-                }
-                cls = cls.superclass
-            }
-        }.onFailure {
-            PatcherLog.info(it) { "Parser hook skipped for $className" }
-        }
-    }
-    if (hookedParserClasses.isEmpty() && homeGetters.isEmpty() && browseGetters.isEmpty()) {
-        throw Exception("Page sections not found")
-    }
     // The now playing view feed is a separate structure. Older builds may not have it, so its
     // absence must not fail the patch.
     runCatching {
@@ -138,7 +73,6 @@ val HideAdSections = patch(
         PatcherLog.info(it) { "Now playing view feed not found, skipping its brand ad removal" }
     }
 }
-
 val HideContextMenuUpsells = patch(
     name = "Hide context menu upsells",
     description = "Removes \"Premium\" entries from the context menus of songs, albums and playlists.",

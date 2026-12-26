@@ -130,6 +130,7 @@ object NexFusionPatches : PatchBundle {
             packageName = "com.reddit.frontpage",
             patches = arrayOf(RedditMorphePatches),
             targets = listOf(
+                AppTarget("2026.52.0", experimental = true),
                 AppTarget("2026.51.0", experimental = true),
                 AppTarget("2026.50.0"),
                 AppTarget("2026.49.0", experimental = true),

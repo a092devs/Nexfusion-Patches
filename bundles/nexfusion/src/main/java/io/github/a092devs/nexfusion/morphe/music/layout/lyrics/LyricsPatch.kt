@@ -6,16 +6,19 @@ import app.morphe.extension.music.shared.CommandResolvers
 import app.morphe.extension.music.patches.lyrics.session.LockScreenLyrics
 import app.morphe.extension.music.patches.lyrics.session.MiniplayerLyrics
 import app.morphe.extension.music.settings.preference.LyricsAiPromptPreference
-import app.morphe.extension.music.settings.preference.LyricsBackgroundPreference
+import app.morphe.extension.music.settings.preference.LyricsBackgroundPhotoPreference
+import app.morphe.extension.music.settings.preference.LyricsBackgroundStylePreference
 import app.morphe.extension.music.settings.preference.LyricsClearCachePreference
+import app.morphe.extension.music.settings.preference.LyricsColorPreference
 import app.morphe.extension.music.settings.preference.LyricsCoverStyleParamsPreference
 import app.morphe.extension.music.settings.preference.LyricsCustomFontPreference
 import app.morphe.extension.music.settings.preference.LyricsEmbeddingFilterPreference
 import app.morphe.extension.music.settings.preference.LyricsEncapsulationPreference
 import app.morphe.extension.music.settings.preference.LyricsLineLimitsPreference
 import app.morphe.extension.music.settings.preference.LyricsOrderedListPreference
+import app.morphe.extension.music.settings.preference.LyricsPreviewPreference
+import app.morphe.extension.music.settings.preference.LyricsSeparateSwitchPreference
 import app.morphe.extension.music.settings.preference.LyricsTargetLanguagePreference
-import app.morphe.extension.music.settings.preference.LyricsTextSizeColorPreference
 import app.morphe.extension.music.settings.preference.LyricsTrackFormatPreference
 import app.morphe.extension.music.settings.preference.LyricsWordCloudProperNounsPreference
 import app.morphe.extension.music.settings.preference.LyricsWordCloudStopwordsPreference
@@ -43,6 +46,7 @@ import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.Input
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.NonInteractivePreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceCategory
+import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceScreenPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceScreenPreference.Sorting
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.TextPreference
@@ -194,21 +198,154 @@ val ThirdPartyLyrics = patch(
                 SwitchPreference("morphe_music_lyrics_tap_to_seek", summary = true),
                 SwitchPreference("morphe_music_lyrics_long_press_share_mode", summary = true),
                 SwitchPreference("morphe_music_lyrics_keep_screen_on", summary = true),
-                NonInteractivePreference(
-                    key = "morphe_music_lyrics_panel_bg_mode",
+                PreferenceScreenPreference(
+                    key = "morphe_music_lyrics_bg_screen",
                     titleKey = "morphe_music_lyrics_panel_bg_title",
                     summaryKey = "morphe_music_lyrics_panel_bg_summary",
-                    tag = LyricsBackgroundPreference::class.java,
-                    selectable = true,
-                    dependency = "morphe_music_lyrics_enabled"
+                    sorting = Sorting.UNSORTED,
+                    preferences = setOf(
+                        NonInteractivePreference(
+                            key = "morphe_music_lyrics_panel_bg_preview",
+                            titleKey = null,
+                            summaryKey = null,
+                            tag = LyricsPreviewPreference::class.java,
+                            dependency = "morphe_music_lyrics_enabled",
+                        ),
+                        io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference(
+                            key = "morphe_music_lyrics_panel_bg_mode",
+                            titleKey = "morphe_music_lyrics_panel_bg_style_label",
+                            tag = LyricsBackgroundStylePreference::class.java,
+                            entriesKey = "morphe_music_lyrics_bg_style_entries",
+                            entryValuesKey = "morphe_music_lyrics_bg_style_entry_values",
+                        ),
+                        SwitchPreference(
+                            key = "morphe_music_lyrics_dynamic_background_animated",
+                            titleKey = "morphe_music_lyrics_dynamic_background_animated_title",
+                            summaryKey = "morphe_music_lyrics_dynamic_background_animated_summary",
+                        ),
+                        io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference(
+                            key = "morphe_music_lyrics_panel_bg_color_slot",
+                            titleKey = "morphe_music_lyrics_panel_bg_color_label",
+                            tag = LyricsColorPreference::class.java,
+                            entriesKey = "morphe_music_lyrics_bg_color_entries",
+                            entryValuesKey = "morphe_music_lyrics_bg_color_entry_values",
+                        ),
+                        NonInteractivePreference(
+                            key = "morphe_music_lyrics_panel_bg_photo",
+                            titleKey = "morphe_music_lyrics_panel_bg_photo_label",
+                            summaryKey = null,
+                            tag = LyricsBackgroundPhotoPreference::class.java,
+                            selectable = true,
+                            dependency = "morphe_music_lyrics_enabled",
+                        ),
+                        PreferenceCategory(
+                            key = "morphe_music_lyrics_section_fullscreen_bg",
+                            sorting = Sorting.UNSORTED,
+                            preferences = setOf(
+                                NonInteractivePreference(
+                                    key = "morphe_music_lyrics_panel_bg_separate",
+                                    titleKey = "morphe_music_lyrics_panel_bg_separate_title",
+                                    summaryKey = "morphe_music_lyrics_bg_separate_summary",
+                                    tag = LyricsSeparateSwitchPreference::class.java,
+                                ),
+                                NonInteractivePreference(
+                                    key = "morphe_music_lyrics_fullscreen_bg_preview",
+                                    titleKey = null,
+                                    summaryKey = null,
+                                    tag = LyricsPreviewPreference::class.java,
+                                    dependency = "morphe_music_lyrics_panel_bg_separate",
+                                ),
+                                io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference(
+                                    key = "morphe_music_lyrics_fullscreen_bg_mode",
+                                    titleKey = "morphe_music_lyrics_panel_bg_style_label",
+                                    tag = LyricsBackgroundStylePreference::class.java,
+                                    entriesKey = "morphe_music_lyrics_bg_style_entries",
+                                    entryValuesKey = "morphe_music_lyrics_bg_style_entry_values",
+                                ),
+                                SwitchPreference(
+                                    key = "morphe_music_lyrics_fullscreen_dynamic_background_animated",
+                                    titleKey = "morphe_music_lyrics_dynamic_background_animated_title",
+                                    summaryKey = "morphe_music_lyrics_dynamic_background_animated_summary",
+                                ),
+                                io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference(
+                                    key = "morphe_music_lyrics_fullscreen_bg_color_slot",
+                                    titleKey = "morphe_music_lyrics_panel_bg_color_label",
+                                    tag = LyricsColorPreference::class.java,
+                                    entriesKey = "morphe_music_lyrics_bg_color_entries",
+                                    entryValuesKey = "morphe_music_lyrics_bg_color_entry_values",
+                                ),
+                                NonInteractivePreference(
+                                    key = "morphe_music_lyrics_fullscreen_bg_photo",
+                                    titleKey = "morphe_music_lyrics_panel_bg_photo_label",
+                                    summaryKey = null,
+                                    tag = LyricsBackgroundPhotoPreference::class.java,
+                                    selectable = true,
+                                    dependency = "morphe_music_lyrics_panel_bg_separate",
+                                ),
+                            ),
+                        ),
+                    ),
                 ),
-                NonInteractivePreference(
-                    key = "morphe_music_lyrics_text_size",
+                PreferenceScreenPreference(
+                    key = "morphe_music_lyrics_text_screen",
                     titleKey = "morphe_music_lyrics_text_size_title",
                     summaryKey = "morphe_music_lyrics_text_size_summary",
-                    tag = LyricsTextSizeColorPreference::class.java,
-                    selectable = true,
-                    dependency = "morphe_music_lyrics_enabled"
+                    sorting = Sorting.UNSORTED,
+                    preferences = setOf(
+                        NonInteractivePreference(
+                            key = "morphe_music_lyrics_text_preview",
+                            titleKey = null,
+                            summaryKey = null,
+                            tag = LyricsPreviewPreference::class.java,
+                        ),
+                        NonInteractivePreference(
+                            key = "morphe_music_lyrics_text_size",
+                            titleKey = "morphe_music_lyrics_text_size_section_label",
+                            summaryKey = null,
+                            tag = SeekBarPreference::class.java,
+                            selectable = true,
+                        ),
+                        io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference(
+                            key = "morphe_music_lyrics_text_color_slot",
+                            titleKey = "morphe_music_lyrics_text_color_swatch_label",
+                            tag = LyricsColorPreference::class.java,
+                            entriesKey = "morphe_music_lyrics_text_color_entries",
+                            entryValuesKey = "morphe_music_lyrics_text_color_entry_values",
+                        ),
+                        PreferenceCategory(
+                            key = "morphe_music_lyrics_section_fullscreen_text",
+                            sorting = Sorting.UNSORTED,
+                            preferences = setOf(
+                                NonInteractivePreference(
+                                    key = "morphe_music_lyrics_text_color_separate",
+                                    titleKey = "morphe_music_lyrics_text_color_separate_title",
+                                    summaryKey = "morphe_music_lyrics_text_color_separate_summary",
+                                    tag = LyricsSeparateSwitchPreference::class.java,
+                                ),
+                                NonInteractivePreference(
+                                    key = "morphe_music_lyrics_fullscreen_text_preview",
+                                    titleKey = null,
+                                    summaryKey = null,
+                                    tag = LyricsPreviewPreference::class.java,
+                                    dependency = "morphe_music_lyrics_text_color_separate",
+                                ),
+                                NonInteractivePreference(
+                                    key = "morphe_music_lyrics_fullscreen_text_size",
+                                    titleKey = "morphe_music_lyrics_text_size_section_label",
+                                    summaryKey = null,
+                                    tag = SeekBarPreference::class.java,
+                                    selectable = true,
+                                ),
+                                io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference(
+                                    key = "morphe_music_lyrics_fullscreen_text_color_slot",
+                                    titleKey = "morphe_music_lyrics_text_color_swatch_label",
+                                    tag = LyricsColorPreference::class.java,
+                                    entriesKey = "morphe_music_lyrics_text_color_entries",
+                                    entryValuesKey = "morphe_music_lyrics_text_color_entry_values",
+                                ),
+                            ),
+                        ),
+                    ),
                 ),
                 SwitchPreference("morphe_music_lyrics_show_copy_button", summary = true),
                 NonInteractivePreference(

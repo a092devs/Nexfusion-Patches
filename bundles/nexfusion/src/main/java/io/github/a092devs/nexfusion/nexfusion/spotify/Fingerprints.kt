@@ -54,10 +54,16 @@ private fun DexKitBridge.sectionsGetters(structureClass: String): List<MethodDat
     }
     if (classes.isEmpty()) return emptyList()
     // The list is stored in the `sections_` protobuf field and read by its getter.
-    return findMethod {
+    val byField = findMethod {
         searchInClass(classes)
         matcher { addUsingField { name("sections_") } }
     }.filterNot { it.isConstructor }
+    if (byField.isNotEmpty()) return byField
+    // Fallback for R8-obfuscated builds (e.g. 9.2.10.3040) where `sections_` is renamed.
+    return classes.flatMap { it.methods }.filter {
+        !it.isConstructor && !Modifier.isStatic(it.modifiers) &&
+            it.paramCount == 0 && it.returnTypeName.contains("List")
+    }
 }
 
 /** Getters of the sections list of the home page model. */
@@ -87,7 +93,20 @@ val npvSectionsGetter = findMethodDirect {
             }
             paramTypes(emptyList())
         }
-    }.first { it.returnTypeName != "void" }
+    }.firstOrNull { it.returnTypeName != "void" }
+        ?: findMethod {
+            matcher {
+                declaredClass("scrollsita.v1.NpvScrollStructure", StringMatchType.EndsWith)
+                paramTypes(emptyList())
+                returnType("java.util.List")
+            }
+        }.firstOrNull()
+        ?: findClass {
+            matcher { className("scrollsita.v1.NpvScrollStructure", StringMatchType.EndsWith) }
+        }.flatMap { it.methods }.first {
+            !it.isConstructor && !Modifier.isStatic(it.modifiers) &&
+                it.paramCount == 0 && it.returnTypeName.contains("List")
+        }
 }
 
 private fun DexKitBridge.pendragonRequests(requestClass: String) = findMethod {
@@ -210,7 +229,14 @@ val canBindAppWidgetPermissionMethod = findMethodDirect {
             returnType = "boolean"
             usingStrings("android.permission.BIND_APPWIDGET")
         }
-    }.firstOrNull() ?: error("BIND_APPWIDGET boolean check not found in this version")
+    }.firstOrNull()
+        ?: findMethod {
+            matcher {
+                returnType = "java.lang.Boolean"
+                usingStrings("android.permission.BIND_APPWIDGET")
+            }
+        }.firstOrNull()
+        ?: error("BIND_APPWIDGET boolean check not found in this version")
 }
 
 // endregion

@@ -75,5 +75,53 @@ val GlassPlayerControlButtons = patch(
         PatcherLog.info(it) { "GlassPlayerControlButtons: QuickActionsElementSyntheticFingerprint skipped" }
     }
 
+    runCatching {
+        val heatMarkerClass = classLoader.loadClass(
+            "com.google.android.libraries.youtube.player.features.markers.HeatMarkerView"
+        )
+        val drawPath = android.graphics.Canvas::class.java.getMethod(
+            "drawPath",
+            android.graphics.Path::class.java,
+            android.graphics.Paint::class.java,
+        )
+        val drawRect = android.graphics.Canvas::class.java.getMethod(
+            "drawRect",
+            Float::class.javaPrimitiveType,
+            Float::class.javaPrimitiveType,
+            Float::class.javaPrimitiveType,
+            Float::class.javaPrimitiveType,
+            android.graphics.Paint::class.java,
+        )
+        val onDraw = heatMarkerClass.getDeclaredMethod("onDraw", android.graphics.Canvas::class.java)
+        io.github.a092devs.nexfusion.compat.XposedBridge.hookMethod(
+            onDraw,
+            io.github.a092devs.nexfusion.scopedHook(
+                drawPath to {
+                    before { param ->
+                        val canvas = param.thisObject as? android.graphics.Canvas ?: return@before
+                        val path = param.args.getOrNull(0) as? android.graphics.Path ?: return@before
+                        val paint = param.args.getOrNull(1) as? android.graphics.Paint ?: return@before
+                        GlassPlayerControlsPatch.drawHeatmapShape(canvas, path, paint)
+                        param.result = null
+                    }
+                },
+                drawRect to {
+                    before { param ->
+                        val canvas = param.thisObject as? android.graphics.Canvas ?: return@before
+                        val left = param.args.getOrNull(0) as? Float ?: return@before
+                        val top = param.args.getOrNull(1) as? Float ?: return@before
+                        val right = param.args.getOrNull(2) as? Float ?: return@before
+                        val bottom = param.args.getOrNull(3) as? Float ?: return@before
+                        val paint = param.args.getOrNull(4) as? android.graphics.Paint ?: return@before
+                        GlassPlayerControlsPatch.drawHeatmapBase(canvas, left, top, right, bottom, paint)
+                        param.result = null
+                    }
+                },
+            ),
+        )
+    }.onFailure {
+        PatcherLog.info(it) { "GlassPlayerControlButtons: HeatMarkerView hook skipped" }
+    }
+
     setExtensionIsPatchIncluded(GlassPlayerControlsPatch::class.java)
 }

@@ -6,6 +6,23 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.88
+
+- **YouTube**
+  - Added glass and liquid glass styling to the snackbar and seek heatmap.
+  - Fixed the miniplayer appearing behind system navigation buttons when the bar hides on scroll, and fixed touch freezes when opening a video during miniplayer dismissal.
+  - Fixed **Unwatched videos** not filtering related videos.
+  - Fixed notification text being replaced with video titles and breaking emojis when **Restore original titles** is enabled.
+  - Fixed pages staying black while measuring shelves with many Shorts.
+  - Replaced the **Liquid glass** settings dialog with a full settings screen and shared controls.
+- **YouTube Music**
+  - Restyled lyrics background & text appearance settings and the playback speed sheet.
+- **Spotify (`9.2.10.3040`)**
+  - Fixed `Hide ad sections` failing on R8-obfuscated builds and restored safer ad-view filtering to avoid hiding legitimate cards.
+  - Updated `npvSectionsGetter` and `canBindAppWidgetPermissionMethod` fingerprints.
+- **Google Maps**
+  - Preserved original launch, resume, and UI animations while turning dark Compose settings rows and the search bar pure AMOLED black (Gmail search bar remains elevated and untouched).
+
 ## 5.1.87
 
 - **YouTube**

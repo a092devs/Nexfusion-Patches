@@ -30,7 +30,10 @@ import java.util.concurrent.atomic.AtomicBoolean
  * remain clearly distinguishable against pure black). Safe in light mode because all
  * hooks respect the active night-mode configuration.
  */
-fun createAmoledThemePatch(appLabel: String): Patch = patch(
+fun createAmoledThemePatch(
+    appLabel: String,
+    preserveElevatedSearchBar: Boolean = false,
+): Patch = patch(
     name = "AMOLED black",
     description = "Applies pure AMOLED black backgrounds dynamically to $appLabel dark mode surfaces, bars, cards, and sheets.",
     use = false,
@@ -57,7 +60,11 @@ fun createAmoledThemePatch(appLabel: String): Patch = patch(
         if (max > ceiling || max == 0) return color
         val min = minOf(r, g, b)
         if (max - min > 22) return color
-        val mapped = if (max <= 38) Color.BLACK else elevatedSurface
+        val mapped = if (preserveElevatedSearchBar) {
+            if (max <= 38) Color.BLACK else elevatedSurface
+        } else {
+            if (max <= 64) Color.BLACK else elevatedSurface
+        }
         return if (alpha == 0xFF) mapped else (alpha shl 24) or (mapped and 0x00FFFFFF)
     }
 
@@ -73,7 +80,6 @@ fun createAmoledThemePatch(appLabel: String): Patch = patch(
             if (!isDark(activity.resources)) return
             activity.window?.apply {
                 setBackgroundDrawable(ColorDrawable(Color.BLACK))
-                decorView?.setBackgroundColor(Color.BLACK)
                 @Suppress("DEPRECATION")
                 runCatching {
                     statusBarColor = Color.BLACK
@@ -83,8 +89,9 @@ fun createAmoledThemePatch(appLabel: String): Patch = patch(
         }
     }
 
+    // Only apply window background in onPostCreate so activity resume / transition
+    // animations remain untouched.
     runCatching { XposedBridge.hookAllMethods(Activity::class.java, "onPostCreate", applyWindowBlack) }
-    runCatching { XposedBridge.hookAllMethods(Activity::class.java, "onResume", applyWindowBlack) }
 
     runCatching {
         val getColor2 = Resources::class.java.getMethod(
@@ -202,19 +209,19 @@ fun createAmoledThemePatch(appLabel: String): Patch = patch(
         )
     }
 
-    runCatching {
-        XposedBridge.hookAllMethods(
-            Drawable::class.java,
-            "setTint",
-            object : XC_MethodHook() {
-                override fun beforeHookedMethod(param: MethodHookParam) {
-                    if (!lastKnownDark.get()) return
-                    val color = param.args.firstOrNull() as? Int ?: return
-                    val mapped = mapDarkSurface(color)
-                    if (mapped != color) param.args[0] = mapped
-                }
-            },
-        )
+    // Opaque-only neutral dark surface mapping for Jetpack Compose (e.g. GmmComposeView rows in
+    // Maps Settings using #131314) without touching semi-transparent fades, ripples, or animations.
+    fun mapOpaqueDarkComposeSurface(color: Int): Int? {
+        if ((color ushr 24) != 0xFF) return null
+        val r = (color ushr 16) and 0xFF
+        val g = (color ushr 8) and 0xFF
+        val b = color and 0xFF
+        val max = maxOf(r, g, b)
+        val composeCeiling = if (preserveElevatedSearchBar) 44 else 64
+        if (max == 0 || max > composeCeiling) return null
+        val min = minOf(r, g, b)
+        if (max - min > 14) return null
+        return Color.BLACK
     }
 
     runCatching {
@@ -225,8 +232,8 @@ fun createAmoledThemePatch(appLabel: String): Patch = patch(
                 override fun beforeHookedMethod(param: MethodHookParam) {
                     if (!lastKnownDark.get()) return
                     val color = param.args[0] as? Int ?: return
-                    val mapped = mapDarkSurface(color)
-                    if (mapped != color) param.args[0] = mapped
+                    val mapped = mapOpaqueDarkComposeSurface(color) ?: return
+                    param.args[0] = mapped
                 }
             },
         )
@@ -242,9 +249,8 @@ fun createAmoledThemePatch(appLabel: String): Patch = patch(
                         if (!lastKnownDark.get()) return
                         val colorLong = param.args[0] as? Long ?: return
                         if (!Color.isSrgb(colorLong)) return
-                        val argb = Color.toArgb(colorLong)
-                        val mapped = mapDarkSurface(argb)
-                        if (mapped != argb) param.args[0] = Color.pack(mapped)
+                        val mapped = mapOpaqueDarkComposeSurface(Color.toArgb(colorLong)) ?: return
+                        param.args[0] = Color.pack(mapped)
                     }
                 },
             )

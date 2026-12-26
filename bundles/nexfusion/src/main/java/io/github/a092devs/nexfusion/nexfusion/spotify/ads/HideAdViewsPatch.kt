@@ -42,7 +42,7 @@ private val adResourceMarkers = listOf(
     "banner_upsell", "party_upsell", "skip_upsell", "rejoin_premium", "home_promo", "promo_banner",
 )
 
-private val adDescriptionMarkers = listOf("advertisement", "werbung", "ad", "upsell", "get premium", "try premium", "rejoin premium")
+private val adDescriptionMarkers = listOf("advertisement", "werbung", "upsell", "get premium", "try premium", "rejoin premium")
 
 /** Caches the per-class marker check, since the class name of a view never changes. */
 private val adClassNameCache = ConcurrentHashMap<Class<*>, Boolean>()
@@ -70,21 +70,25 @@ private fun isAdView(view: View): Boolean {
 
 private fun hideAdView(view: View) {
     if (!isAdView(view)) return
-    val target = findAdCardContainer(view)
+    val target = findCardContainerIfAdTag(view)
     PatcherLog.info { "Hide ad views: hiding ${target.javaClass.name}" }
     HideAdViewsPatch.hideView(target)
 }
 
-private fun findAdCardContainer(view: View): View {
+private fun findCardContainerIfAdTag(view: View): View {
+    val id = view.id
+    if (id == View.NO_ID) return view
+    val entry = runCatching { view.resources.getResourceEntryName(id).lowercase(Locale.ROOT) }.getOrNull() ?: return view
+    if (entry != "ad_tag") return view
     var cur: View = view
-    for (depth in 0 until 5) {
+    for (depth in 0 until 4) {
         val parent = cur.parent as? View ?: break
         val parentName = parent.javaClass.name
         if (parentName.contains("RecyclerView")) return cur
         if (parent.id == android.R.id.content) break
         cur = parent
     }
-    return view
+    return view.parent as? View ?: view
 }
 
 private fun hideAdViewsInTree(view: View) {

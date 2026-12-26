@@ -52,7 +52,7 @@ val HideAds = patch(
     PatcherLog.info { "NexFusion: Gmail ad views hooked: ${hooked.joinToString()}" }
 }
 
-val GmailAmoledTheme = createAmoledThemePatch("Gmail")
+val GmailAmoledTheme = createAmoledThemePatch("Gmail", preserveElevatedSearchBar = true)
 
 val GmailPatches = arrayOf(
     HideAds,
