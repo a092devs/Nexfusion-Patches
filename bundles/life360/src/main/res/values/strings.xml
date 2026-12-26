@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bundle_name">Life360 Patches</string>
+    <string name="bundle_description">Unlocks Life360 Platinum and every paid feature. Local entitlement bypass only: server-validated data still reads as free.</string>
+</resources>
