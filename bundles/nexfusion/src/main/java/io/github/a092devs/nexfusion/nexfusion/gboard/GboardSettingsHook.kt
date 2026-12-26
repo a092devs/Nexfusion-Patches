@@ -35,7 +35,7 @@ object GboardSettingsHook {
 
     private const val TAG = "NexFusion"
     private const val ADVANCED_SETTINGS_KEY = "gboard_patches_entry"
-    private const val ADVANCED_SETTINGS_TITLE = "Advanced settings"
+    private const val ADVANCED_SETTINGS_TITLE = "NexFusion"
     private const val PREFERENCE_SCREEN_CLASS = "androidx.preference.PreferenceScreen"
 
     fun install(classLoader: ClassLoader) {
@@ -121,7 +121,7 @@ object GboardSettingsHook {
                 val activity = resolveActivity(context)
                 if (activity != null) {
                     activity.runOnUiThread {
-                        GboardSettingsDialog.show(activity)
+                        GboardSettingsUi.showDialog(activity)
                     }
                 } else {
                     Log.w(TAG, "NexFusion: could not resolve an Activity for the Advanced settings dialog")
@@ -194,11 +194,48 @@ object GboardSettingsHook {
         val isDark = (context.resources.configuration.uiMode and
             android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
             android.content.res.Configuration.UI_MODE_NIGHT_YES
-        val sparkleColor = if (isDark) 0xFFD0BCFF.toInt() else 0xFF65558F.toInt()
-        setPreferenceIcon(preference, GboardSettingsDialog.SparkleDrawable(sparkleColor))
+        val monoColor = if (isDark) 0xFFE3E3E3.toInt() else 0xFF444746.toInt()
+        setPreferenceIcon(preference, createMonogramDrawable(monoColor))
 
         addPreferenceToScreen(screen, preference)
-        Log.i(TAG, "NexFusion: Gboard 'Advanced settings' injected into ${fragment.javaClass.name}")
+        Log.i(TAG, "NexFusion: Gboard 'NexFusion' injected into ${fragment.javaClass.name}")
+    }
+
+    private fun createMonogramDrawable(fgColor: Int): Drawable {
+        return object : Drawable() {
+            private val borderPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                color = fgColor
+                style = android.graphics.Paint.Style.STROKE
+                strokeWidth = 4.5f
+            }
+            private val textPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                color = fgColor
+                textAlign = android.graphics.Paint.Align.CENTER
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+            }
+            override fun draw(canvas: android.graphics.Canvas) {
+                val b = bounds
+                val inset = borderPaint.strokeWidth / 2f + 2f
+                val rect = android.graphics.RectF(
+                    b.left.toFloat() + inset,
+                    b.top.toFloat() + inset,
+                    b.right.toFloat() - inset,
+                    b.bottom.toFloat() - inset,
+                )
+                val r = rect.width().coerceAtMost(rect.height()) * 0.24f
+                canvas.drawRoundRect(rect, r, r, borderPaint)
+                textPaint.textSize = rect.height() * 0.60f
+                val fm = textPaint.fontMetrics
+                val cy = rect.centerY() - (fm.ascent + fm.descent) / 2f
+                canvas.drawText("N", rect.centerX(), cy, textPaint)
+            }
+            override fun setAlpha(alpha: Int) { borderPaint.alpha = alpha; textPaint.alpha = alpha }
+            override fun setColorFilter(cf: android.graphics.ColorFilter?) { borderPaint.colorFilter = cf; textPaint.colorFilter = cf }
+            @Deprecated("Deprecated in Java")
+            override fun getOpacity(): Int = android.graphics.PixelFormat.TRANSLUCENT
+            override fun getIntrinsicWidth(): Int = 72
+            override fun getIntrinsicHeight(): Int = 72
+        }
     }
 
     private fun removeBloatPreferences(screen: Any) {

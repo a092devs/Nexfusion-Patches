@@ -69,10 +69,41 @@ Output `.nxb` bundle: `bundles/nexfusion/build/outputs/bundle/`
 
 ---
 
-## Links & Credits
+## Upstream Credits
+
+<details>
+<summary><b>View Upstream & Open-Source Credits</b> — <i>Frameworks & Ported App Sources</i></summary>
+<br>
+
+NexFusion Patches is built on top of open-source frameworks and GPL-3.0 patches ported from the community. We gratefully acknowledge every upstream project and contributor:
+
+### Ported App Patches
+
+| App(s) | Upstream Source |
+|---|---|
+| **Gboard** | [vortexnode/GboardSamsung](https://github.com/vortexnode/GboardSamsung) • [jasonwu1994/Gboard-patches](https://github.com/jasonwu1994/Gboard-patches) • [Akshayykadam/PixelBoard](https://github.com/Akshayykadam/PixelBoard) |
+| **Gmail** | [MrxSiN/GmailHideAds](https://github.com/MrxSiN/GmailHideAds) • [gnadgnaoh/SexAlloy](https://github.com/gnadgnaoh/SexAlloy) |
+| **Google (Discover)** | [hxreborn/discover-ads-filter](https://github.com/hxreborn/discover-ads-filter) • [gnadgnaoh/SexAlloy](https://github.com/gnadgnaoh/SexAlloy) |
+| **Reddit** | [MorpheApp/morphe-patches](https://github.com/MorpheApp/morphe-patches) • [jkennethcarino/adobo](https://github.com/jkennethcarino/adobo) |
+| **Spotify** | [2eno/2eno-patches](https://github.com/2eno/2eno-patches) • [ReVanced/revanced-patches](https://github.com/ReVanced/revanced-patches) • [sheerboy/Femify](https://github.com/sheerboy/Femify) • [yobreehs/yfimeF](https://github.com/yobreehs/yfimeF) |
+| **YouTube & YouTube Music** | [MorpheApp/morphe-patches](https://github.com/MorpheApp/morphe-patches) • [ReVanced](https://revanced.app) |
+
+### Frameworks & Core Libraries
+
+- **[Morphe](https://morphe.software)** / **[MorpheApp/morphe-patches](https://github.com/MorpheApp/morphe-patches)** — Core YouTube, YouTube Music, and Reddit patch specifications, extensions, and shared utilities
+- **[ReVanced](https://revanced.app)** — Reverse engineering research, feature specifications, and community contributions
+- **[LSPosed](https://github.com/LSPosed/LSPosed)** — Core ART runtime hooking framework (`libxposed` API 101/102)
+- **[DexKit](https://luckypray.org/DexKit/en/)** — High-performance DEX bytecode pattern matching and resolution
+
+Additional attribution notices are preserved in [NOTICE](bundles/nexfusion/src/main/java/io/github/a092devs/nexfusion/nexfusion/NOTICE) and [NOTICE-piko](bundles/nexfusion/src/main/java/io/github/a092devs/nexfusion/nexfusion/NOTICE-piko). All ported components retain their GPL-3.0 licensing.
+
+</details>
+
+---
+
+## Links
 
 - **Manager App:** [a092devs/NexFusion](https://github.com/a092devs/NexFusion)
 - **Extras Bundle:** [a092devs/NexFusion-Extras](https://github.com/a092devs/NexFusion-Extras)
 - **Telegram:** [@NexFusion](https://t.me/NexFusion) • [@a092devs](https://t.me/a092devs)
-- **Upstream Credits:** [Morphe](https://morphe.software), [LSPosed](https://github.com/LSPosed/LSPosed), [DexKit](https://luckypray.org/DexKit/en/), [Valenced](https://github.com/Valenced/valenced)
 - **License:** [GPL-3.0](LICENSE)

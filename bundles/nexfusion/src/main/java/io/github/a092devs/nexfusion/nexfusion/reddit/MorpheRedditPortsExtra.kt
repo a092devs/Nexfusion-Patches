@@ -431,15 +431,21 @@ val HidePinnedPosts = patch(
     use = false,
 ) {
     runCatching {
-        val isEmptyMethod = java.util.List::class.java.getDeclaredMethod("isEmpty")
-        PinnedPostsElementFingerprint.hookMethod(
-            scopedHook(isEmptyMethod) {
+        val method = PinnedPostsElementFingerprint.memberOrNull ?: run {
+            PatcherLog.info { "Reddit: HidePinnedPosts skipped (fingerprint absent in this version)" }
+            return@runCatching
+        }
+        val arrayListIsEmpty = java.util.ArrayList::class.java.getDeclaredMethod("isEmpty")
+        io.github.a092devs.nexfusion.compat.XposedBridge.hookMethod(
+            method,
+            scopedHook(arrayListIsEmpty) {
                 after { param ->
-                    param.result = HidePinnedPostsPatch.isPinnedPostsListEmpty(param.result as Boolean)
+                    val res = param.result as? Boolean ?: return@after
+                    param.result = HidePinnedPostsPatch.isPinnedPostsListEmpty(res)
                 }
             }
         )
-    }.onFailure { PatcherLog.error(it) { "Reddit: HidePinnedPosts hook failed" } }
+    }.onFailure { PatcherLog.info { "Reddit: HidePinnedPosts hook skipped: ${it.message}" } }
 }
 
 private object RecentSubredditsQueryFingerprint : Fingerprint(
@@ -471,19 +477,25 @@ val RecentlyVisitedLimit = patch(
     use = false,
 ) {
     runCatching {
-        val subListMethod = java.util.List::class.java.getDeclaredMethod(
+        val method = RecentSubredditsQueryFingerprint.memberOrNull ?: run {
+            PatcherLog.info { "Reddit: RecentlyVisitedLimit query skipped (fingerprint absent in this version)" }
+            return@runCatching
+        }
+        val subListMethod = java.util.AbstractList::class.java.getDeclaredMethod(
             "subList",
             Int::class.javaPrimitiveType,
             Int::class.javaPrimitiveType,
         )
-        RecentSubredditsQueryFingerprint.hookMethod(
+        io.github.a092devs.nexfusion.compat.XposedBridge.hookMethod(
+            method,
             scopedHook(subListMethod) {
                 before { param ->
-                    param.args[1] = RecentlyVisitedLimitPatch.getQueryLimit(param.args[1] as Int)
+                    val end = param.args.getOrNull(1) as? Int ?: return@before
+                    param.args[1] = RecentlyVisitedLimitPatch.getQueryLimit(end)
                 }
             }
         )
-    }.onFailure { PatcherLog.error(it) { "Reddit: RecentlyVisitedLimit query hook failed" } }
+    }.onFailure { PatcherLog.info { "Reddit: RecentlyVisitedLimit query hook skipped: ${it.message}" } }
 
     runCatching {
         val execSqlMethod = android.database.sqlite.SQLiteDatabase::class.java.getDeclaredMethod(
@@ -565,7 +577,12 @@ val HideSearchBarLogo = patch(
             return@runCatching
         }
         val logoPainters = java.util.Collections.synchronizedMap(java.util.WeakHashMap<Any, Boolean>())
-        val painterResCls = classLoader.loadClass("androidx.compose.ui.res.PainterResources_androidKt")
+        val painterResCls = runCatching {
+            classLoader.loadClass("androidx.compose.ui.res.PainterResources_androidKt")
+        }.getOrNull() ?: run {
+            PatcherLog.info { "Reddit: HideSearchBarLogo skipped (PainterResources_androidKt obfuscated/absent)" }
+            return@runCatching
+        }
         for (m in painterResCls.declaredMethods) {
             if (m.name == "painterResource" && m.parameterTypes.isNotEmpty() && m.parameterTypes[0] == Int::class.javaPrimitiveType) {
                 io.github.a092devs.nexfusion.compat.XposedBridge.hookMethod(

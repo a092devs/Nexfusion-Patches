@@ -13,7 +13,6 @@ import java.lang.reflect.Modifier
 /**
  * Runtime hooks for AI Writing Tools on Gboard 18.6+ / 18.8+:
  *
- * Ports GLYPHCHEMY's `gboardAiWritingTools1881AutoFixAcceptancePatch`:
  * MobileBERT's confirmed `INTENT_AUTO_FIX` is dropped by Gboard's V2 disambiguation gate unless
  * the gate answers `COMMAND_AMBIGUITY_TYPE_UNAMBIGUOUS` for `INTENT_AUTO_FIX`.
  */

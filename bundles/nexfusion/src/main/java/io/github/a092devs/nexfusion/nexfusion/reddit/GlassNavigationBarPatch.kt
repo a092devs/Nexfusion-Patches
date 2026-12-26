@@ -618,7 +618,8 @@ val GlassNavigationBar = patch(
                             }
                             cachedHolderField?.get(outer)
                         } ?: return@before
-                        val barHeight = barHeightField.getInt(holder).toFloat()
+                        if (!holderClass.isInstance(holder)) return@before
+                        val barHeight = runCatching { barHeightField.getInt(holder).toFloat() }.getOrNull() ?: return@before
                         param.args[0] = ExtGlassNav.getBarSlide(param.args[0] as Float, barHeight)
                     }
                 },

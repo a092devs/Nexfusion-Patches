@@ -6,6 +6,21 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.86
+
+- **Gboard**
+  - Unified **NexFusion** settings inside Gboard (alphabetical, monochrome icon, search clear button).
+  - Added **Rboard / Gboard `.zip` theme import [Beta]** with a device file browser.
+  - Added **Sign Language Interpretation** (with full on-demand feature split flags), **Simple Calculator**, **Text Shortcuts**, **Typing Statistics**, **Custom Key Press Sounds**, **Key Press Visual Effects**, and **Smooth Suggestion Animations**.
+  - Set **2D Mouse Trackpad Cursor** to off by default so spacebar swiping works normally.
+- **Reddit**
+  - Fixed Morphe **language selection** reverting to English.
+  - Fixed Morphe settings crashes and **Glass Navigation Bar** log errors.
+  - Guarded optional hooks for better compatibility on newer Reddit builds.
+- **YouTube & YouTube Music**
+  - Fixed blank YouTube Morphe settings screen after changing language.
+  - Combined related switches into lists in YouTube / YT Music settings and fixed Music icon tint attributes.
+
 ## 5.1.85
 
 - **YouTube**
