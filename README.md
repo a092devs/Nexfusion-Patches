@@ -85,7 +85,7 @@ NexFusion Patches is built on top of open-source frameworks and GPL-3.0 patches 
 | **Gmail** | [MrxSiN/GmailHideAds](https://github.com/MrxSiN/GmailHideAds) • [gnadgnaoh/SexAlloy](https://github.com/gnadgnaoh/SexAlloy) |
 | **Google (Discover)** | [hxreborn/discover-ads-filter](https://github.com/hxreborn/discover-ads-filter) • [gnadgnaoh/SexAlloy](https://github.com/gnadgnaoh/SexAlloy) |
 | **Reddit** | [MorpheApp/morphe-patches](https://github.com/MorpheApp/morphe-patches) • [jkennethcarino/adobo](https://github.com/jkennethcarino/adobo) |
-| **Spotify** | [2eno/2eno-patches](https://github.com/2eno/2eno-patches) • [ReVanced/revanced-patches](https://github.com/ReVanced/revanced-patches) • [sheerboy/Femify](https://github.com/sheerboy/Femify) • [yobreehs/yfimeF](https://github.com/yobreehs/yfimeF) |
+| **Spotify** | [2eno/2eno-patches](https://github.com/2eno/2eno-patches) • [yobreehs/yfimeF](https://github.com/yobreehs/yfimeF) |
 | **YouTube & YouTube Music** | [MorpheApp/morphe-patches](https://github.com/MorpheApp/morphe-patches) • [ReVanced](https://revanced.app) |
 
 ### Frameworks & Core Libraries
