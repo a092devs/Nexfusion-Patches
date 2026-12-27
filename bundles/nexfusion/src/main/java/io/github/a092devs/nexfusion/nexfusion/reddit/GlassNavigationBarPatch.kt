@@ -734,6 +734,46 @@ val GlassNavigationBar = patch(
             }
         }
     }
+    // Custom feeds & communities list padding behind floating nav bar (#7122)
+    runCatching {
+        val rvClass = classLoader.loadClass("androidx.recyclerview.widget.RecyclerView")
+        val rvSetLayoutManager = rvClass.methods
+            .firstOrNull { it.name == "setLayoutManager" && it.parameterCount == 1 }
+        if (rvSetLayoutManager != null) {
+            listOf(
+                "Lcom/reddit/screen/customfeed/mine/MyCustomFeedsScreen;" to { vg: android.view.ViewGroup ->
+                    ExtGlassNav.setCustomFeedsListPadding(vg)
+                },
+                "Lcom/reddit/screen/customfeed/communitylist/CustomFeedCommunityListScreen;" to { vg: android.view.ViewGroup ->
+                    ExtGlassNav.setCustomFeedCommunitiesListPadding(vg)
+                },
+            ).forEach { (definingCls, paddingFn) ->
+                runCatching {
+                    val fp = io.github.a092devs.nexfusion.morphe.Fingerprint(
+                        definingClass = definingCls,
+                        returnType = "Landroid/view/View;",
+                        filters = listOf(
+                            io.github.a092devs.nexfusion.morphe.methodCall(
+                                definingClass = "Landroidx/recyclerview/widget/RecyclerView;",
+                                name = "setLayoutManager",
+                            ),
+                        ),
+                    )
+                    fp.memberOrNull?.let { m ->
+                        XposedBridge.hookMethod(
+                            m,
+                            scopedHook(rvSetLayoutManager) {
+                                after { p ->
+                                    val vg = p.thisObject as? android.view.ViewGroup ?: return@after
+                                    paddingFn(vg)
+                                }
+                            },
+                        )
+                    }
+                }
+            }
+        }
+    }
     // Search button hooks (2026.47.0+)
     if (searchButtonSupported && Settings.GLASS_NAVIGATION_BAR_SEARCH_BUTTON.get()) {
         runCatching {

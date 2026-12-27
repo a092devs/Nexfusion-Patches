@@ -26,6 +26,7 @@ val MediaSessionHook = patch(
                 val metadata = param.args[0] as? MediaMetadata ?: return@before
                 inSetMetadata.set(true)
                 try {
+                    app.morphe.extension.shared.patches.MediaSessionPatch.onSetMetadata(session, metadata)
                     setMetadataHooks.forEach { hook -> runCatching { hook(metadata) } }
                     setMetadataWithSessionHooks.forEach { hook -> runCatching { hook(session, metadata) } }
                 } finally {

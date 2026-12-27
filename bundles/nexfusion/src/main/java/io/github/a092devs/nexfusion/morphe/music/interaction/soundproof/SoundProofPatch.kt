@@ -4,7 +4,7 @@ import app.morphe.extension.music.patches.soundproof.SoundProofPatch
 import app.morphe.extension.music.patches.soundproof.ui.SoundProofAboutPreference
 import app.morphe.extension.shared.settings.preference.SeekBarPreference
 import io.github.a092devs.nexfusion.morphe.music.misc.mediasession.MediaSessionHook
-import io.github.a092devs.nexfusion.morphe.music.misc.mediasession.setMetadataWithSessionHooks
+import io.github.a092devs.nexfusion.morphe.music.misc.mediasession.setMetadataHooks
 import io.github.a092devs.nexfusion.morphe.music.misc.settings.PreferenceScreen
 import io.github.a092devs.nexfusion.morphe.music.misc.settings.SettingsHook
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.InputType
@@ -71,7 +71,7 @@ val SoundProof = patch(
         )
     )
 
-    setMetadataWithSessionHooks.add { session, metadata ->
-        SoundProofPatch.onSetMetadata(session, metadata)
+    setMetadataHooks.add { metadata ->
+        SoundProofPatch.onSetMetadata(metadata)
     }
 }

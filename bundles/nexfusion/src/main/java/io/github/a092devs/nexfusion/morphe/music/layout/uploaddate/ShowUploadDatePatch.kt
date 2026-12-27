@@ -14,7 +14,7 @@ import io.github.a092devs.nexfusion.morphe.music.misc.settings.SettingsHook
 import io.github.a092devs.nexfusion.morphe.music.video.information.MusicVideoInformation
 import io.github.a092devs.nexfusion.morphe.music.video.information.musicVideoIdHooks
 import io.github.a092devs.nexfusion.morphe.shared.misc.litho.filter.addLithoFilter
-import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
+import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.textcomponent.hookSpannableStringOverride
 import io.github.a092devs.nexfusion.morphe.shared.misc.textcomponent.textComponentPatch
 import io.github.a092devs.nexfusion.patch
@@ -34,8 +34,11 @@ val ShowUploadDate = patch(
     )
 
     PreferenceScreen.PLAYER.addPreferences(
-        SwitchPreference("morphe_music_show_upload_date", summary = true),
-        SwitchPreference("morphe_music_show_upload_date_exact", summary = true),
+        ListPreference(
+            "morphe_music_upload_date",
+            titleKey = "morphe_music_show_upload_date_title",
+            tag = app.morphe.extension.shared.settings.preference.ExplainedListPreference::class.java,
+        ),
     )
 
     addLithoFilter(UploadDateMenuFilter())

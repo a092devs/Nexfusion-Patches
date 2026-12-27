@@ -74,7 +74,20 @@ val Miniplayer = patch(
     runCatching {
         ::MiniplayerOffscreenHandlerMethod.hookMethod {
             before { param ->
-                if (ExtensionMiniplayerPatch.getHorizontalDrag()) param.result = null
+                if (ExtensionMiniplayerPatch.getHorizontalDrag()) {
+                    param.result = null
+                    return@before
+                }
+                val l = param.args.getOrNull(0) as? Int ?: return@before
+                val t = param.args.getOrNull(1) as? Int ?: return@before
+                val r = param.args.getOrNull(2) as? Int ?: return@before
+                val b = param.args.getOrNull(3) as? Int ?: return@before
+                val adjusted = app.morphe.extension.youtube.patches.MinimalMiniplayerPatch
+                    .getMiniplayerBounds(l, t, r, b) ?: return@before
+                param.args[0] = adjusted.left
+                param.args[1] = adjusted.top
+                param.args[2] = adjusted.right
+                param.args[3] = adjusted.bottom
             }
         }
     }
@@ -93,7 +106,11 @@ val Miniplayer = patch(
                 val previous = runCatching {
                     ::miniplayerPreviousRectField.field.get(param.thisObject) as? Rect
                 }.getOrNull()
-                param.args[0] = ExtensionMiniplayerPatch.blockOffscreenMiniplayerHorizontalReposition(current, previous)
+                val afterReposition = ExtensionMiniplayerPatch
+                    .blockOffscreenMiniplayerHorizontalReposition(current, previous)
+                param.args[0] = afterReposition?.let {
+                    app.morphe.extension.youtube.patches.MinimalMiniplayerPatch.getMinimalBarBounds(it)
+                }
             }
         }
     }

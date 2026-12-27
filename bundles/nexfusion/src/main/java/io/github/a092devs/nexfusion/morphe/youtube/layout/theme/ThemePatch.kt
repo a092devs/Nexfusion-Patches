@@ -25,6 +25,7 @@ import io.github.a092devs.nexfusion.morphe.literal
 import io.github.a092devs.nexfusion.morphe.setExtensionIsPatchIncluded
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.InputType
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference
+import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.NonInteractivePreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.TextPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.noTitleUnsortedPreferenceCategory
@@ -176,19 +177,12 @@ val Theme = patch(
 
     PreferenceScreen.GENERAL.addPreferences(
         noTitleUnsortedPreferenceCategory(
-            ListPreference("morphe_theme_color_dark"),
-            TextPreference(
-                "morphe_theme_color_dark_custom",
-                tag = app.morphe.extension.shared.settings.preference.ColorPickerPreference::class.java,
-                inputType = InputType.TEXT_CAP_CHARACTERS
+            NonInteractivePreference(
+                "morphe_theme_colors",
+                summaryKey = "morphe_theme_colors_summary",
+                tag = app.morphe.extension.shared.theme.ThemeColorPreference::class.java,
+                selectable = true,
             ),
-            ListPreference("morphe_theme_color_light"),
-            TextPreference(
-                "morphe_theme_color_light_custom",
-                tag = app.morphe.extension.shared.settings.preference.ColorPickerPreference::class.java,
-                inputType = InputType.TEXT_CAP_CHARACTERS
-            ),
-            SwitchPreference("morphe_theme_color_change_foreground", summary = true)
         ),
         SwitchPreference("morphe_gradient_loading_screen", summary = true)
     )

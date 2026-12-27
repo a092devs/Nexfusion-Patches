@@ -272,14 +272,14 @@ object GboardUtilities {
             "Forest Dark (#0E1914)" to "#FF0E1914",
         )
         AlertDialog.Builder(activity)
-            .setTitle("Custom Themes & Rboard ZIP")
+            .setTitle("Custom Themes & Rboard Packs")
             .setItems(presets.map { it.first }.toTypedArray()) { _, idx ->
                 val action = presets[idx].second
                 when (action) {
-                    "__ZIP_NOBORDER__" -> GboardThemeZipImporter.showZipPicker(activity, keyBorder = false)
-                    "__ZIP_BORDER__" -> GboardThemeZipImporter.showZipPicker(activity, keyBorder = true)
+                    "__ZIP_NOBORDER__" -> GboardThemeImporter.showThemePicker(activity, keyBorder = false)
+                    "__ZIP_BORDER__" -> GboardThemeImporter.showThemePicker(activity, keyBorder = true)
                     "__RESET__" -> {
-                        val cleared = GboardThemeZipImporter.deactivateCustomTheme(activity)
+                        val cleared = GboardThemeImporter.deactivateCustomTheme(activity)
                         setCustomThemeBgHex(activity, "")
                         GboardPrefs.setEnabled(activity, "custom_theme_import", false)
                         Toast.makeText(

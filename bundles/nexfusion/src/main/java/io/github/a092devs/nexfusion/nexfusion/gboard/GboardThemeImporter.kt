@@ -36,24 +36,58 @@ import java.security.MessageDigest
 import java.util.UUID
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
 
 /**
- * Native Rboard / Gboard theme ZIP importer with NexFusion-themed dialogs.
- * Supports both direct theme ZIPs (containing root `metadata.json` / `theme_package_metadata.json`
- * / `metadata.binarypb`) and multi-theme pack ZIPs (inner `.zip` theme archives).
+ * Native Rboard / Gboard theme importer with NexFusion-themed dialogs.
+ *
+ * Supports `.zip`, `.pack`, `.themepack`, `.rboard`, and `.gbtheme` archives (validated by ZIP
+ * magic bytes rather than extension alone), including:
+ * - Direct root-level theme archives (`metadata.json`, `theme_package_metadata.json`,
+ *   `metadata.binarypb`, or `style_sheet*.binarypb` / `.css`).
+ * - Subfolder-rooted theme archives (automatically repackaged to root level before install).
+ * - Multi-theme packs containing nested theme archives.
  */
-object GboardThemeZipImporter {
+object GboardThemeImporter {
     private const val MAX_ENTRY_BYTES = 24L * 1024L * 1024L
     private const val MAX_TOTAL_BYTES = 64L * 1024L * 1024L
     private const val MAX_ENTRIES = 512
-    private const val REQ_PICK_THEME_ZIP = 0x4E46
+    private const val REQ_PICK_THEME = 0x4E46
+    private val SUPPORTED_EXTENSIONS = setOf("zip", "pack", "themepack", "rboard", "gbtheme")
     private val resultHookInstalled = AtomicBoolean(false)
     @Volatile private var pendingKeyBorder = false
     private val executor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
 
-    fun launchSystemZipBrowser(activity: Activity, keyBorder: Boolean = false) {
+    private fun isSupportedArchiveName(name: String): Boolean {
+        val ext = name.substringAfterLast('.', "").lowercase()
+        return ext in SUPPORTED_EXTENSIONS
+    }
+
+    private fun stripArchiveExtension(path: String): String {
+        val base = path.substringAfterLast('/')
+        val dot = base.lastIndexOf('.')
+        return if (dot > 0) base.substring(0, dot) else base
+    }
+
+    private fun isZipMagic(file: File): Boolean {
+        if (!file.isFile || file.length() < 4L) return false
+        return runCatching {
+            FileInputStream(file).use { input ->
+                val b = ByteArray(4)
+                if (input.read(b) < 4) return false
+                b[0] == 'P'.code.toByte() &&
+                    b[1] == 'K'.code.toByte() &&
+                    ((b[2] == 3.toByte() && b[3] == 4.toByte()) ||
+                        (b[2] == 5.toByte() && b[3] == 6.toByte()) ||
+                        (b[2] == 7.toByte() && b[3] == 8.toByte()))
+            }
+        }.getOrDefault(false)
+    }
+
+    fun launchSystemThemeBrowser(activity: Activity, keyBorder: Boolean = false) {
         ensureResultHook()
         pendingKeyBorder = keyBorder
         runCatching {
@@ -62,10 +96,15 @@ object GboardThemeZipImporter {
                 type = "*/*"
                 putExtra(
                     Intent.EXTRA_MIME_TYPES,
-                    arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream"),
+                    arrayOf(
+                        "application/zip",
+                        "application/x-zip-compressed",
+                        "application/octet-stream",
+                        "*/*",
+                    ),
                 )
             }
-            activity.startActivityForResult(intent, REQ_PICK_THEME_ZIP)
+            activity.startActivityForResult(intent, REQ_PICK_THEME)
         }.onFailure { err ->
             Toast.makeText(activity, "Unable to open file picker: ${err.message}", Toast.LENGTH_LONG).show()
         }
@@ -83,7 +122,7 @@ object GboardThemeZipImporter {
                 object : XC_MethodHook() {
                     override fun beforeHookedMethod(param: MethodHookParam) {
                         val req = param.args[0] as? Int ?: return
-                        if (req != REQ_PICK_THEME_ZIP) return
+                        if (req != REQ_PICK_THEME) return
                         val res = param.args[1] as? Int ?: return
                         val data = param.args[2] as? Intent
                         val activity = param.thisObject as? Activity ?: return
@@ -98,33 +137,16 @@ object GboardThemeZipImporter {
     }
 
     private fun importUri(activity: Activity, uri: Uri, keyBorder: Boolean) {
-        Toast.makeText(activity, "Loading selected theme ZIP...", Toast.LENGTH_SHORT).show()
+        Toast.makeText(activity, "Loading selected theme...", Toast.LENGTH_SHORT).show()
         executor.execute {
             var temp: File? = null
             runCatching {
-                temp = File(activity.cacheDir, ".nf_picked_${UUID.randomUUID()}.zip")
+                temp = File(activity.cacheDir, ".nf_picked_${UUID.randomUUID()}.pack")
                 val input = activity.contentResolver.openInputStream(uri)
                     ?: throw IOException("Cannot read selected file")
                 copyBounded(input, temp!!, MAX_TOTAL_BYTES)
-                val info = inspectArchive(temp!!)
-                if (info.isDirectTheme) {
-                    val installed = installThemeArchive(activity, temp!!, keyBorder)
-                    mainHandler.post {
-                        Toast.makeText(
-                            activity,
-                            "Theme installed (${installed.name}) — restart Gboard to apply",
-                            Toast.LENGTH_LONG,
-                        ).show()
-                    }
-                } else if (info.innerThemeEntries.isNotEmpty()) {
-                    val pack = temp!!
-                    temp = null
-                    mainHandler.post {
-                        showInnerThemeChooser(activity, pack, info.innerThemeEntries, keyBorder)
-                    }
-                } else {
-                    throw IOException("Selected ZIP does not contain Gboard theme metadata or inner theme ZIPs")
-                }
+                val keepTemp = handleArchiveFile(activity, temp!!, keyBorder, deletePackOnCancel = true)
+                if (keepTemp) temp = null
             }.onFailure { err ->
                 mainHandler.post {
                     Toast.makeText(activity, "Theme import failed: ${err.message}", Toast.LENGTH_LONG).show()
@@ -135,7 +157,7 @@ object GboardThemeZipImporter {
         }
     }
 
-    fun showZipPicker(activity: Activity, keyBorder: Boolean = false) {
+    fun showThemePicker(activity: Activity, keyBorder: Boolean = false) {
         val dirs = listOfNotNull(
             File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "NexFusion/Gboard/Themes"),
             File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "NexFusion/Gboard"),
@@ -145,31 +167,31 @@ object GboardThemeZipImporter {
         val found = LinkedHashMap<String, File>()
         for (dir in dirs) {
             if (!dir.exists() || !dir.isDirectory) continue
-            dir.listFiles { f -> f.isFile && f.name.endsWith(".zip", ignoreCase = true) }
+            dir.listFiles { f -> f.isFile && isSupportedArchiveName(f.name) }
                 ?.sortedByDescending { it.lastModified() }
                 ?.forEach { f -> found.putIfAbsent(f.absolutePath, f) }
         }
 
         val files = found.values.toList()
         val items = ArrayList<Pair<String, String>>()
-        items.add("Browse device for .zip..." to "Open Android file picker to select any theme ZIP")
+        items.add("Browse device for theme..." to "Supports .zip, .pack, .themepack, .rboard, .gbtheme")
         files.forEach { f ->
             val kb = (f.length() / 1024L).coerceAtLeast(1L)
             items.add(f.name to "$kb KB · ${f.parentFile?.name.orEmpty()}")
         }
         val subtitle = if (files.isEmpty()) {
-            "No ZIPs found in Download/ · Tap Browse to pick anywhere"
+            "No theme packs found in Download/ · Tap Browse to pick anywhere"
         } else {
-            "${files.size} archive(s) found · Or browse device"
+            "${files.size} theme pack(s) found · Or browse device"
         }
         showThemedListDialog(
             activity = activity,
-            title = "Import Theme ZIP [Beta]",
+            title = "Import Theme [Beta]",
             subtitle = subtitle,
             items = items,
         ) { idx ->
             if (idx == 0) {
-                launchSystemZipBrowser(activity, keyBorder)
+                launchSystemThemeBrowser(activity, keyBorder)
             } else {
                 importFile(activity, files[idx - 1], keyBorder)
             }
@@ -196,23 +218,7 @@ object GboardThemeZipImporter {
         Toast.makeText(activity, "Inspecting ${sourceFile.name}...", Toast.LENGTH_SHORT).show()
         executor.execute {
             runCatching {
-                val info = inspectArchive(sourceFile)
-                if (info.isDirectTheme) {
-                    val installed = installThemeArchive(activity, sourceFile, keyBorder)
-                    mainHandler.post {
-                        Toast.makeText(
-                            activity,
-                            "Theme installed (${installed.name}) — restart Gboard to apply",
-                            Toast.LENGTH_LONG,
-                        ).show()
-                    }
-                } else if (info.innerThemeEntries.isNotEmpty()) {
-                    mainHandler.post {
-                        showInnerThemeChooser(activity, sourceFile, info.innerThemeEntries, keyBorder)
-                    }
-                } else {
-                    throw IOException("No Gboard theme metadata or inner theme ZIPs found in ${sourceFile.name}")
-                }
+                handleArchiveFile(activity, sourceFile, keyBorder, deletePackOnCancel = false)
             }.onFailure { err ->
                 mainHandler.post {
                     Toast.makeText(activity, "Theme import failed: ${err.message}", Toast.LENGTH_LONG).show()
@@ -221,34 +227,129 @@ object GboardThemeZipImporter {
         }
     }
 
-    private fun showInnerThemeChooser(
+    /**
+     * Inspects and installs or opens a chooser for a theme archive.
+     * Returns `true` if the caller should NOT delete [sourceFile] yet (chooser dialog holds it).
+     */
+    private fun handleArchiveFile(
+        activity: Activity,
+        sourceFile: File,
+        keyBorder: Boolean,
+        deletePackOnCancel: Boolean,
+    ): Boolean {
+        if (!isZipMagic(sourceFile)) {
+            throw IOException("Unsupported or corrupted theme file (not a valid ZIP-based theme archive)")
+        }
+        val info = inspectArchive(sourceFile)
+        return when {
+            info.isDirectTheme -> {
+                val installed = installThemeArchive(activity, sourceFile, keyBorder)
+                mainHandler.post {
+                    Toast.makeText(
+                        activity,
+                        "Theme installed (${installed.name}) — restart Gboard to apply",
+                        Toast.LENGTH_LONG,
+                    ).show()
+                }
+                false
+            }
+            info.subfolderThemePrefixes.size == 1 && info.innerThemeEntries.isEmpty() -> {
+                val prefix = info.subfolderThemePrefixes.first()
+                var repacked: File? = null
+                try {
+                    repacked = File(activity.cacheDir, ".nf_repack_${UUID.randomUUID()}.zip")
+                    repackageSubfolderToRoot(sourceFile, prefix, repacked)
+                    val installed = installThemeArchive(activity, repacked, keyBorder)
+                    mainHandler.post {
+                        Toast.makeText(
+                            activity,
+                            "Theme installed (${installed.name}) — restart Gboard to apply",
+                            Toast.LENGTH_LONG,
+                        ).show()
+                    }
+                } finally {
+                    runCatching { repacked?.delete() }
+                }
+                false
+            }
+            info.innerThemeEntries.isNotEmpty() || info.subfolderThemePrefixes.isNotEmpty() -> {
+                val choices = buildList {
+                    info.innerThemeEntries.forEach { add(PackChoice.InnerArchive(it)) }
+                    info.subfolderThemePrefixes.forEach { add(PackChoice.SubfolderTheme(it)) }
+                }
+                mainHandler.post {
+                    showPackThemeChooser(activity, sourceFile, choices, keyBorder, deletePackOnCancel)
+                }
+                true
+            }
+            else -> {
+                throw IOException("Archive does not contain Gboard theme metadata, stylesheets, or inner theme packs")
+            }
+        }
+    }
+
+    private sealed class PackChoice {
+        data class InnerArchive(val entryPath: String) : PackChoice()
+        data class SubfolderTheme(val prefix: String) : PackChoice()
+    }
+
+    private fun showPackThemeChooser(
         activity: Activity,
         packFile: File,
-        entries: List<String>,
+        choices: List<PackChoice>,
         keyBorder: Boolean,
+        deletePackOnCancel: Boolean,
     ) {
-        val items = entries.map { path ->
-            val label = path.substringAfterLast('/').removeSuffix(".zip").replace('_', ' ')
-            label to path
+        val items = choices.map { choice ->
+            when (choice) {
+                is PackChoice.InnerArchive ->
+                    stripArchiveExtension(choice.entryPath).replace('_', ' ') to choice.entryPath
+                is PackChoice.SubfolderTheme ->
+                    choice.prefix.trimEnd('/').substringAfterLast('/').replace('_', ' ') to "Folder: ${choice.prefix}"
+            }
         }
         showThemedListDialog(
             activity = activity,
             title = "Choose Theme from Pack",
-            subtitle = "${entries.size} theme(s) inside ${packFile.name}",
+            subtitle = "${choices.size} theme(s) inside ${packFile.name}",
             items = items,
+            onCancel = { if (deletePackOnCancel) runCatching { packFile.delete() } },
         ) { idx ->
-            val chosenEntry = entries[idx]
+            val choice = choices[idx]
             val displayName = items[idx].first
             executor.execute {
                 var temp: File? = null
+                var repacked: File? = null
                 runCatching {
-                    temp = File(activity.cacheDir, ".nf_theme_${UUID.randomUUID()}.zip")
-                    ZipFile(packFile).use { zip ->
-                        val entry = zip.getEntry(chosenEntry)
-                            ?: throw IOException("Selected theme missing from pack")
-                        copyBounded(zip.getInputStream(entry), temp!!, MAX_ENTRY_BYTES)
+                    val installSource = when (choice) {
+                        is PackChoice.InnerArchive -> {
+                            temp = File(activity.cacheDir, ".nf_theme_${UUID.randomUUID()}.zip")
+                            ZipFile(packFile).use { zip ->
+                                val entry = zip.getEntry(choice.entryPath)
+                                    ?: throw IOException("Selected theme missing from pack")
+                                copyBounded(zip.getInputStream(entry), temp!!, MAX_ENTRY_BYTES)
+                            }
+                            if (!isZipMagic(temp!!)) {
+                                throw IOException("Inner theme entry is not a valid ZIP archive")
+                            }
+                            val innerInfo = inspectArchive(temp!!)
+                            when {
+                                innerInfo.isDirectTheme -> temp!!
+                                innerInfo.subfolderThemePrefixes.isNotEmpty() -> {
+                                    repacked = File(activity.cacheDir, ".nf_repack_${UUID.randomUUID()}.zip")
+                                    repackageSubfolderToRoot(temp!!, innerInfo.subfolderThemePrefixes.first(), repacked!!)
+                                    repacked!!
+                                }
+                                else -> throw IOException("Inner archive is missing Gboard theme metadata")
+                            }
+                        }
+                        is PackChoice.SubfolderTheme -> {
+                            repacked = File(activity.cacheDir, ".nf_repack_${UUID.randomUUID()}.zip")
+                            repackageSubfolderToRoot(packFile, choice.prefix, repacked!!)
+                            repacked!!
+                        }
                     }
-                    val installed = installThemeArchive(activity, temp!!, keyBorder)
+                    val installed = installThemeArchive(activity, installSource, keyBorder)
                     mainHandler.post {
                         Toast.makeText(
                             activity,
@@ -262,6 +363,8 @@ object GboardThemeZipImporter {
                     }
                 }.also {
                     runCatching { temp?.delete() }
+                    runCatching { repacked?.delete() }
+                    if (deletePackOnCancel) runCatching { packFile.delete() }
                 }
             }
         }
@@ -270,87 +373,12 @@ object GboardThemeZipImporter {
     // =========================================================================
     // NexFusion-themed Dialogs (matches GboardSettingsUi & GboardStudios)
     // =========================================================================
-    private fun showThemedMessageDialog(
-        activity: Activity,
-        title: String,
-        subtitle: String,
-        body: String,
-    ) {
-        val isDark = (activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-            Configuration.UI_MODE_NIGHT_YES
-        val bg = if (isDark) Color.parseColor("#181A1F") else Color.parseColor("#FFFFFF")
-        val cardBg = if (isDark) Color.parseColor("#23262E") else Color.parseColor("#F2F4F7")
-        val titleColor = if (isDark) Color.WHITE else Color.parseColor("#111318")
-        val subColor = if (isDark) Color.parseColor("#9DA4B0") else Color.parseColor("#5F6673")
-        val accent = Color.parseColor("#4C8DFF")
-        val density = activity.resources.displayMetrics.density
-        fun dp(v: Int) = (v * density).toInt()
-
-        val root = LinearLayout(activity).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(18), dp(18), dp(14))
-            background = GradientDrawable().apply {
-                setColor(bg)
-                cornerRadius = dp(24).toFloat()
-            }
-        }
-        root.addView(TextView(activity).apply {
-            text = title
-            setTextColor(titleColor)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f)
-            typeface = Typeface.DEFAULT_BOLD
-        })
-        root.addView(TextView(activity).apply {
-            text = subtitle
-            setTextColor(subColor)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-            setPadding(0, dp(2), 0, dp(12))
-        })
-        root.addView(TextView(activity).apply {
-            text = body
-            setTextColor(titleColor)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
-            setPadding(dp(14), dp(14), dp(14), dp(14))
-            background = GradientDrawable().apply {
-                setColor(cardBg)
-                cornerRadius = dp(14).toFloat()
-            }
-        })
-
-        val dialog = AlertDialog.Builder(activity).setView(root).create()
-        val btnBar = LinearLayout(activity).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.END
-            setPadding(0, dp(14), 0, 0)
-        }
-        btnBar.addView(TextView(activity).apply {
-            text = "OK"
-            setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
-            typeface = Typeface.DEFAULT_BOLD
-            setPadding(dp(22), dp(10), dp(22), dp(10))
-            background = GradientDrawable().apply {
-                setColor(accent)
-                cornerRadius = dp(18).toFloat()
-            }
-            setOnClickListener { dialog.dismiss() }
-        })
-        root.addView(btnBar)
-        dialog.window?.apply {
-            setBackgroundDrawableResource(android.R.color.transparent)
-            setGravity(Gravity.CENTER)
-            setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING)
-        }
-        val dm = activity.resources.displayMetrics
-        dialog.show()
-        dialog.window?.setLayout((dm.widthPixels * 0.90f).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
-    }
-
     private fun showThemedListDialog(
         activity: Activity,
         title: String,
         subtitle: String,
         items: List<Pair<String, String>>,
+        onCancel: (() -> Unit)? = null,
         onPick: (Int) -> Unit,
     ) {
         val isDark = (activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
@@ -383,9 +411,11 @@ object GboardThemeZipImporter {
             setPadding(0, dp(2), 0, dp(12))
         })
 
+        var picked = false
         val dialog = android.app.Dialog(activity).apply {
             requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
             setContentView(root)
+            setOnDismissListener { if (!picked) onCancel?.invoke() }
         }
         val list = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
         items.forEachIndexed { idx, (label, meta) ->
@@ -397,6 +427,7 @@ object GboardThemeZipImporter {
                     cornerRadius = dp(14).toFloat()
                 }
                 setOnClickListener {
+                    picked = true
                     dialog.dismiss()
                     onPick(idx)
                 }
@@ -449,36 +480,89 @@ object GboardThemeZipImporter {
     }
 
     // =========================================================================
-    // ZIP Inspection & Atomic Install
+    // Theme Inspection, Subfolder Repackaging & Atomic Install
     // =========================================================================
-    private data class ArchiveInfo(val isDirectTheme: Boolean, val innerThemeEntries: List<String>)
+    private data class ArchiveInfo(
+        val isDirectTheme: Boolean,
+        val innerThemeEntries: List<String>,
+        val subfolderThemePrefixes: List<String>,
+    )
 
     private fun inspectArchive(file: File): ArchiveInfo {
         var direct = false
         val inner = ArrayList<String>()
+        val subfolderRoots = LinkedHashSet<String>()
         var count = 0
         ZipFile(file).use { zip ->
             val en = zip.entries()
             while (en.hasMoreElements()) {
                 val e = en.nextElement()
                 count++
-                if (count > MAX_ENTRIES) throw IOException("ZIP has too many entries")
-                val name = e.name
-                if (!isSafeEntryName(name)) throw IOException("Unsafe path in ZIP: $name")
+                if (count > MAX_ENTRIES) throw IOException("Theme archive has too many entries")
+                val rawName = e.name
+                if (!isSafeEntryName(rawName)) throw IOException("Unsafe path in archive: $rawName")
                 if (e.isDirectory) continue
-                if (isRootMetadata(name)) {
-                    direct = true
-                } else if (name.endsWith(".zip", ignoreCase = true)) {
-                    inner.add(name)
+                val norm = rawName.replace('\\', '/')
+                val baseName = norm.substringAfterLast('/')
+                if (isThemeMetadataFile(baseName)) {
+                    val slash = norm.lastIndexOf('/')
+                    if (slash < 0) {
+                        direct = true
+                    } else {
+                        subfolderRoots.add(norm.substring(0, slash + 1))
+                    }
+                } else if (isSupportedArchiveName(baseName)) {
+                    inner.add(rawName)
                 }
             }
         }
-        return ArchiveInfo(direct, inner.sorted())
+        return ArchiveInfo(
+            isDirectTheme = direct,
+            innerThemeEntries = inner.sorted(),
+            subfolderThemePrefixes = subfolderRoots.sorted(),
+        )
+    }
+
+    private fun repackageSubfolderToRoot(packFile: File, prefix: String, destFile: File) {
+        val normPrefix = prefix.replace('\\', '/').let { if (it.endsWith("/")) it else "$it/" }
+        var total = 0L
+        var wroteAny = false
+        val buf = ByteArray(16 * 1024)
+        ZipFile(packFile).use { zip ->
+            ZipOutputStream(FileOutputStream(destFile)).use { out ->
+                val en = zip.entries()
+                while (en.hasMoreElements()) {
+                    val e = en.nextElement()
+                    if (e.isDirectory) continue
+                    val norm = e.name.replace('\\', '/')
+                    if (!norm.startsWith(normPrefix)) continue
+                    val rel = norm.removePrefix(normPrefix)
+                    if (rel.isBlank() || !isSafeEntryName(rel)) continue
+                    out.putNextEntry(ZipEntry(rel))
+                    zip.getInputStream(e).use { input ->
+                        var entryBytes = 0L
+                        while (true) {
+                            val n = input.read(buf)
+                            if (n < 0) break
+                            entryBytes += n
+                            total += n
+                            if (entryBytes > MAX_ENTRY_BYTES || total > MAX_TOTAL_BYTES) {
+                                throw IOException("Theme exceeds size limit")
+                            }
+                            out.write(buf, 0, n)
+                        }
+                    }
+                    out.closeEntry()
+                    wroteAny = true
+                }
+            }
+        }
+        if (!wroteAny) throw IOException("Selected theme folder is empty")
     }
 
     private fun installThemeArchive(context: Context, source: File, keyBorder: Boolean): File {
         val info = inspectArchive(source)
-        if (!info.isDirectTheme) throw IOException("Archive is missing theme metadata.json")
+        if (!info.isDirectTheme) throw IOException("Archive is missing theme metadata or stylesheets")
 
         val filesDir = context.filesDir
         val staging = File(filesDir, ".nf_staging_${UUID.randomUUID()}.part")
@@ -508,12 +592,12 @@ object GboardThemeZipImporter {
         return !name.split('/', '\\').any { it == ".." }
     }
 
-    private fun isRootMetadata(name: String): Boolean {
-        val n = name.replace('\\', '/')
-        if ('/' in n) return false
-        return n.equals("metadata.json", ignoreCase = true) ||
-            n.equals("theme_package_metadata.json", ignoreCase = true) ||
-            n.equals("metadata.binarypb", ignoreCase = true)
+    private fun isThemeMetadataFile(fileName: String): Boolean {
+        val n = fileName.lowercase()
+        return n == "metadata.json" ||
+            n == "theme_package_metadata.json" ||
+            n == "metadata.binarypb" ||
+            (n.startsWith("style_sheet") && (n.endsWith(".binarypb") || n.endsWith(".css")))
     }
 
     private fun atomicCommit(filesDir: File, staging: File): File {
@@ -558,7 +642,7 @@ object GboardThemeZipImporter {
                     val n = src.read(buf)
                     if (n < 0) break
                     total += n
-                    if (total > limit) throw IOException("Theme ZIP exceeds size limit")
+                    if (total > limit) throw IOException("Theme archive exceeds size limit")
                     out.write(buf, 0, n)
                 }
             }

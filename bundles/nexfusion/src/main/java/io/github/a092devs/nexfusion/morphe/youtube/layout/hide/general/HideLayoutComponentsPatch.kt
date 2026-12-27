@@ -259,75 +259,6 @@ val HideLayoutComponents = patch(
             )
         ),
         PreferenceScreenPreference(
-            key = "morphe_hide_aislist_screen",
-            sorting = Sorting.UNSORTED,
-            preferences = setOf(
-                PreferenceCategory(
-                    key = "morphe_hide_aislist_blocklist_category",
-                    sorting = Sorting.UNSORTED,
-                    preferences = setOf(
-                        SwitchPreference(
-                            key = "morphe_hide_aislist_blocklist_home",
-                            titleKey = "morphe_hide_aislist_hide_home_title"
-                        ),
-                        SwitchPreference(
-                            key = "morphe_hide_aislist_blocklist_search",
-                            titleKey = "morphe_hide_aislist_hide_search_title"
-                        )
-
-                    )
-                ),
-                PreferenceCategory(
-                    key = "morphe_hide_aislist_warnlist_category",
-                    sorting = Sorting.UNSORTED,
-                    preferences = setOf(
-                        SwitchPreference(
-                            key = "morphe_hide_aislist_warnlist_home",
-                            titleKey = "morphe_hide_aislist_hide_home_title"
-                        ),
-                        SwitchPreference(
-                            key = "morphe_hide_aislist_warnlist_search",
-                            titleKey = "morphe_hide_aislist_hide_search_title"
-                        )
-                    )
-                ),
-//                PreferenceCategory(
-//                    key = "morphe_aislist_submit_category",
-//                    sorting = Sorting.UNSORTED,
-//                    preferences = setOf(
-//                        SwitchPreference("morphe_aislist_submit_flyout_menu", summary = true),
-//                        TextPreference(
-//                            key = "morphe_aislist_submit_username",
-//                            inputType = InputType.TEXT
-//                        )
-//                    )
-//                ),
-                PreferenceCategory(
-                    key = "morphe_hide_aislist_stats_category",
-                    titleKey = "morphe_hide_stats_category_title",
-                    sorting = Sorting.UNSORTED,
-                    preferences = emptySet(),
-                    tag = AiSListStatsPreferenceCategory::class.java
-                ),
-                screenInfoPreferenceCategory(
-                    key = "morphe_hide_aislist_about_category",
-                    preferences = setOf(
-                        NonInteractivePreference(
-                            key = "morphe_hide_aislist_about",
-                            titleKey = null,
-                            tag = BulletPointPreference::class.java
-                        ),
-                        NonInteractivePreference(
-                            key = "morphe_hide_aislist_attribution",
-                            titleKey = null,
-                            tag = AiSListAttributionPreference::class.java,
-                            selectable = true
-                        )
-                    )
-                )
-            )
-        ),
-        PreferenceScreenPreference(
             key = "morphe_hide_videos_by_views_screen",
             sorting = Sorting.UNSORTED,
             preferences = setOf(
@@ -457,6 +388,7 @@ val HideLayoutComponents = patch(
                 SwitchPreference("morphe_hide_account_menu_downloads"),
                 SwitchPreference("morphe_hide_account_menu_liked_videos"),
                 SwitchPreference("morphe_hide_account_menu_watch_later"),
+                SwitchPreference("morphe_hide_account_menu_your_videos"),
                 SwitchPreference("morphe_hide_account_menu_privacy_tos_footer"),
             )
         ),
@@ -481,8 +413,7 @@ val HideLayoutComponents = patch(
         SwitchPreference("morphe_hide_podcast_cards"),
 //        SwitchPreference("morphe_hide_search_term_thumbnails", summary = true),
 //        SwitchPreference("morphe_hide_show_more_button", summary = true),
-        SwitchPreference("morphe_hide_subscribed_channels_bar"),
-        SwitchPreference("morphe_hide_subscribed_channels_bar_names", summary = true),
+        ListPreference("morphe_subscribed_channels_bar"),
         SwitchPreference("morphe_hide_surveys", summary = true),
         SwitchPreference("morphe_hide_ticket_shelf"),
 //        SwitchPreference(
@@ -531,7 +462,6 @@ val HideLayoutComponents = patch(
     addLithoFilter(CommentsFilter())
     addLithoFilter(KeywordContentFilter())
     addLithoFilter(ViewCountFilter())
-    addLithoFilter(AiSListFilter())
     addLithoFilter(CustomFilter())
 //    TODO InclusiveSpanPatch TextComponentPatch
 //    addSpanFilter(SanitizeVideoSubtitleFilter())

@@ -45,4 +45,6 @@
     <!-- Fallback titles for Music toggles -->
     <string name="morphe_music_exclusive_audio_playback_title">Enable exclusive audio playback</string>
     <string name="morphe_music_background_playback_title">Remove background playback restrictions</string>
+    <string name="morphe_music_lyrics_hide_played_title">Hide played lyrics</string>
+    <string name="morphe_music_lyrics_hide_unplayed_title">Hide unplayed lyrics</string>
 </resources>

@@ -81,8 +81,6 @@ val SettingsHook = patch(
             key = "morphe_settings_name",
             tag = SettingsNamePreference::class.java,
         ),
-        SwitchPreference("morphe_music_hide_get_premium_label"),
-        SwitchPreference("morphe_music_hide_music_premium_promotions"),
         SwitchPreference("morphe_music_hide_filter_bar"),
         SwitchPreference("morphe_open_system_share_sheet", summary = true),
     )

@@ -31,8 +31,8 @@ object GboardPrefs {
         ToggleSpec(
             key = "simple_calculator",
             category = "PRODUCTIVITY & TOOLS",
-            title = "Simple Calculator",
-            summary = "Type any math expression ending with = (e.g. 25*4=) to insert the answer",
+            title = "Calculator",
+            summary = "Show basic & scientific answers (e.g. 2(3+4)=, sin(30)=) as a suggestion chip",
             default = true,
         ),
         ToggleSpec(
@@ -319,13 +319,13 @@ object GboardPrefs {
         ToggleSpec(
             key = "cursor_trackpad",
             category = "TYPING & GESTURES",
-            title = "2D Mouse Trackpad Cursor",
-            summary = "Replace standard spacebar swipe with 2D mouse-style cursor movement",
+            title = "Cursor Trackpad Mode",
+            summary = "Enable Gboard's native long-press spacebar trackpad & cursor lock mode",
             default = false,
             flags = mapOf(
                 "free_cursor" to true,
                 "free_cursor_lock_mode" to true,
-                "free_cursor_trackpadlike" to true,
+                "free_cursor_trackpadlike" to false,
             ),
         ),
         ToggleSpec(
@@ -472,6 +472,9 @@ object GboardPrefs {
             flags = mapOf(
                 "enable_incognito_mode_entry_point" to true,
                 "allow_incognito_mode_switch" to true,
+                "enable_incognito_mode" to true,
+                "enable_incognito_mode_switch" to true,
+                "show_incognito_mode_toggle" to true,
             ),
         ),
     )

@@ -156,8 +156,13 @@ val ThirdPartyLyrics = patch(
                     selectable = true,
                     dependency = "morphe_music_lyrics_word_sync"
                 ),
-                SwitchPreference("morphe_music_lyrics_spring_scroll", summary = true),
-                SwitchPreference("morphe_music_lyrics_relax_scroll", summary = true),
+                NonInteractivePreference(
+                    key = "morphe_music_lyrics_scroll_animation",
+                    summaryKey = "morphe_music_lyrics_scroll_animation_entry_spring",
+                    tag = app.morphe.extension.music.settings.preference.LyricsScrollAnimationPreference::class.java,
+                    selectable = true,
+                    dependency = "morphe_music_lyrics_enabled"
+                ),
                 SwitchPreference("morphe_music_lyrics_gap_dots", summary = true),
                 SwitchPreference("morphe_music_lyrics_focus_spotlight", summary = true),
                 SwitchPreference("morphe_music_lyrics_blur_inactive", summary = true),
@@ -171,6 +176,7 @@ val ThirdPartyLyrics = patch(
             preferences = setOf(
                 SwitchPreference("morphe_music_lyrics_force_capitalize", summary = true),
                 SwitchPreference("morphe_music_lyrics_strip_trailing_punctuation", summary = true),
+                SwitchPreference("morphe_music_lyrics_preserve_background_brackets", summary = true),
                 SwitchPreference("morphe_music_lyrics_han_form", summary = true),
                 SwitchPreference("morphe_music_lyrics_swap_trans_roma", summary = true),
                 ListPreference("morphe_music_lyrics_alignment_mode")

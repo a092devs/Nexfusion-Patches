@@ -359,8 +359,7 @@ val AmbientMode = patch(
                 ListPreference("morphe_enhanced_ambient_mode_battery_saving"),
                 SwitchPreference("morphe_interface_ambient_colors", summary = true),
                 SwitchPreference("morphe_bypass_ambient_mode_restrictions", summary = true),
-                SwitchPreference("morphe_disable_ambient_mode"),
-                SwitchPreference("morphe_disable_fullscreen_ambient_mode"),
+                ListPreference("morphe_disable_ambient_mode_where", titleKey = "morphe_disable_ambient_mode_title"),
             ),
         ),
     )
@@ -571,5 +570,20 @@ val AmbientMode = patch(
         }
     }.onFailure {
         PatcherLog.info(it) { "Interface ambient colors browse hook skipped: ${it.message ?: it.javaClass.simpleName}" }
+    }
+
+    runCatching {
+        CopySurfaceFingerprint.hookMethod {
+            before { param ->
+                val surface = param.args[0] as? android.view.Surface ?: return@before
+                val bitmap = param.args[1] as? android.graphics.Bitmap ?: return@before
+                val listener = param.args[2] as? android.view.PixelCopy.OnPixelCopyFinishedListener ?: return@before
+                val handler = param.args[3] as? android.os.Handler ?: return@before
+                app.morphe.extension.youtube.shared.VideoSurfaces.requestCopy(surface, bitmap, listener, handler)
+                param.result = null
+            }
+        }
+    }.onFailure {
+        PatcherLog.info(it) { "CopySurface hook skipped: ${it.message ?: it.javaClass.simpleName}" }
     }
 }

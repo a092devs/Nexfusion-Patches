@@ -6,6 +6,23 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.89
+
+- **YouTube**
+  - Added copy post text, fullscreen post images, and toggles to hide "Your videos" in the account menu & subscribed channels bar.
+  - Updated ambient mode, HDR video codecs, theme colors, RYD feed likes, and background playback metadata.
+  - Fixed Shorts header hiding from feed, minimal miniplayer bounds, and client-side queue Previous/Next fallback.
+- **YouTube Music**
+  - Added upload date display and spectrogram toggle.
+  - Updated playback speed, SoundProof, player menu items, lyrics, media session hooks, and Crossfade matching.
+  - Removed duplicate ads preferences.
+- **Gboard**
+  - Upgraded Calculator with scientific expressions and suggestion-chip answers.
+  - Added Rboard `.pack` theme import support alongside `.zip`.
+  - Improved cursor trackpad mode, incognito toggle, and typing stats popup UI.
+- **Reddit**
+  - Updated glass navigation bar padding for custom feeds and communities.
+
 ## 5.1.88
 
 - **YouTube**

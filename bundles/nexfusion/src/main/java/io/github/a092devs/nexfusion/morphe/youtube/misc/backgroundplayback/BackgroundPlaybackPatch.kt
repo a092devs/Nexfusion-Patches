@@ -2,6 +2,7 @@ package io.github.a092devs.nexfusion.morphe.youtube.misc.backgroundplayback
 
 import app.morphe.extension.youtube.patches.BackgroundPlaybackPatch
 import io.github.a092devs.nexfusion.compat.XC_MethodReplacement.returnConstant
+import io.github.a092devs.nexfusion.hookMethod
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
 import io.github.a092devs.nexfusion.morphe.youtube.insertLiteralOverride
@@ -96,4 +97,16 @@ val BackgroundPlayback = patch(
     // If NewPlayerTypeEnumFeatureFlagFingerprint is overridden then must also
     // force off new player control flags otherwise player has no buttons visible.
     disableNewPlayerControlsFeatureFlag()
+
+    runCatching {
+        android.media.session.MediaSession::class.java
+            .getDeclaredMethod("setMetadata", android.media.MediaMetadata::class.java)
+            .hookMethod {
+                before { param ->
+                    val session = param.thisObject as? android.media.session.MediaSession ?: return@before
+                    val metadata = param.args[0] as? android.media.MediaMetadata
+                    app.morphe.extension.shared.patches.MediaSessionPatch.onSetMetadata(session, metadata)
+                }
+            }
+    }
 }

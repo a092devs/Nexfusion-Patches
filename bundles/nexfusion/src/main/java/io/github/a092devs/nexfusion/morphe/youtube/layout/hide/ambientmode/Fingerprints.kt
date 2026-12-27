@@ -224,3 +224,19 @@ internal fun cinematicContainerRendererLoadedStateFingerprint(stateType: String)
         fieldAccess(definingClass = stateType, type = stateType, opcode = Opcode.SPUT_OBJECT),
     )
 )
+
+internal object CopySurfaceFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf(
+        "Landroid/view/Surface;",
+        "Landroid/graphics/Bitmap;",
+        "Landroid/view/PixelCopy\$OnPixelCopyFinishedListener;",
+        "Landroid/os/Handler;",
+    ),
+    filters = listOf(
+        methodCall(
+            smali = "Landroid/view/PixelCopy;->request(Landroid/view/Surface;Landroid/graphics/Bitmap;" +
+                "Landroid/view/PixelCopy\$OnPixelCopyFinishedListener;Landroid/os/Handler;)V",
+        ),
+    ),
+)

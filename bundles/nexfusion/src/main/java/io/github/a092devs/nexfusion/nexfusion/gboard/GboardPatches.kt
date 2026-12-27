@@ -76,6 +76,13 @@ private fun seedOptInPrefs(context: Context) {
             setIfNeeded("belka_rounded_keyboard", true)
             setIfNeeded("more_pill_keys", true)
         }
+        if (GboardPrefs.isEnabled(context, "incognito_toggle", true)) {
+            setIfNeeded("enable_incognito_mode_entry_point", true)
+            setIfNeeded("allow_incognito_mode_switch", true)
+        }
+        if (GboardPrefs.isEnabled(context, "cursor_trackpad", false)) {
+            setIfNeeded("pref_key_enable_scrub_move", true)
+        }
 
         if (changed) editor.apply()
     }

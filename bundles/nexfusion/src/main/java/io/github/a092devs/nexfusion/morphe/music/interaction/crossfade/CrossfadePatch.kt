@@ -10,7 +10,6 @@ import android.view.Surface
 import android.view.View
 import app.morphe.extension.music.patches.CrossfadePatch
 import app.morphe.extension.music.settings.preference.CrossfadeCurvePreference
-import app.morphe.extension.music.settings.preference.CrossfadeEnabledPreference
 import app.morphe.extension.shared.Logger
 import io.github.a092devs.nexfusion.PatchExecutor
 import io.github.a092devs.nexfusion.PatcherLog
@@ -32,6 +31,41 @@ import java.lang.reflect.Proxy
 import java.util.Collections
 import java.util.WeakHashMap
 import java.util.concurrent.CopyOnWriteArraySet
+
+private val sabrCloseMethods = io.github.a092devs.nexfusion.morphe.findMethodListDirect {
+    findClass {
+        matcher {
+            superClass("com.google.android.libraries.youtube.media.interfaces.PlaybackControllerCallbacks")
+        }
+    }.flatMap { cls ->
+        cls.findMethod {
+            matcher {
+                name = "close"
+                returnType = "void"
+                paramCount = 0
+            }
+        }
+    }
+}
+
+private val playerParamBuilderMethod = io.github.a092devs.nexfusion.morphe.findMethodDirect {
+    findMethod {
+        matcher {
+            paramCount(min = 13)
+        }
+    }.firstOrNull {
+        val p = it.paramTypeNames
+        p.size >= 13 &&
+            p[0] == "java.lang.String" &&
+            (p[1] == "byte[]" || p[1] == "[B") &&
+            p[2] == "java.lang.String" &&
+            p[3] == "java.lang.String" &&
+            p[4] == "int" &&
+            it.returnTypeName !in setOf(
+                "void", "boolean", "byte", "short", "char", "int", "long", "float", "double",
+            )
+    } ?: error("Crossfade: PlayerParameterBuilder not found")
+}
 
 private const val EXO_PLAYER_TYPE = "androidx.media3.exoplayer.ExoPlayer"
 private const val TIME_BAR_CLASS = "com.google.android.apps.youtube.music.player.ui.controls.MusicPlaybackControlsTimeBar"
@@ -710,15 +744,14 @@ val Crossfade = patch(
     description = "Adds a true dual-player crossfade between consecutive tracks.",
     use = false,
 ) {
+    dependsOn(io.github.a092devs.nexfusion.morphe.music.misc.mediasession.MediaSessionHook)
+
     PreferenceScreen.PLAYER.addPreferences(
         PreferenceScreenPreference(
             key = "morphe_music_crossfade_screen",
             sorting = PreferenceScreenPreference.Sorting.UNSORTED,
             preferences = setOf(
-                SwitchPreference(
-                    key = "morphe_music_crossfade_enabled",
-                    tag = CrossfadeEnabledPreference::class.java,
-                ),
+                SwitchPreference("morphe_music_crossfade_enabled"),
                 ListPreference("morphe_music_crossfade_curve"),
                 NonInteractivePreference(
                     key = "morphe_music_crossfade_curve_preview",
@@ -867,6 +900,28 @@ val Crossfade = patch(
                     if (inExoRelease.get() != true) return@before
                     val runnable = param.args.getOrNull(0) as? Runnable ?: return@before
                     param.args[0] = CrossfadePatch.filterAnalyticsRelease(runnable)
+                }
+            }
+        }
+
+        // SABR playback close hook & player request videoId hook.
+        runCatching {
+            ::sabrCloseMethods.dexMethodList.forEach { closeMethod ->
+                closeMethod.hookMethod {
+                    before { param ->
+                        if (CrossfadePatch.onBeforeClosePlayback(param.thisObject)) {
+                            param.result = null
+                        }
+                    }
+                }
+            }
+        }
+
+        runCatching {
+            ::playerParamBuilderMethod.hookMethod {
+                before { param ->
+                    val videoId = param.args.getOrNull(0) as? String ?: return@before
+                    CrossfadePatch.onPlayerRequest(videoId)
                 }
             }
         }

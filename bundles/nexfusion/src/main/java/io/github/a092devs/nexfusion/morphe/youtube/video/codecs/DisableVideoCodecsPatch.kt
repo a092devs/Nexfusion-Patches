@@ -14,8 +14,7 @@ val DisableVideoCodecs = patch(
     use = false,
 ) {
     PreferenceScreen.VIDEO.addPreferences(
-        SwitchPreference("morphe_disable_hdr_video"),
-        SwitchPreference("morphe_force_hdr_video", summary = true),
+        ListPreference("morphe_hdr_video"),
         ListPreference(
             key = "morphe_video_codec",
             tag = app.morphe.extension.youtube.settings.preference.VideoCodecListPreference::class.java

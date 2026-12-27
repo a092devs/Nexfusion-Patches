@@ -1,9 +1,12 @@
 package io.github.a092devs.nexfusion.morphe.music.misc.playermenu
 
+import android.widget.ImageView
+import app.morphe.extension.shared.Logger
 import io.github.a092devs.nexfusion.PatchExecutor
 import io.github.a092devs.nexfusion.hookMethod
 import io.github.a092devs.nexfusion.morphe.AccessFlags
 import io.github.a092devs.nexfusion.morphe.Fingerprint
+import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterWithin
 import io.github.a092devs.nexfusion.morphe.Opcode
 import io.github.a092devs.nexfusion.morphe.fieldAccess
 import io.github.a092devs.nexfusion.morphe.findMethodDirect
@@ -94,5 +97,48 @@ internal fun PatchExecutor.addPlayerMenuItem(
                 onMenuItemClick(item)
             }
         }
+    }
+}
+
+private object MenuItemSetIconFingerprint : Fingerprint(
+    classFingerprint = MenuItemFingerprint,
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = listOf(),
+    filters = listOf(
+        methodCall(smali = "Landroid/widget/ImageView;->setImageResource(I)V"),
+        methodCall(
+            smali = "Landroid/widget/ImageView;->setImageDrawable(Landroid/graphics/drawable/Drawable;)V",
+            location = MatchAfterWithin(5),
+        ),
+    ),
+)
+
+internal fun PatchExecutor.addMenuItemIconHook(
+    setMenuItemIcon: (Any?, ImageView) -> Unit,
+) {
+    runCatching {
+        val targetClass = MenuItemSetIconFingerprint.method.declaringClass
+        val imageViewField = targetClass.declaredFields.firstOrNull {
+            !Modifier.isStatic(it.modifiers) && ImageView::class.java.isAssignableFrom(it.type)
+        }?.apply { isAccessible = true }
+        val itemField = targetClass.declaredFields.firstOrNull {
+            (!Modifier.isStatic(it.modifiers) &&
+                !it.type.isPrimitive &&
+                it.type != Any::class.java &&
+                !ImageView::class.java.isAssignableFrom(it.type) &&
+                !android.view.View::class.java.isAssignableFrom(it.type) &&
+                it.type.name.startsWith("com.google.protos")) || it.type.name.length <= 8
+        }?.apply { isAccessible = true }
+
+        MenuItemSetIconFingerprint.hookMethod {
+            after { param ->
+                val icon = imageViewField?.get(param.thisObject) as? ImageView ?: return@after
+                val item = itemField?.get(param.thisObject)
+                setMenuItemIcon(item, icon)
+            }
+        }
+    }.onFailure {
+        Logger.printException({ "PlayerMenuItem: MenuItemSetIcon hook failed" }, it)
     }
 }

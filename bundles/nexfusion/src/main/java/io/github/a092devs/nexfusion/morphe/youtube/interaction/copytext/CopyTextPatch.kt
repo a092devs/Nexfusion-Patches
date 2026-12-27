@@ -31,6 +31,7 @@ val CopyText = patch(
 
     PreferenceScreen.GENERAL.addPreferences(
         SwitchPreference("morphe_copy_video_title", summary = true),
+        SwitchPreference("morphe_copy_post_text", summary = true),
         SwitchPreference("morphe_copy_select_text", summary = true),
         SwitchPreference("morphe_copy_comments", summary = true),
     )

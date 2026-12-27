@@ -445,20 +445,125 @@ object GboardSettingsUi {
                     ).apply { bottomMargin = dp(6) })
                 }
 
+                val statsWords = GboardTypingStats.getTotalWords(activity)
+                val statsChars = GboardTypingStats.getTotalChars(activity)
                 addActionRow(
-                    "Floating Web Search",
-                    "Open the in-app floating browser popup for quick lookups",
+                    "Typing Statistics",
+                    "$statsWords words · $statsChars characters typed locally · Tap to view",
                 ) {
-                    GboardUtilities.showFloatingWebSearch(activity)
+                    val wordsNow = GboardTypingStats.getTotalWords(activity)
+                    val charsNow = GboardTypingStats.getTotalChars(activity)
+                    val dlgDark = (activity.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                        android.content.res.Configuration.UI_MODE_NIGHT_YES
+                    val dlgBg = if (dlgDark) Color.parseColor("#181A1F") else Color.parseColor("#FFFFFF")
+                    val root = LinearLayout(activity).apply {
+                        orientation = LinearLayout.VERTICAL
+                        setPadding(dp(20), dp(20), dp(20), dp(14))
+                        background = GradientDrawable().apply {
+                            setColor(dlgBg)
+                            cornerRadius = dp(24).toFloat()
+                        }
+                    }
+                    root.addView(TextView(activity).apply {
+                        text = "Typing Statistics"
+                        setTextColor(titleColor)
+                        setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f)
+                        typeface = Typeface.DEFAULT_BOLD
+                    })
+                    root.addView(TextView(activity).apply {
+                        text = "Stored privately on your device"
+                        setTextColor(subColor)
+                        setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                        setPadding(0, dp(2), 0, dp(14))
+                    })
+
+                    fun addStatCard(label: String, value: String) {
+                        val card = LinearLayout(activity).apply {
+                            orientation = LinearLayout.VERTICAL
+                            setPadding(dp(14), dp(12), dp(14), dp(12))
+                            background = GradientDrawable().apply {
+                                setColor(cardBg)
+                                cornerRadius = dp(14).toFloat()
+                            }
+                        }
+                        card.addView(TextView(activity).apply {
+                            text = value
+                            setTextColor(titleColor)
+                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
+                            typeface = Typeface.DEFAULT_BOLD
+                        })
+                        card.addView(TextView(activity).apply {
+                            text = label
+                            setTextColor(subColor)
+                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                        })
+                        root.addView(
+                            card,
+                            LinearLayout.LayoutParams(
+                                ViewGroup.LayoutParams.MATCH_PARENT,
+                                ViewGroup.LayoutParams.WRAP_CONTENT,
+                            ).apply { bottomMargin = dp(8) },
+                        )
+                    }
+
+                    addStatCard("Words typed", wordsNow.toString())
+                    addStatCard("Characters typed", charsNow.toString())
+
+                    val dlg = android.app.Dialog(activity).apply {
+                        requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+                        setContentView(root)
+                    }
+                    val btnRow = LinearLayout(activity).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.END
+                        setPadding(0, dp(8), 0, 0)
+                    }
+                    btnRow.addView(TextView(activity).apply {
+                        text = "Reset"
+                        setTextColor(subColor)
+                        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
+                        typeface = Typeface.DEFAULT_BOLD
+                        setPadding(dp(16), dp(10), dp(16), dp(10))
+                        setOnClickListener {
+                            GboardTypingStats.reset(activity)
+                            android.widget.Toast.makeText(activity, "Typing statistics reset", android.widget.Toast.LENGTH_SHORT).show()
+                            dlg.dismiss()
+                        }
+                    })
+                    btnRow.addView(TextView(activity).apply {
+                        text = "Done"
+                        setTextColor(Color.WHITE)
+                        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
+                        typeface = Typeface.DEFAULT_BOLD
+                        setPadding(dp(22), dp(10), dp(22), dp(10))
+                        background = GradientDrawable().apply {
+                            setColor(Color.parseColor("#4C8DFF"))
+                            cornerRadius = dp(18).toFloat()
+                        }
+                        setOnClickListener { dlg.dismiss() }
+                    })
+                    root.addView(btnRow)
+                    val dm = activity.resources.displayMetrics
+                    dlg.window?.apply {
+                        setBackgroundDrawableResource(android.R.color.transparent)
+                        setGravity(Gravity.CENTER)
+                        setDimAmount(0.55f)
+                        attributes = attributes.apply {
+                            y = 0
+                            gravity = Gravity.CENTER
+                        }
+                    }
+                    dlg.show()
+                    dlg.window?.setLayout((dm.widthPixels * 0.88f).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
                 }
                 addActionRow(
-                    "Import Rboard / Gboard Theme (.zip) [Beta]",
-                    "Beta — may contain bugs on some packs · Browse or load from Download/",
+                    "Import Rboard / Gboard Theme [Beta]",
+                    "Supports .zip, .pack, .themepack, .rboard, .gbtheme · Browse or Download/",
                 ) {
-                    GboardThemeZipImporter.showZipPicker(activity, keyBorder = false)
+                    GboardThemeImporter.showThemePicker(activity, keyBorder = false)
                 }
-                addActionRow("Reset to Stock Theme", "Remove any imported .zip theme or custom color tint") {
-                    val cleared = GboardThemeZipImporter.deactivateCustomTheme(activity)
+                addActionRow("Reset to Stock Theme", "Remove any imported theme or custom color tint") {
+                    val cleared = GboardThemeImporter.deactivateCustomTheme(activity)
                     GboardUtilities.setCustomThemeBgHex(activity, "")
                     GboardPrefs.setEnabled(activity, "custom_theme_import", false)
                     android.widget.Toast.makeText(

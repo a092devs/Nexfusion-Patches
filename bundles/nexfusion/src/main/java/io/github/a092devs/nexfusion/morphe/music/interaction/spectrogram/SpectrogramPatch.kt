@@ -3,13 +3,14 @@ package io.github.a092devs.nexfusion.morphe.music.interaction.spectrogram
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Space
-import app.morphe.extension.music.patches.SpectrogramPatch
+import app.morphe.extension.music.patches.SpectrogramMenuPatch
 import app.morphe.extension.music.patches.SpectrogramPlayerButton
 import app.morphe.extension.shared.Logger
 import io.github.a092devs.nexfusion.compat.XC_MethodHook
 import io.github.a092devs.nexfusion.compat.XposedBridge
 import io.github.a092devs.nexfusion.morphe.music.misc.mediasession.MediaSessionHook
-import io.github.a092devs.nexfusion.morphe.music.misc.mediasession.setMetadataWithSessionHooks
+import io.github.a092devs.nexfusion.morphe.music.misc.playermenu.addMenuItemIconHook
+import io.github.a092devs.nexfusion.morphe.music.misc.playermenu.addPlayerMenuItem
 import io.github.a092devs.nexfusion.morphe.music.misc.settings.PreferenceScreen
 import io.github.a092devs.nexfusion.morphe.music.misc.settings.SettingsHook
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
@@ -19,7 +20,7 @@ private const val SPECTROGRAM_TAG = "morphe_spectrogram_player_button"
 
 val Spectrogram = patch(
     name = "Spectrogram",
-    description = "Adds an option to show a live spectrogram of the song from a button in the player.",
+    description = "Adds an option to show a live spectrogram of the song from the player menu or a button in the player.",
     use = false,
 ) {
     dependsOn(
@@ -28,12 +29,16 @@ val Spectrogram = patch(
     )
 
     PreferenceScreen.PLAYER.addPreferences(
-        SwitchPreference("morphe_music_spectrogram", summary = true)
+        SwitchPreference("morphe_music_spectrogram", summary = true),
+        SwitchPreference("morphe_music_spectrogram_top_bar_button", summary = true),
     )
 
-    setMetadataWithSessionHooks.add { session, metadata ->
-        SpectrogramPatch.onSetMetadata(session, metadata)
-    }
+    addPlayerMenuItem(
+        SpectrogramMenuPatch::getSpectrogramMenuItem,
+        { list, item -> list + item },
+        SpectrogramMenuPatch::onMenuItemClick,
+    )
+    addMenuItemIconHook(SpectrogramMenuPatch::setMenuItemIcon)
 
     runCatching {
         val watchWhileClass = runCatching {

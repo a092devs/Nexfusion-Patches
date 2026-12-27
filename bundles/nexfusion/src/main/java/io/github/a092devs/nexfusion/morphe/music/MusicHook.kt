@@ -75,24 +75,13 @@ val PauseWhenMuted = patch(
     description = "Adds an option to pause playback automatically when volume is lowered to zero.",
     use = false,
 ) {
+    dependsOn(MediaSessionHook)
+
     io.github.a092devs.nexfusion.morphe.music.misc.settings.PreferenceScreen.PLAYER.addPreferences(
         io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference("morphe_music_pause_when_muted", summary = true)
     )
     runCatching {
         val mediaSessionClass = android.media.session.MediaSession::class.java
-        io.github.a092devs.nexfusion.compat.XposedHelpers.findAndHookMethod(
-            mediaSessionClass,
-            "setMetadata",
-            android.media.MediaMetadata::class.java,
-            object : io.github.a092devs.nexfusion.compat.XC_MethodHook() {
-                override fun beforeHookedMethod(param: MethodHookParam) {
-                    app.morphe.extension.music.patches.PauseWhenMutedPatch.onSetMetadata(
-                        param.thisObject as android.media.session.MediaSession,
-                        param.args[0] as? android.media.MediaMetadata
-                    )
-                }
-            }
-        )
         io.github.a092devs.nexfusion.compat.XposedHelpers.findAndHookMethod(
             mediaSessionClass,
             "setPlaybackState",

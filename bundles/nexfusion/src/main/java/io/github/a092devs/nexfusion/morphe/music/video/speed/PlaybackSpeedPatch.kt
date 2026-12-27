@@ -1,6 +1,5 @@
 package io.github.a092devs.nexfusion.morphe.music.video.speed
 
-import android.widget.ImageView
 import app.morphe.extension.music.patches.PlaybackSpeedMenuPatch
 import app.morphe.extension.music.patches.PlaybackSpeedPatch as ExtPlaybackSpeed
 import app.morphe.extension.shared.Logger
@@ -9,11 +8,8 @@ import io.github.a092devs.nexfusion.createProxy
 import io.github.a092devs.nexfusion.hookMethod
 import io.github.a092devs.nexfusion.morphe.AccessFlags
 import io.github.a092devs.nexfusion.morphe.Fingerprint
-import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterWithin
 import io.github.a092devs.nexfusion.morphe.ResourceType
-import io.github.a092devs.nexfusion.morphe.methodCall
-import io.github.a092devs.nexfusion.morphe.music.misc.playermenu.MenuItemFingerprint
-import io.github.a092devs.nexfusion.morphe.music.misc.playermenu.PlayerMenuAppItemsFingerprint
+import io.github.a092devs.nexfusion.morphe.music.misc.playermenu.addMenuItemIconHook
 import io.github.a092devs.nexfusion.morphe.music.misc.playermenu.addPlayerMenuItem
 import io.github.a092devs.nexfusion.morphe.music.misc.settings.PreferenceScreen
 import io.github.a092devs.nexfusion.morphe.music.misc.settings.SettingsHook
@@ -32,20 +28,6 @@ private object PlaybackSpeedButtonClickFingerprint : Fingerprint(
     parameters = listOf(),
     filters = listOf(
         resourceLiteral(ResourceType.STRING, "varispeed_unavailable_message")
-    )
-)
-
-private object MenuItemSetIconFingerprint : Fingerprint(
-    classFingerprint = MenuItemFingerprint,
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
-    returnType = "V",
-    parameters = listOf(),
-    filters = listOf(
-        methodCall(smali = "Landroid/widget/ImageView;->setImageResource(I)V"),
-        methodCall(
-            smali = "Landroid/widget/ImageView;->setImageDrawable(Landroid/graphics/drawable/Drawable;)V",
-            location = MatchAfterWithin(5)
-        )
     )
 )
 
@@ -115,34 +97,7 @@ val PlaybackSpeed = patch(
         PlaybackSpeedMenuPatch::onMenuItemClick,
     )
 
-    runCatching {
-        val menuItemAppCls = PlayerMenuAppItemsFingerprint.method.returnType.let {
-            // Try to infer from the MenuItemSetIconFingerprint class fields if needed; List<?> return type means we check non-primitive Object fields.
-            it
-        }
-        val targetClass = MenuItemSetIconFingerprint.method.declaringClass
-        val imageViewField = targetClass.declaredFields.firstOrNull {
-            !Modifier.isStatic(it.modifiers) && ImageView::class.java.isAssignableFrom(it.type)
-        }?.apply { isAccessible = true }
-        val itemField = targetClass.declaredFields.firstOrNull {
-            !Modifier.isStatic(it.modifiers) &&
-                !it.type.isPrimitive &&
-                it.type != Any::class.java &&
-                !ImageView::class.java.isAssignableFrom(it.type) &&
-                !android.view.View::class.java.isAssignableFrom(it.type) &&
-                it.type.name.startsWith("com.google.protos") || it.type.name.length <= 8
-        }?.apply { isAccessible = true }
-
-        MenuItemSetIconFingerprint.hookMethod {
-            after { param ->
-                val icon = imageViewField?.get(param.thisObject) as? ImageView ?: return@after
-                val item = itemField?.get(param.thisObject)
-                PlaybackSpeedMenuPatch.setMenuItemIcon(item, icon)
-            }
-        }
-    }.onFailure {
-        Logger.printException({ "PlaybackSpeed: MenuItemSetIcon hook failed" }, it)
-    }
+    addMenuItemIconHook(PlaybackSpeedMenuPatch::setMenuItemIcon)
 
     runCatching {
         PlaybackSpeedButtonClickFingerprint.hookMethod {

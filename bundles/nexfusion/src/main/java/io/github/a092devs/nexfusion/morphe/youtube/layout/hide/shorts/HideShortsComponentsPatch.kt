@@ -169,7 +169,7 @@ val HideShortsComponents = patch(
 
     addLithoFilter(ShortsFilter())
 
-    // Hide the Shorts header.
+    // Hide the Shorts header (both static header and element container opened from Home feed).
     runCatching {
         val headerId = getIdIdentifier("reel_static_header_group")
         if (headerId != 0) {
@@ -180,6 +180,22 @@ val HideShortsComponents = patch(
                     after { param ->
                         if ((param.args[0] as? Int) == headerId) {
                             param.result = ShortsFilter.hideShortsHeader(param.result as? View)
+                        }
+                    }
+                }
+            )
+        }
+    }
+    runCatching {
+        val topBarId = getIdIdentifier("elements_top_bar_container")
+        if (topBarId != 0) {
+            ShortsHeaderElementContainerFingerprint.hookMethod(
+                io.github.a092devs.nexfusion.scopedHook(
+                    View::class.java.getDeclaredMethod("findViewById", Int::class.javaPrimitiveType)
+                ) {
+                    after { param ->
+                        if ((param.args[0] as? Int) == topBarId) {
+                            (param.result as? View)?.let(ShortsFilter::hideShortsHeaderElement)
                         }
                     }
                 }
