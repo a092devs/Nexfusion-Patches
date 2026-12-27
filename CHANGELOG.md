@@ -6,6 +6,12 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.90
+
+- **Upstream (`morphe-patches` `v2.9.0-dev.3`)**: Synced latest upstream updates and translations.
+- **YouTube**: Added **Uncensor thumbnails** and **Voice over translation**.
+- **YouTube Music**: Removed the unsupported **Jam** toggle from Mod Settings.
+
 ## 5.1.89
 
 - **YouTube**

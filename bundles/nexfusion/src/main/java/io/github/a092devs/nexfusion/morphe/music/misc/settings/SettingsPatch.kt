@@ -134,7 +134,6 @@ val SettingsHook = patch(
                 selectable = true,
             ),
         ),
-        SwitchPreference("morphe_music_jam_enabled"),
         TextPreference(
             key = null,
             titleKey = "morphe_pref_import_export_title",

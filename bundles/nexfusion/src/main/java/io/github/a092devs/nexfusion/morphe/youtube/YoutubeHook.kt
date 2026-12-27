@@ -555,6 +555,8 @@ val YouTubePatches = arrayOf(
     SponsorBlock,
     VideoDelay,
     BypassImageRegionRestrictionsPatch,
+    io.github.a092devs.nexfusion.morphe.youtube.layout.thumbnails.UncensorThumbnails,
+    io.github.a092devs.nexfusion.morphe.youtube.video.voiceovertranslation.VoiceOverTranslation,
     AmbientMode,
     HideStatusBar,
     Miniplayer,
