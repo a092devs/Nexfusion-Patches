@@ -5,17 +5,18 @@ import app.morphe.extension.youtube.patches.voiceovertranslation.VoiceOverTransl
 import app.morphe.extension.youtube.settings.preference.VoiceOverTranslationModelPreference
 import app.morphe.extension.youtube.settings.preference.VoiceOverTranslationMyMemoryInfoPreference
 import app.morphe.extension.youtube.settings.preference.VoiceOverTranslationOpenRouterInfoPreference
+import app.morphe.extension.youtube.settings.preference.VoiceOverTranslationVoicePreference
 import app.morphe.extension.youtube.settings.preference.VoiceOverTranslationYandexAccountPreference
 import app.morphe.extension.youtube.videoplayer.VoiceOverTranslationButton
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.NonInteractivePreference
+import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceCategory
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceScreenPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.TextPreference
 import io.github.a092devs.nexfusion.morphe.youtube.layout.player.buttons.addPlayerBottomButton
 import io.github.a092devs.nexfusion.morphe.youtube.layout.player.buttons.playerOverlayButtonsHook
 import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.PreferenceScreen
-import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.SettingsHook
 import io.github.a092devs.nexfusion.morphe.youtube.video.information.videoTimeHooks
 import io.github.a092devs.nexfusion.morphe.youtube.video.videoid.videoIdHooks
 import io.github.a092devs.nexfusion.patch
@@ -26,7 +27,6 @@ val VoiceOverTranslation = patch(
     use = false,
 ) {
     dependsOn(
-        SettingsHook,
         playerOverlayButtonsHook,
     )
 
@@ -37,6 +37,13 @@ val VoiceOverTranslation = patch(
             preferences = setOf(
                 SwitchPreference("morphe_vot_enabled", titleKey = "morphe_vot_screen_title", summary = true),
                 ListPreference("morphe_vot_caption_language"),
+                NonInteractivePreference(
+                    key = "morphe_vot_yandex_voice",
+                    titleKey = "morphe_vot_tts_voice_type",
+                    summaryKey = null,
+                    tag = VoiceOverTranslationVoicePreference::class.java,
+                    selectable = true,
+                ),
                 NonInteractivePreference(
                     key = "morphe_vot_max_speech_rate",
                     tag = SeekBarPreference::class.java,
@@ -62,13 +69,21 @@ val VoiceOverTranslation = patch(
                     selectable = true,
                 ),
                 TextPreference("morphe_vot_mymemory_email"),
-                ListPreference("morphe_vot_yandex_server"),
-                TextPreference("morphe_vot_yandex_custom_server"),
-                NonInteractivePreference(
-                    key = "morphe_vot_yandex_account",
-                    summaryKey = null,
-                    tag = VoiceOverTranslationYandexAccountPreference::class.java,
-                    selectable = true,
+                PreferenceCategory(
+                    key = "morphe_vot_yandex_category",
+                    titleKey = "morphe_vot_yandex_voice_regular",
+                    sorting = PreferenceScreenPreference.Sorting.UNSORTED,
+                    preferences = setOf(
+                        SwitchPreference("morphe_vot_yandex_fallback", summary = true),
+                        ListPreference("morphe_vot_yandex_server"),
+                        TextPreference("morphe_vot_yandex_custom_server"),
+                        NonInteractivePreference(
+                            key = "morphe_vot_yandex_account",
+                            summaryKey = null,
+                            tag = VoiceOverTranslationYandexAccountPreference::class.java,
+                            selectable = true,
+                        ),
+                    ),
                 ),
             ),
         ),

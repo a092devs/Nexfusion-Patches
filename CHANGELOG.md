@@ -6,6 +6,10 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.1.91
+
+- **YouTube (SponsorBlock)**: Added support for hiding downvoted segments.
+
 ## 5.1.90
 
 - **Upstream (`morphe-patches` `v2.9.0-dev.3`)**: Synced latest upstream updates and translations.

@@ -6,7 +6,6 @@ import io.github.a092devs.nexfusion.morphe.youtube.layout.dearrow.GlideRequestBu
 import io.github.a092devs.nexfusion.morphe.youtube.misc.imageurlhook.addImageUrlHook
 import io.github.a092devs.nexfusion.morphe.youtube.misc.imageurlhook.cronetImageUrlHookPatch
 import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.PreferenceScreen
-import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.SettingsHook
 import io.github.a092devs.nexfusion.patch
 
 val UncensorThumbnails = patch(
@@ -15,7 +14,6 @@ val UncensorThumbnails = patch(
     use = false,
 ) {
     dependsOn(
-        SettingsHook,
         cronetImageUrlHookPatch,
     )
 
