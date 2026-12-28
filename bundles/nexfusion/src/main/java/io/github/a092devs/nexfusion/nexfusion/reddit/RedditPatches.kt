@@ -1290,6 +1290,7 @@ val RedditPatches = arrayOf(
     HidePostMenuButton,
     HideSearchBarLogo,
     RedditAutoCaptions,
+    CopyText,
 )
 
 

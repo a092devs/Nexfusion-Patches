@@ -259,4 +259,6 @@
     <string name="patch_desc_fix_offline_playback_loop">يصلح حلقات إعادة المحاولة اللانهائية، وعدم تزامن الحالة، وحلقات الإيقاف المؤقت عبر الشبكة الخلوية أثناء التشغيل دون اتصال.</string>
     <string name="patch_name_force_system_language">فرض لغة النظام</string>
     <string name="patch_desc_force_system_language">يجبر نصوص وحوارات تصحيحات Morphe على استخدام لغة نظام الجهاز.</string>
+    <string name="patch_name_enable_morphe_patches">تفعيل تصحيحات Morphe</string>
+    <string name="patch_desc_enable_morphe_patches">يفعل جميع تصحيحات Morphe لهذا التطبيق. يمكن تبديل الميزات الفردية داخل إعدادات Morphe في التطبيق.</string>
 </resources>

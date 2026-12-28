@@ -44,6 +44,13 @@ val GlassPlayerControlButtons = patch(
 
     addPlayerOverlayPreferences(
         SwitchPreference("morphe_glass_player_control_buttons", summary = true),
+        SwitchPreference("morphe_glass_player_controls_player_buttons", summary = true),
+        SwitchPreference("morphe_glass_player_controls_miniplayer_buttons", summary = true),
+        SwitchPreference("morphe_glass_player_controls_quick_actions", summary = true),
+        SwitchPreference("morphe_glass_player_controls_skip_buttons", summary = true),
+        SwitchPreference("morphe_glass_player_controls_swipe_overlay", summary = true),
+        SwitchPreference("morphe_glass_player_controls_heatmap", summary = true),
+        SwitchPreference("morphe_glass_player_control_buttons_edge", summary = true),
         ListPreference(
             key = "morphe_glass_player_control_buttons_tint",
             tag = GlassTintPreference::class.java,

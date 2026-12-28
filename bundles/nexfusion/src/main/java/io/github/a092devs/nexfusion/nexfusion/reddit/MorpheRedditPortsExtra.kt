@@ -625,3 +625,168 @@ val HideSearchBarLogo = patch(
         PatcherLog.info { "Reddit: HideSearchBarLogo hooks registered (brand=$brandId snoo=$snooId)" }
     }.onFailure { PatcherLog.error(it) { "Reddit: HideSearchBarLogo hook failed" } }
 }
+
+private object ComposeRichTextFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC, AccessFlags.FINAL),
+    returnType = "V",
+    filters = listOf(
+        literal(1546229805L),
+    ),
+)
+
+private object PostTitleFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC, AccessFlags.FINAL),
+    returnType = "V",
+    filters = listOf(
+        string("post_title"),
+    ),
+)
+
+private object PostTitleSectionToStringFingerprint : Fingerprint(
+    name = "toString",
+    returnType = "Ljava/lang/String;",
+    filters = listOf(
+        string("PostUnitTitleSection(data="),
+    ),
+)
+
+private object ComposeSelectionContainerFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = listOf("I", "I", "L", "L", "Landroidx/compose/runtime/internal/"),
+    filters = listOf(
+        literal(1949207773L),
+    ),
+)
+
+private object ComposeComposableLambdaFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC, AccessFlags.FINAL),
+    returnType = "Landroidx/compose/runtime/internal/",
+    parameters = listOf("I", "L", "L"),
+)
+
+val CopyText = patch(
+    name = "Copy text",
+    description = "Adds an option to make post and comment text selectable and copyable.",
+    use = false,
+) {
+    runCatching {
+        val richTextMethod = ComposeRichTextFingerprint.method
+        val composableLambdaMethod = ComposeComposableLambdaFingerprint.method
+        val selectionContainerMethod = ComposeSelectionContainerFingerprint.method
+        val postTitleMethod = runCatching { PostTitleFingerprint.method }.getOrNull()
+        val postTitleSectionCls = runCatching { PostTitleSectionToStringFingerprint.method.declaringClass }.getOrNull()
+
+        val blockCls = composableLambdaMethod.parameterTypes[1]
+        val composerCls = composableLambdaMethod.parameterTypes[2]
+        val richComposerIdx = richTextMethod.parameterTypes.indexOfFirst { it == composerCls }
+        val titleComposerIdx = postTitleMethod?.parameterTypes?.indexOfFirst { it == composerCls } ?: -1
+        if (richComposerIdx < 0) return@patch
+
+        val unitInstance = runCatching {
+            classLoader.loadClass("kotlin.Unit").getField("INSTANCE").get(null)
+        }.getOrNull()
+
+        fun makeBlockProxy(content: Any): Any = Proxy.newProxyInstance(
+            classLoader,
+            arrayOf(blockCls),
+        ) { _, method, args ->
+            if (method.name == "invoke") {
+                val composer = args?.getOrNull(0)
+                if (composer != null) {
+                    content.javaClass.getMethod("render", Any::class.java).invoke(content, composer)
+                }
+                unitInstance
+            } else {
+                null
+            }
+        }
+
+        val invokeRichTextMethod = app.morphe.extension.reddit.patches.CopyTextPatch::class.java
+            .getDeclaredMethod("invokeRichText", Array<Any>::class.java, Any::class.java)
+            .apply { isAccessible = true }
+        XposedBridge.hookMethod(
+            invokeRichTextMethod,
+            object : XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    @Suppress("UNCHECKED_CAST")
+                    val origArgs = param.args[0] as? Array<Any?> ?: return
+                    val composer = param.args[1] ?: return
+                    val cloned = origArgs.clone()
+                    cloned[richComposerIdx] = composer
+                    XposedBridge.invokeOriginalMethod(richTextMethod, null, cloned)
+                    param.result = null
+                }
+            },
+        )
+
+        XposedBridge.hookMethod(
+            richTextMethod,
+            object : XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    if (!app.morphe.extension.reddit.patches.CopyTextPatch.shouldWrapRichText()) return
+                    val composer = param.args.getOrNull(richComposerIdx) ?: return
+                    val content = app.morphe.extension.reddit.patches.CopyTextPatch
+                        .createRichTextContent(param.args)
+                    val block = makeBlockProxy(content)
+                    val lambda = composableLambdaMethod.invoke(null, 0x4D4F5250, block, composer)
+                    selectionContainerMethod.invoke(null, 48, 1, composer, null, lambda)
+                    param.result = null
+                }
+            },
+        )
+
+        if (postTitleMethod != null && titleComposerIdx >= 0 && postTitleSectionCls != null) {
+            val inTitleSection = ThreadLocal<Boolean>()
+            val invokePostTitleMethod = app.morphe.extension.reddit.patches.CopyTextPatch::class.java
+                .getDeclaredMethod("invokePostTitle", Array<Any>::class.java, Any::class.java)
+                .apply { isAccessible = true }
+            XposedBridge.hookMethod(
+                invokePostTitleMethod,
+                object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam) {
+                        @Suppress("UNCHECKED_CAST")
+                        val origArgs = param.args[0] as? Array<Any?> ?: return
+                        val composer = param.args[1] ?: return
+                        val cloned = origArgs.clone()
+                        cloned[titleComposerIdx] = composer
+                        XposedBridge.invokeOriginalMethod(postTitleMethod, null, cloned)
+                        param.result = null
+                    }
+                },
+            )
+            for (m in postTitleSectionCls.declaredMethods) {
+                if (m.returnType == Void.TYPE && m.parameterTypes.contains(composerCls)) {
+                    XposedBridge.hookMethod(
+                        m,
+                        object : XC_MethodHook() {
+                            override fun beforeHookedMethod(param: MethodHookParam) {
+                                inTitleSection.set(true)
+                            }
+                            override fun afterHookedMethod(param: MethodHookParam) {
+                                inTitleSection.remove()
+                            }
+                        },
+                    )
+                }
+            }
+            XposedBridge.hookMethod(
+                postTitleMethod,
+                object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam) {
+                        if (inTitleSection.get() != true) return
+                        if (!app.morphe.extension.reddit.patches.CopyTextPatch.shouldWrapPostTitle()) return
+                        val composer = param.args.getOrNull(titleComposerIdx) ?: return
+                        val content = app.morphe.extension.reddit.patches.CopyTextPatch
+                            .createPostTitleContent(param.args)
+                        val block = makeBlockProxy(content)
+                        val lambda = composableLambdaMethod.invoke(null, 0x4D4F5250, block, composer)
+                        selectionContainerMethod.invoke(null, 48, 1, composer, null, lambda)
+                        param.result = null
+                    }
+                },
+            )
+        }
+        PatcherLog.info { "Reddit: CopyText hooks registered" }
+    }.onFailure { PatcherLog.error(it) { "Reddit: CopyText hook failed" } }
+}

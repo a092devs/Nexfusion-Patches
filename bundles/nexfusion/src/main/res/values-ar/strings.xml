@@ -46,4 +46,6 @@
     <!-- Fallback titles for Music toggles -->
     <string name="morphe_music_exclusive_audio_playback_title">تفعيل تشغيل الصوت الحصري</string>
     <string name="morphe_music_background_playback_title">إزالة قيود التشغيل في الخلفية</string>
+    <string name="morphe_music_lyrics_hide_played_title">إخفاء الكلمات التي تم تشغيلها</string>
+    <string name="morphe_music_lyrics_hide_unplayed_title">إخفاء الكلمات التي لم يتم تشغيلها</string>
 </resources>

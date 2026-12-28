@@ -6,6 +6,22 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.2.00
+
+- **YouTube**
+  - Add per-element Glass Player Control Buttons settings (player buttons, miniplayer buttons, quick actions, SponsorBlock skip buttons, swipe overlay, seekbar heatmap, and edge toggle)
+  - Fix casting ad-free playback on root mount installations
+  - Fix Voice-over translation audio ducking, Hide like count in video description, and Video effects zoom on quality change
+
+- **YouTube Music**
+  - Update background playback notification setting hook
+
+- **Reddit**
+  - Fix copying text from posts and comments
+
+- **Spotify**
+  - Skip missing ad-section hooks gracefully instead of failing
+
 ## 5.1.91
 
 - **YouTube (SponsorBlock)**: Added support for hiding downvoted segments.

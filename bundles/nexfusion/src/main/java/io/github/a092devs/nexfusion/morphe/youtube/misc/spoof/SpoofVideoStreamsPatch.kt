@@ -121,34 +121,6 @@ private val createStreamingDataPlayerConfigField = findFieldDirect {
     CreateStreamingDataFingerprint.instructionMatches.last().instruction.fieldRef!!
 }
 
-private val abrStateMediaCommonConfigField = findFieldDirect {
-    val playerConfigType = CreateStreamingDataFingerprint.instructionMatches.last().instruction.fieldRef!!.type.descriptor
-    Fingerprint(
-        returnType = "J",
-        filters = listOf(
-            fieldAccess(opcode = Opcode.IGET_OBJECT, type = playerConfigType),
-            fieldAccess(opcode = Opcode.IGET_OBJECT, definingClass = playerConfigType, location = MatchAfterImmediately()),
-            fieldAccess(opcode = Opcode.IGET_OBJECT, location = MatchAfterWithin(5)),
-            string("/videoplayback"),
-            string("AbrStateDataSpec: Unexpected http body.")
-        )
-    ).instructionMatches[1].instruction.fieldRef!!
-}
-
-private val abrStateMediaUstreamerRequestConfigField = findFieldDirect {
-    val playerConfigType = CreateStreamingDataFingerprint.instructionMatches.last().instruction.fieldRef!!.type.descriptor
-    Fingerprint(
-        returnType = "J",
-        filters = listOf(
-            fieldAccess(opcode = Opcode.IGET_OBJECT, type = playerConfigType),
-            fieldAccess(opcode = Opcode.IGET_OBJECT, definingClass = playerConfigType, location = MatchAfterImmediately()),
-            fieldAccess(opcode = Opcode.IGET_OBJECT, location = MatchAfterWithin(5)),
-            string("/videoplayback"),
-            string("AbrStateDataSpec: Unexpected http body.")
-        )
-    ).instructionMatches[2].instruction.fieldRef!!
-}
-
 private object BuildMediaDataSourceFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.CONSTRUCTOR),
     returnType = "V",
@@ -432,8 +404,6 @@ val SpoofVideoStreams = patch(
         val getStreamingField = ::createStreamingDataGetField.field.apply { isAccessible = true }
         val videoDetailsFieldOnThis = ::createStreamingDataVideoDetailsField.field.apply { isAccessible = true }
         val playerConfigField = ::createStreamingDataPlayerConfigField.field.apply { isAccessible = true }
-        val mediaCommonConfigField = ::abrStateMediaCommonConfigField.field.apply { isAccessible = true }
-        val ustreamerConfigField = ::abrStateMediaUstreamerRequestConfigField.field.apply { isAccessible = true }
 
         val initMethod = (CreateStreamingDataFingerprint.member as java.lang.reflect.Constructor<*>)
         val playerProtoClass = initMethod.parameterTypes[0]
@@ -486,17 +456,6 @@ val SpoofVideoStreams = patch(
 
                 if (SharedSpoofVideoStreamsPatch.hasAndroidMedia(videoId)) {
                     playerConfigField.set(playerProto, parsedNewConfig)
-                } else if (origConfigBytes != null) {
-                    val newCommon = mediaCommonConfigField.get(parsedNewConfig)
-                    val newUstreamer = newCommon?.let { ustreamerConfigField.get(it) }
-                    if (newUstreamer != null) {
-                        val origCopy = parseFromMethod.invoke(null, playerConfigDefault, origConfigBytes) ?: return@before
-                        val origCommon = mediaCommonConfigField.get(origCopy)
-                        if (origCommon != null) {
-                            ustreamerConfigField.set(origCommon, newUstreamer)
-                            playerConfigField.set(playerProto, origCopy)
-                        }
-                    }
                 }
             }
         }

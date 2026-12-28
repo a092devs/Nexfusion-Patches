@@ -259,4 +259,6 @@
     <string name="patch_desc_fix_offline_playback_loop">修复离线播放时的无限重试、状态不同步以及蜂窝网络暂停循环问题。</string>
     <string name="patch_name_force_system_language">强制使用系统语言</string>
     <string name="patch_desc_force_system_language">强制 Morphe 补丁文本和对话框使用设备系统语言。</string>
+    <string name="patch_name_enable_morphe_patches">启用 Morphe 补丁</string>
+    <string name="patch_desc_enable_morphe_patches">为此应用启用所有 Morphe 补丁。可在应用内的 Morphe 设置中单独开关各项功能。</string>
 </resources>

@@ -46,4 +46,6 @@
     <!-- Fallback titles for Music toggles -->
     <string name="morphe_music_exclusive_audio_playback_title">सिर्फ़ ऑडियो प्लेबैक चालू करें</string>
     <string name="morphe_music_background_playback_title">बैकग्राउंड प्लेबैक की पाबंदी हटाएं</string>
+    <string name="morphe_music_lyrics_hide_played_title">चले हुए बोल छिपाएं</string>
+    <string name="morphe_music_lyrics_hide_unplayed_title">न चले हुए बोल छिपाएं</string>
 </resources>

@@ -48,8 +48,6 @@ val HideAdSections = patch(
 ) {
     val homeGetters = ::homeSectionsGetters.dexMethodList
     val browseGetters = ::browseSectionsGetters.dexMethodList
-    if (homeGetters.isEmpty() && browseGetters.isEmpty()) throw Exception("Page sections not found")
-
     homeGetters.forEach {
         it.hookMethod {
             after { param -> (param.result as? List<*>)?.let(HideAdSectionsPatch::removeHomeSections) }
@@ -63,14 +61,19 @@ val HideAdSections = patch(
 
     // The now playing view feed is a separate structure. Older builds may not have it, so its
     // absence must not fail the patch.
-    runCatching {
+    val npvHooked = runCatching {
         ::npvSectionsGetter.hookMethod {
             after { param ->
                 (param.result as? List<*>)?.let(HideNpvBrandAdsPatch::removeNpvBrandAdSections)
             }
         }
+        true
     }.onFailure {
         PatcherLog.info(it) { "Now playing view feed not found, skipping its brand ad removal" }
+    }.getOrDefault(false)
+
+    if (homeGetters.isEmpty() && browseGetters.isEmpty() && !npvHooked) {
+        PatcherLog.info { "Spotify: Page sections not found on this version, skipping" }
     }
 }
 val HideContextMenuUpsells = patch(

@@ -259,4 +259,6 @@
     <string name="patch_desc_fix_offline_playback_loop">ऑफ़लाइन प्लेबैक के दौरान बार-बार रीट्राई होने, स्टेट डीसिंक और सेलुलर पॉज़ लूप की दिक्कत ठीक करता है।</string>
     <string name="patch_name_force_system_language">सिस्टम भाषा लागू करें</string>
     <string name="patch_desc_force_system_language">Morphe पैच के टेक्स्ट और डायलॉग को डिवाइस की सिस्टम भाषा उपयोग करने के लिए बाध्य करता है।</string>
+    <string name="patch_name_enable_morphe_patches">Morphe पैच सक्षम करें</string>
+    <string name="patch_desc_enable_morphe_patches">इस ऐप के लिए सभी Morphe पैच सक्षम करता है। व्यक्तिगत सुविधाओं को ऐप की Morphe सेटिंग्स में टॉगल किया जा सकता है।</string>
 </resources>
