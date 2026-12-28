@@ -88,7 +88,7 @@ jobs:
                       s = raw.strip()
                       if not s:
                           continue
-                      is_section = bool(re.match(r"^(?:#{1,6}\s+.+|[-*]\s+\*\*.+?\*\*:?\s*)$", s))
+                      is_section = bool(re.match(r"^(?:#{1,6}\s+.+|[-*]\s+\*\*.+?\*\*:?\s*|\*\*.+?\*\*:?\s*)$", s))
                       if is_section and formatted_lines:
                           formatted_lines.append("")
                       formatted_lines.append(format_line(s))

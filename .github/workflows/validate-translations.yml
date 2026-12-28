@@ -42,24 +42,33 @@ jobs:
               if not os.path.isdir(lang_dir) or os.path.basename(lang_dir) == "values-night":
                   continue
               seen_in_locale = {}
-              for path in sorted(glob.glob(os.path.join(lang_dir, "*.xml"))):
-                  fname = os.path.basename(path)
-                  try:
-                      root = ET.parse(path).getroot()
-                  except ET.ParseError as e:
-                      errors.append(f"{path}: invalid XML: {e}")
+              for fname, base_map in base_files.items():
+                  if not base_map:
                       continue
-                  base_map = base_files.get(fname, {})
+                  fpath = os.path.join(lang_dir, fname)
+                  if not os.path.exists(fpath):
+                      errors.append(f"{lang_dir}: missing file '{fname}'")
+                      continue
+                  try:
+                      root = ET.parse(fpath).getroot()
+                  except ET.ParseError as e:
+                      errors.append(f"{fpath}: invalid XML: {e}")
+                      continue
+                  present = set()
                   for el in root.findall("string"):
                       name = el.attrib.get("name", "")
                       if name in seen_in_locale:
-                          errors.append(f"{path}: duplicate key '{name}' (already in {seen_in_locale[name]})")
+                          errors.append(f"{fpath}: duplicate key '{name}' (already in {seen_in_locale[name]})")
                       seen_in_locale[name] = fname
+                      present.add(name)
                       if name in base_map:
                           expected = sorted(fmt_re.findall(base_map[name]))
                           actual = sorted(fmt_re.findall(el.text or ""))
                           if expected != actual:
-                              errors.append(f"{path}: format mismatch on '{name}': expected {expected}, got {actual}")
+                              errors.append(f"{fpath}: format mismatch on '{name}': expected {expected}, got {actual}")
+                  missing = sorted(set(base_map.keys()) - present)
+                  if missing:
+                      errors.append(f"{fpath}: missing {len(missing)} key(s): {', '.join(missing[:10])}")
 
           if errors:
               print("\n".join(errors))
