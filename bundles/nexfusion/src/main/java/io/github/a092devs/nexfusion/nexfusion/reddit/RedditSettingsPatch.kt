@@ -77,6 +77,7 @@ val RedditSettings = patch(
         "app.morphe.extension.reddit.patches.CustomFeedsSidebarRowPatch",
         "app.morphe.extension.reddit.patches.CustomFontPatch",
         "app.morphe.extension.reddit.patches.DefaultVideoQualityPatch",
+        "app.morphe.extension.reddit.patches.FeedFollowSwipePatch",
         "app.morphe.extension.reddit.patches.DisableBottomBarAutoHidePatch",
         "app.morphe.extension.reddit.patches.DisableHomeFeedAutoRefreshPatch",
         "app.morphe.extension.reddit.patches.DisableModernHomePatch",

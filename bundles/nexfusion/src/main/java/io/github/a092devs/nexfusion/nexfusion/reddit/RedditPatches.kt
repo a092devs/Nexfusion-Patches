@@ -846,7 +846,7 @@ val DefaultVideoQuality = patch(
     }.onFailure { PatcherLog.error(it) { "Reddit: DefaultVideoQuality DataSaver hook failed" } }
 }
 
-private val rememberOpenedPostMethod = io.github.a092devs.nexfusion.morphe.findMethodDirect {
+internal val rememberOpenedPostMethod = io.github.a092devs.nexfusion.morphe.findMethodDirect {
     val feedStateFp = io.github.a092devs.nexfusion.morphe.Fingerprint(
         name = "toString",
         returnType = "Ljava/lang/String;",
@@ -1256,6 +1256,7 @@ val RedditPatches = arrayOf(
     DisableTrackers,
     DefaultVideoQuality,
     KeepFeedPosition,
+    FeedFollowsSwipedPosts,
     HideExitHint,
     HideCommunitiesShelf,
     PortedKeepMediaViewerInSubreddit,

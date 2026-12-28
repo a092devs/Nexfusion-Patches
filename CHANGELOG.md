@@ -6,6 +6,22 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.2.01
+
+- **Upstream (`morphe-patches` `dev`)**: Merged latest upstream changes and fixes
+- **YouTube**
+  - Fix black screen for several seconds when opening the app offline
+  - Fix Hide like count still appearing below the video title
+  - Skip disabled restart-required patches at startup for faster launch, and remove the experimental label for `21.51.370` and earlier
+- **YouTube Music**
+  - Fix square dimming remaining over animated artwork during double-tap seek
+  - Fix Subscriptions dot appearing too high in the glass navigation bar
+  - Skip disabled restart-required patches at startup for faster launch, and remove the experimental label for `9.51.51` and earlier
+- **Reddit**
+  - Add **Feed follows swiped posts** to keep the feed on the last viewed post after swiping between posts
+  - Fix community feeds not snapping when **Snap feed scrolling** is enabled
+  - Skip disabled restart-required patches at startup for faster launch
+
 ## 5.2.00
 
 - **YouTube**

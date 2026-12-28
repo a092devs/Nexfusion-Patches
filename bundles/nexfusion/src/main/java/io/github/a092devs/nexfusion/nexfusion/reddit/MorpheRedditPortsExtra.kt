@@ -790,3 +790,138 @@ val CopyText = patch(
         PatcherLog.info { "Reddit: CopyText hooks registered" }
     }.onFailure { PatcherLog.error(it) { "Reddit: CopyText hook failed" } }
 }
+
+private object PostDetailPageToStringFingerprint : Fingerprint(
+    name = "toString",
+    returnType = "Ljava/lang/String;",
+    filters = listOf(
+        string("PostDetailPage(linkId="),
+        string(", basePostId="),
+        fieldAccess(
+            opcode = Opcode.IGET_OBJECT,
+            definingClass = "this",
+            type = "Ljava/lang/String;",
+            location = MatchAfterWithin(5),
+        ),
+    ),
+)
+
+private object PostDetailPagerPageSelectedFingerprint : Fingerprint(
+    definingClass = "Lcom/reddit/frontpage/presentation/listing/linkpager/refactor/PostDetailPagerScreen;",
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
+    returnType = "V",
+    parameters = listOf(
+        "Lcom/reddit/frontpage/presentation/listing/linkpager/refactor/PostDetailPagerScreen;",
+        "I",
+    ),
+    filters = listOf(
+        fieldAccess(
+            opcode = Opcode.IPUT_OBJECT,
+            definingClass = "Lcom/reddit/frontpage/presentation/listing/linkpager/refactor/PostDetailPagerScreen;",
+            type = "Ljava/lang/String;",
+        ),
+        fieldAccess(
+            opcode = Opcode.SGET_OBJECT,
+            definingClass = "Lcom/reddit/domain/model/SwipeDirection;",
+        ),
+    ),
+)
+
+val FeedFollowsSwipedPosts = patch(
+    name = "Feed follows swiped posts",
+    description = "Adds an option to show the last viewed post in the feed after swiping between posts, instead of the post that was opened first.",
+    use = false,
+) {
+    runCatching {
+        val rememberMethod = ::rememberOpenedPostMethod.method
+        val providerCls = rememberMethod.declaringClass
+        val wrapperField = providerCls.declaredFields.firstOrNull { f ->
+            f.type != String::class.java && runCatching { f.type.getDeclaredConstructor(String::class.java) }.isSuccess
+        }?.apply { isAccessible = true } ?: return@patch
+        val wrapperCls = wrapperField.type
+        val wrapperCtor = wrapperCls.getDeclaredConstructor(String::class.java).apply { isAccessible = true }
+
+        val flowField = providerCls.declaredFields.firstOrNull { f ->
+            f.type != wrapperCls && f.type.methods.any { m -> m.name == "tryEmit" && m.parameterCount == 1 }
+        }?.apply { isAccessible = true }
+        val emitMethod = flowField?.type?.methods?.firstOrNull {
+            it.name == "tryEmit" && it.parameterCount == 1
+        }?.apply { isAccessible = true }
+
+        val pageCls = PostDetailPageToStringFingerprint.method.declaringClass
+        val stringFields = pageCls.declaredFields.filter { it.type == String::class.java }
+        val basePostIdField = (stringFields.getOrNull(1) ?: stringFields.firstOrNull())
+            ?.apply { isAccessible = true } ?: return@patch
+
+        val pageSelectedMethod = PostDetailPagerPageSelectedFingerprint.method
+        val screenCls = pageSelectedMethod.parameterTypes[0]
+        val linkIdField = screenCls.declaredFields.firstOrNull { it.type == String::class.java }
+            ?.apply { isAccessible = true } ?: return@patch
+        val pageField = screenCls.declaredFields.firstOrNull { it.type == pageCls }
+            ?.apply { isAccessible = true } ?: return@patch
+
+        fun makeProvider(target: Any): app.morphe.extension.reddit.patches.FeedFollowSwipePatch.OpenedPostProvider =
+            object : app.morphe.extension.reddit.patches.FeedFollowSwipePatch.OpenedPostProvider {
+                override fun patch_setOpenedPost(postId: String?) {
+                    if (postId == null) return
+                    runCatching {
+                        val wrapper = wrapperCtor.newInstance(postId)
+                        wrapperField.set(target, wrapper)
+                    }
+                }
+
+                override fun patch_applyOpenedPost() {
+                    if (flowField == null || emitMethod == null) return
+                    runCatching {
+                        val flow = flowField.get(target) ?: return@runCatching
+                        val wrapper = wrapperField.get(target)
+                        emitMethod.invoke(flow, wrapper)
+                    }
+                }
+            }
+
+        XposedBridge.hookMethod(
+            rememberMethod,
+            object : XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    val target = param.thisObject ?: return
+                    val id = param.args.getOrNull(0) as? String
+                    app.morphe.extension.reddit.patches.FeedFollowSwipePatch.onPostOpened(
+                        makeProvider(target),
+                        id,
+                    )
+                }
+            },
+        )
+
+        XposedBridge.hookAllConstructors(
+            screenCls,
+            object : XC_MethodHook() {
+                override fun afterHookedMethod(param: MethodHookParam) {
+                    val screen = param.thisObject ?: return
+                    val args = param.args.firstOrNull { it is android.os.Bundle } as? android.os.Bundle
+                    app.morphe.extension.reddit.patches.FeedFollowSwipePatch.onPagerCreated(screen, args)
+                }
+            },
+        )
+
+        XposedBridge.hookMethod(
+            pageSelectedMethod,
+            object : XC_MethodHook() {
+                override fun afterHookedMethod(param: MethodHookParam) {
+                    val screen = param.args.getOrNull(0) ?: return
+                    val linkId = linkIdField.get(screen) as? String ?: return
+                    val pageObj = pageField.get(screen) ?: return
+                    val basePostId = basePostIdField.get(pageObj) as? String ?: return
+                    val postPage = app.morphe.extension.reddit.patches.FeedFollowSwipePatch.PostPage { basePostId }
+                    app.morphe.extension.reddit.patches.FeedFollowSwipePatch.onPageSelected(
+                        screen,
+                        postPage,
+                        linkId,
+                    )
+                }
+            },
+        )
+        PatcherLog.info { "Reddit: FeedFollowsSwipedPosts hooks registered" }
+    }.onFailure { PatcherLog.error(it) { "Reddit: FeedFollowsSwipedPosts hook failed" } }
+}
