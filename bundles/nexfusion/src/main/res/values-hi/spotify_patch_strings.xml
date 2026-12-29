@@ -7,7 +7,7 @@
     <string name="patch_name_disable_ad_breaks">ऐड ब्रेक्स बंद करें</string>
     <string name="patch_desc_disable_ad_breaks">गानों के बीच आने वाले ऐड स्लॉट बंद करता है। एक्सपेरिमेंटल।</string>
     <string name="patch_name_fix_third_party_launchers_widgets">थर्ड-पार्टी लॉन्चर विजेट ठीक करें</string>
-    <string name="patch_desc_fix_third_party_launchers_widgets">Spotify विजेट को थर्ड-पार्टी लॉन्चर में जोड़ने की सुविधा देता है।</string>
+    <string name="patch_desc_fix_third_party_launchers_widgets">Spotify विजेट को थर्ड-पार्टी लॉन्चर में ऐड करने देता है।</string>
     <string name="patch_name_hide_ad_sections">ऐड सेक्शन छुपाएं</string>
     <string name="patch_desc_hide_ad_sections">होम, सर्च और नाउ प्लेइंग पेजों से ब्रांड ऐड सेक्शन हटाता है।</string>
     <string name="patch_name_hide_ad_views">ऐड बैनर छुपाएं</string>

@@ -94,6 +94,15 @@ val GboardUnifiedPatch = patch(
     use = true,
 ) {
     val ctx = appContext
+    val sp = ctx.getSharedPreferences("nexfusion_gboard_prefs", Context.MODE_PRIVATE)
+    if (io.github.a092devs.nexfusion.nexfusion.common.SafeModeGuard.isSafeMode("gboard")) {
+        return@patch
+    }
+    io.github.a092devs.nexfusion.nexfusion.common.SafeModeGuard.attach(
+        context = ctx,
+        namespace = "gboard",
+        appPrefs = sp,
+    ) {}
 
     // 1. Seed one-time opt-in preferences so AI Writing Tools, Rambler & Clipboard appear enabled
     //    without hooking SharedPreferencesImpl globally (keeps Google Translate unaffected).
@@ -139,6 +148,53 @@ val GboardUnifiedPatch = patch(
     GboardEffects.install(classLoader)
 }
 
-val GboardPatches = arrayOf(
-    GboardUnifiedPatch,
-)
+private val gboardCoreInstalled = java.util.concurrent.atomic.AtomicBoolean(false)
+
+private fun ensureGboardCore(patchExecutor: io.github.a092devs.nexfusion.PatchExecutor) {
+    val ctx = patchExecutor.appContext
+    val classLoader = patchExecutor.classLoader
+    val sp = ctx.getSharedPreferences("nexfusion_gboard_prefs", Context.MODE_PRIVATE)
+    if (io.github.a092devs.nexfusion.nexfusion.common.SafeModeGuard.isSafeMode("gboard")) return
+    io.github.a092devs.nexfusion.nexfusion.common.SafeModeGuard.attach(
+        context = ctx,
+        namespace = "gboard",
+        appPrefs = sp,
+    ) {}
+    if (!gboardCoreInstalled.compareAndSet(false, true)) return
+
+    seedOptInPrefs(ctx)
+    if (android.os.Build.VERSION.SDK_INT >= 24) {
+        runCatching {
+            ctx.createDeviceProtectedStorageContext()?.let(::seedOptInPrefs)
+        }
+    }
+    GboardSettingsHook.install(classLoader)
+    GboardFlagEngine.register(patchExecutor, GboardPrefs.activeFlags(ctx))
+    GboardCalculator.install(classLoader)
+    GboardTextShortcuts.install(classLoader)
+    GboardTypingStats.install(classLoader)
+    GboardEffects.install(classLoader)
+}
+
+private fun gboardTogglePatch(spec: GboardPrefs.ToggleSpec) = patch(
+    name = spec.title,
+    description = spec.summary,
+    use = false,
+) {
+    ensureGboardCore(this)
+    if (io.github.a092devs.nexfusion.nexfusion.common.SafeModeGuard.isSafeMode("gboard")) return@patch
+    val ctx = appContext
+    when (spec.key) {
+        "ai_writing_tools" -> GboardWritingToolsHook.install(this)
+        "remove_translate_limit" -> GboardRuntimeHooks.installRemoveTranslateLimit(classLoader)
+        "extended_clipboard" -> GboardRuntimeHooks.installExtendedClipboardRetention(this)
+        "clean_clipboard_links" -> GboardRuntimeHooks.installCleanClipboardLinks(classLoader)
+        "amoled_dark" -> GboardRuntimeHooks.installAmoledDark(classLoader)
+        "zero_bottom_inset" -> GboardRuntimeHooks.installZeroBottomInset(classLoader)
+    }
+    if (spec.flags.isNotEmpty()) {
+        GboardFlagEngine.register(this, spec.flags)
+    }
+}
+
+val GboardPatches = arrayOf(GboardUnifiedPatch)

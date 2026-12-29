@@ -6,6 +6,19 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.2.03
+
+- **Safety & Stability**
+  - **Safe Mode & Crash Recovery**: Detects repeated startup crashes, auto-undoes the last changed toggle, saves a working snapshot, and shows a dynamically themed recovery popup
+- **YouTube** (`morphe-patches` `v2.9.0-dev.6`)
+  - **SponsorBlock**: View and undo segment votes
+  - **Liquid Glass**: Home feed top bar option
+  - Fixed Create a Short / Upload with swapped Create button
+- **YouTube Music**
+  - Updated third-party lyrics options
+- **Reddit**
+  - Grouped appearance settings on one page
+
 ## 5.2.02
 
 - **Upstream (`morphe-patches` `dev`)**: Merged latest upstream changes (`v2.9.0-dev.4`) and translations

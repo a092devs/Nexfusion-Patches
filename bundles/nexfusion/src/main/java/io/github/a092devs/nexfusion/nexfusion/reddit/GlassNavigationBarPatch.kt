@@ -42,6 +42,12 @@ private class ModifierAdapter(var raw: Any) : ComposeUtils.Modifier {
 
     override fun patch_graphicsLayer(block: Function1<*, *>): Any = this
 
+    override fun patch_onGloballyPositioned(callback: Function1<*, *>?): Any = this
+
+    override fun patch_wrapContentHeight(alignmentBias: Float, unbounded: Boolean): Any = this
+
+    override fun patch_requiredHeight(heightDp: Float): Any = this
+
     override fun patch_then(other: Any): Any =
         bridge.thenMethod?.let { m -> bridge.wrapModifier(m.invoke(raw, unwrapModifier(other))!!) } ?: this
 }

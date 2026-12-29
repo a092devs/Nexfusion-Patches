@@ -24,6 +24,9 @@ private val YouTubeMorphePatches = patch(
 ) {
     val ytExt = YouTubePatches.first()
     dependsOn(ytExt)
+    if (io.github.a092devs.nexfusion.nexfusion.common.SafeModeGuard.attachMorphe(appContext, "youtube")) {
+        return@patch
+    }
     val s = app.morphe.extension.youtube.settings.Settings::class.java
     val skipNames = buildSet {
         if (!app.morphe.extension.youtube.settings.Settings.UNCENSOR_THUMBNAILS.get()) {
@@ -56,6 +59,9 @@ private val YTMusicMorphePatches = patch(
 ) {
     val ytMusicExt = YTMusicPatches.first()
     dependsOn(ytMusicExt)
+    if (io.github.a092devs.nexfusion.nexfusion.common.SafeModeGuard.attachMorphe(appContext, "ytmusic")) {
+        return@patch
+    }
     val skipNames = buildSet {
         if (!app.morphe.extension.music.settings.Settings.PAUSE_WHEN_MUTED.get()) {
             add("Pause when muted")
@@ -78,6 +84,9 @@ private val RedditMorphePatches = patch(
 ) {
     val redditExt = RedditPatches.first()
     dependsOn(redditExt)
+    if (io.github.a092devs.nexfusion.nexfusion.common.SafeModeGuard.attachMorphe(appContext, "reddit")) {
+        return@patch
+    }
     val skipNames = buildSet {
         if (!app.morphe.extension.reddit.settings.Settings.DISABLE_MODERN_HOME.get()) {
             add("Disable modern home")

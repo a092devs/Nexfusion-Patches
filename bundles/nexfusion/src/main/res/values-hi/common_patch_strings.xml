@@ -15,7 +15,7 @@
     <string name="patch_name_block_telemetry_trackers">टेलीमेट्री और ट्रैकर्स ब्लॉक करें</string>
     <string name="patch_desc_block_telemetry_trackers">Braze, Sentry, Google Ads, Crashlytics और Firebase Analytics एंडपॉइंट्स को रीडायरेक्ट करता है।</string>
     <string name="patch_name_block_tracking">ट्रैकिंग ब्लॉक करें</string>
-    <string name="patch_desc_block_tracking">ज़्यादातर LinkedIn एनालिटिक्स इवेंट्स को भेजे जाने से रोकता है। अपस्ट्रीम की तरह डिफ़ॉल्ट रूप से बंद रहता है।</string>
+    <string name="patch_desc_block_tracking">ज़्यादातर LinkedIn एनालिटिक्स इवेंट्स भेजे जाने से रोकता है। अपस्ट्रीम की तरह डिफ़ॉल्ट से बंद रहता है।</string>
     <string name="patch_name_block_update_screen">अपडेट स्क्रीन ब्लॉक करें</string>
     <string name="patch_desc_block_update_screen">पुराने ऐप वाली स्क्रीन को ब्लॉक करता है और ऐप खोलने पर आने वाले इन-ऐप अपडेट प्रॉम्प्ट्स को रोकता है।</string>
     <string name="patch_name_change_start_page">स्टार्ट पेज बदलें</string>
@@ -57,7 +57,7 @@
     <string name="patch_name_enable_debugging">डीबगिंग ऑन करें</string>
     <string name="patch_desc_enable_debugging">डीबगिंग करने और Morphe लॉग्स को क्लिपबोर्ड पर एक्सपोर्ट करने के ऑप्शंस जोड़ता है।</string>
     <string name="patch_name_expand_posts">पोस्ट्स पूरा दिखाएं</string>
-    <string name="patch_desc_expand_posts">\'...see more\' पर टैप किए बिना ही पोस्ट्स को डिफ़ॉल्ट रूप से पूरा खोलकर दिखाता है।</string>
+    <string name="patch_desc_expand_posts">\'...see more\' पर टैप किए बिना पोस्ट्स को डिफ़ॉल्ट से पूरा खोलकर दिखाता है।</string>
     <string name="patch_name_extensionhook">ExtensionHook</string>
     <string name="patch_name_feed_filters">फ़ीड फ़िल्टर्स</string>
     <string name="patch_desc_feed_filters">सेलिब्रेशन, जॉब कार्ड, रीपोस्ट, वीडियो, रिएक्शन काउंट, AI कोच प्रॉम्प्ट, पज़ल गेम, रिकमेंडेशन और नए पोस्ट पिल्स को फ़िल्टर करता है।</string>
@@ -208,7 +208,7 @@
     <string name="patch_name_revenge_fonts">Revenge फ़ॉन्ट्स</string>
     <string name="patch_desc_revenge_fonts">Revenge (fonts.json) के ज़रिए कस्टम Discord फ़ॉन्ट्स ऑन करता है।</string>
     <string name="patch_name_revenge_system_colors">Revenge सिस्टम कलर्स</string>
-    <string name="patch_desc_revenge_system_colors">Revenge थीम्स के लिए Android 12+ Material You डायनामिक कलर्स उपलब्ध कराता है।</string>
+    <string name="patch_desc_revenge_system_colors">Revenge थीम्स के लिए Android 12+ Material You डायनामिक कलर्स देता है।</string>
     <string name="patch_name_fix_repackaged_resources">रीपैकेज्ड रिसोर्सेस ठीक करें</string>
     <string name="patch_desc_fix_repackaged_resources">जब Discord रीपैकेज किया जाता है तो Resources.getIdentifier पैकेज लुकअप को com.discord पर रीराइट करता है।</string>
     <string name="patch_name_enable_developer_support">डेवलपर सपोर्ट ऑन करें</string>
@@ -259,6 +259,6 @@
     <string name="patch_desc_fix_offline_playback_loop">ऑफ़लाइन प्लेबैक के दौरान बार-बार रीट्राई होने, स्टेट डीसिंक और सेलुलर पॉज़ लूप की दिक्कत ठीक करता है।</string>
     <string name="patch_name_force_system_language">सिस्टम भाषा लागू करें</string>
     <string name="patch_desc_force_system_language">Morphe पैच के टेक्स्ट और डायलॉग को डिवाइस की सिस्टम भाषा उपयोग करने के लिए बाध्य करता है।</string>
-    <string name="patch_name_enable_morphe_patches">Morphe पैच सक्षम करें</string>
-    <string name="patch_desc_enable_morphe_patches">इस ऐप के लिए सभी Morphe पैच सक्षम करता है। व्यक्तिगत सुविधाओं को ऐप की Morphe सेटिंग्स में टॉगल किया जा सकता है।</string>
+    <string name="patch_name_enable_morphe_patches">Morphe पैचेस चालू करें</string>
+    <string name="patch_desc_enable_morphe_patches">इस ऐप के लिए सभी Morphe पैचेस चालू करता है। अलग-अलग फ़ीचर्स को ऐप की Morphe सेटिंग्स में टॉगल किया जा सकता है।</string>
 </resources>

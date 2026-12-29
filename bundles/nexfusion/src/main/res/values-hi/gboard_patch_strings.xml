@@ -43,7 +43,7 @@
     <string name="patch_name_signature_verification_bypass">सिग्नेचर चेक बाईपास</string>
     <string name="patch_desc_signature_verification_bypass">Google Play सर्विसेज़ और ऑफ़लाइन स्पीच/AI मॉडल्स के लिए इंटरनल सिग्नेचर चेक को बाईपास करता है।</string>
     <string name="patch_name_smart_auto_correction_fast_learning">स्मार्ट ऑटो-करेक्शन &amp; तेज़ लर्निंग</string>
-    <string name="patch_desc_smart_auto_correction_fast_learning">ऑटो-करेक्शन की एक्यूरेसी बढ़ाता है, बैकस्पेस दबाने पर ऑटो-करेक्ट शब्दों को वापस बदलने की सुविधा देता है और यूज़र टाइपिंग हिस्ट्री से तेज़ी से सीखता है।</string>
+    <string name="patch_desc_smart_auto_correction_fast_learning">ऑटो-करेक्शन की एक्यूरेसी बढ़ाता है, बैकस्पेस दबाने पर ऑटो-करेक्टेड वर्ड्स वापस बदलने देता है और यूज़र टाइपिंग हिस्ट्री से तेज़ी से सीखता है।</string>
     <string name="patch_name_smart_compose_autocompletion">स्मार्ट कंपोज़ ऑटोकम्प्लीट</string>
     <string name="patch_desc_smart_compose_autocompletion">सभी इनपुट फ़ील्ड में इन-लाइन प्रेडिक्टिव टेक्स्ट कम्प्लीशन, घोस्ट टेक्स्ट और इनलाइन सुझाव चालू करता है।</string>
     <string name="patch_name_split_keyboard_on_all_devices">सभी डिवाइसेज़ पर स्प्लिट कीबोर्ड</string>
