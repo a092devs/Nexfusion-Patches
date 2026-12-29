@@ -6,6 +6,14 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.2.04
+
+- **YouTube** (`morphe-patches` `dev`)
+  - Added an **Open channel** shortcut to the feed video menu
+  - Added source language selection for **Yandex Voice Over Translation**
+  - Disabled the **You** tab icon setting when the You button is in the toolbar
+  - Removed non-YouTube **"Open by default"** links (`myaccount.google.com` and `oauth-redirect.googleusercontent.com`) from MicroG support
+
 ## 5.2.03
 
 - **Safety & Stability**
