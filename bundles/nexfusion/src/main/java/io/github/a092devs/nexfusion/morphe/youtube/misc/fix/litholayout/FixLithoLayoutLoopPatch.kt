@@ -77,26 +77,8 @@ internal val FixLithoLayoutLoop = patch(
         }
     }
 
-    runCatching {
-        val unmountItemsField = ::unmountItemsFieldRef.field.apply { isAccessible = true }
-        val unmountViewField = ::unmountViewFieldRef.field.apply { isAccessible = true }
-        RecyclerBinderUnmountFingerprint.hookMethod {
-            before { param ->
-                val binder = param.thisObject ?: return@before
-                val listProxy = object : FixLithoLayoutLoopPatch.LithoList {
-                    override fun patch_isMeasuring(): Boolean = false
-                    override fun patch_getView(): android.support.v7.widget.RecyclerView? =
-                        unmountViewField.get(binder) as? android.support.v7.widget.RecyclerView
-                    override fun patch_releaseItems() {
-                        @Suppress("UNCHECKED_CAST")
-                        val items = unmountItemsField.get(binder) as? MutableList<Any?> ?: return
-                        items.clear()
-                    }
-                }
-                FixLithoLayoutLoopPatch.releaseItems(listProxy)
-            }
-        }
-    }
+    // Note: Do not clear unmountItemsField in RecyclerBinderUnmount before unmount runs;
+    // clearing hsv.b to length 0 causes IndexOutOfBoundsException in RecyclerBinder.removeRangeAt (hsv.N).
 
     if (is_21_15_or_greater) {
         runCatching {

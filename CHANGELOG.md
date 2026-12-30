@@ -6,6 +6,11 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.2.06
+
+- **YouTube**
+  - **Fix Video Playback & Activity Pause Crash:** Fixed an `IndexOutOfBoundsException` (`ArrayList.remove` on an empty `RecyclerBinder` items list in `FixLithoLayoutLoopPatch`) that caused YouTube to force-close when playing videos or pausing `HomeActivity`.
+
 ## 5.2.05
 
 - **Safety & Stability**
