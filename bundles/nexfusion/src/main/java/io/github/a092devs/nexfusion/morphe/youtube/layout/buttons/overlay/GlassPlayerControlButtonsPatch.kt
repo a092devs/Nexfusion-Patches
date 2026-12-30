@@ -82,6 +82,48 @@ val GlassPlayerControlButtons = patch(
         PatcherLog.info(it) { "GlassPlayerControlButtons: QuickActionsElementSyntheticFingerprint skipped" }
     }
 
+    // Track video cover and miniplayer end-screen thumbnail views for glass blur.
+    runCatching {
+        val miniThumbId = appContext.resources.getIdentifier("mini_thumbnail", "id", appContext.packageName)
+        if (miniThumbId != 0) {
+            val miniplayerEndScreenFp = Fingerprint(
+                returnType = "Landroid/view/View;",
+                parameters = listOf("Landroid/content/Context;"),
+                filters = listOf(resourceLiteral(ResourceType.ID, "mini_thumbnail")),
+            )
+            miniplayerEndScreenFp.hookMethod {
+                after { param ->
+                    val root = param.result as? View ?: return@after
+                    val thumb = root.findViewById<android.widget.ImageView>(miniThumbId) ?: return@after
+                    GlassPlayerControlsPatch.onVideoCoverCreated(thumb)
+                }
+            }
+        }
+        val videoCoverFp = Fingerprint(
+            returnType = "Landroid/view/View;",
+            parameters = listOf("Landroid/content/Context;"),
+            filters = listOf(
+                io.github.a092devs.nexfusion.morphe.methodCall(
+                    definingClass = "Lcom/google/android/apps/youtube/app/player/overlay/SizeAdjustableOverlayWrapperLayout;",
+                    name = "<init>",
+                ),
+                io.github.a092devs.nexfusion.morphe.methodCall(smali = "Landroid/widget/ImageView;->setBackgroundColor(I)V"),
+            ),
+        )
+        val setScaleType = android.widget.ImageView::class.java.getMethod(
+            "setScaleType",
+            android.widget.ImageView.ScaleType::class.java,
+        )
+        videoCoverFp.hookMethod(io.github.a092devs.nexfusion.scopedHook(setScaleType) {
+            after { param ->
+                val iv = param.thisObject as? android.widget.ImageView ?: return@after
+                GlassPlayerControlsPatch.onVideoCoverCreated(iv)
+            }
+        })
+    }.onFailure {
+        PatcherLog.info(it) { "GlassPlayerControlButtons: VideoCover hook skipped" }
+    }
+
     runCatching {
         val heatMarkerClass = classLoader.loadClass(
             "com.google.android.libraries.youtube.player.features.markers.HeatMarkerView"
@@ -100,6 +142,14 @@ val GlassPlayerControlButtons = patch(
             android.graphics.Paint::class.java,
         )
         val onDraw = heatMarkerClass.getDeclaredMethod("onDraw", android.graphics.Canvas::class.java)
+        io.github.a092devs.nexfusion.compat.XposedBridge.hookMethod(
+            onDraw,
+            object : io.github.a092devs.nexfusion.compat.XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    (param.thisObject as? View)?.let { GlassPlayerControlsPatch.onDrawHeatmap(it) }
+                }
+            },
+        )
         io.github.a092devs.nexfusion.compat.XposedBridge.hookMethod(
             onDraw,
             io.github.a092devs.nexfusion.scopedHook(

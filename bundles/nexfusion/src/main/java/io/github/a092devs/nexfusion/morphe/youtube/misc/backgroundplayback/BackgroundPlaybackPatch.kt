@@ -3,8 +3,16 @@ package io.github.a092devs.nexfusion.morphe.youtube.misc.backgroundplayback
 import app.morphe.extension.youtube.patches.BackgroundPlaybackPatch
 import io.github.a092devs.nexfusion.compat.XC_MethodReplacement.returnConstant
 import io.github.a092devs.nexfusion.hookMethod
+import io.github.a092devs.nexfusion.morphe.Fingerprint
+import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterImmediately
+import io.github.a092devs.nexfusion.morphe.Opcode
+import io.github.a092devs.nexfusion.morphe.fieldAccess
+import io.github.a092devs.nexfusion.morphe.findFieldDirect
+import io.github.a092devs.nexfusion.morphe.methodCall
+import io.github.a092devs.nexfusion.morphe.opcode
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
+import io.github.a092devs.nexfusion.morphe.string
 import io.github.a092devs.nexfusion.morphe.youtube.insertLiteralOverride
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playercontrols.disableNewPlayerControlsFeatureFlag
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.VersionCheck
@@ -110,4 +118,91 @@ val BackgroundPlayback = patch(
                 }
             }
     }
+
+    if (is_21_15_or_greater) {
+        insertLiteralOverride(45673165L, BackgroundPlaybackPatch::isMediaSessionUpdaterUsingPlayerEvents)
+        insertLiteralOverride(45728291L, BackgroundPlaybackPatch::isShortsMediaSessionControlsAllowed)
+        insertLiteralOverride(45737166L, BackgroundPlaybackPatch::isMediaSessionUpdateBatchingAllowed)
+        insertLiteralOverride(45740757L, BackgroundPlaybackPatch::isMediaSessionUpdateBatchingAllowed)
+        runCatching {
+            ShortsBackgroundServiceFingerprint.hookMethod {
+                after { param ->
+                    val allowed = param.result as? Boolean ?: return@after
+                    param.result = BackgroundPlaybackPatch.isShortsBackgroundServiceAllowed(allowed)
+                }
+            }
+        }
+        runCatching {
+            io.github.a092devs.nexfusion.morphe.Fingerprint(
+                definingClass = "Lcom/google/android/apps/youtube/app/watchwhile/MainActivity;",
+                name = "onStart",
+                returnType = "V",
+                parameters = listOf(),
+            ).hookMethod {
+                before { BackgroundPlaybackPatch.onMainActivityStarted() }
+            }
+        }
+        insertLiteralOverride(45621798L, BackgroundPlaybackPatch::isShortsListenersKept)
+        runCatching {
+            MediaSessionImagesLoadedFingerprint.hookMethod {
+                before { param ->
+                    if (BackgroundPlaybackPatch.isMediaSessionImageOfShort()) {
+                        param.result = null
+                    }
+                }
+            }
+        }
+        runCatching {
+            val playWhenReadyField = ::bgPlayWhenReadyField.field.apply { isAccessible = true }
+            PlayerLoadVideoFingerprint.hookMethod {
+                before { param ->
+                    val player = param.thisObject ?: return@before
+                    val current = playWhenReadyField.getBoolean(player)
+                    val allowed = BackgroundPlaybackPatch.isPlaybackStartAllowed(player, current)
+                    if (allowed != current) {
+                        playWhenReadyField.setBoolean(player, allowed)
+                    }
+                }
+            }
+        }
+    }
+
+    runCatching {
+        ShortsBackgroundServiceFingerprint.hookMethod {
+            before {
+                BackgroundPlaybackPatch.isShortPlayingInBackground()
+            }
+        }
+    }
+}
+
+private object PlayerSetPlayWhenReadyFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf("Z", "Z"),
+    filters = listOf(
+        fieldAccess(opcode = Opcode.IGET_BOOLEAN, type = "Z"),
+        fieldAccess(opcode = Opcode.IPUT_BOOLEAN, type = "Z"),
+        opcode(Opcode.IF_EQZ, location = MatchAfterImmediately()),
+        opcode(Opcode.CONST_4, location = MatchAfterImmediately()),
+        fieldAccess(opcode = Opcode.IPUT_BOOLEAN, type = "Z", location = MatchAfterImmediately()),
+        methodCall(
+            definingClass = "Landroidx/media3/exoplayer/ExoPlayer;",
+            returnType = "V",
+            parameters = listOf("Z")
+        )
+    )
+)
+
+private object PlayerLoadVideoFingerprint : Fingerprint(
+    returnType = "L",
+    parameters = listOf("L"),
+    filters = listOf(
+        string("loadVideo."),
+        fieldAccess(opcode = Opcode.IPUT_BOOLEAN, type = "Z"),
+        methodCall(opcode = Opcode.INVOKE_VIRTUAL, returnType = "V", parameters = listOf("L"), location = MatchAfterImmediately())
+    )
+)
+
+private val bgPlayWhenReadyField = findFieldDirect {
+    PlayerSetPlayWhenReadyFingerprint.instructionMatches.first().instruction.fieldRef!!
 }

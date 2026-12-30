@@ -38,9 +38,13 @@ var is_21_07_or_greater : Boolean = false
     private set
 var is_21_11_or_greater : Boolean = false
     private set
+var is_21_12_or_greater : Boolean = false
+    private set
 var is_21_15_or_greater : Boolean = false
     private set
 var is_21_18_or_greater : Boolean = false
+    private set
+var is_21_19_or_greater : Boolean = false
     private set
 var is_21_21_or_greater : Boolean = false
     private set
@@ -110,8 +114,10 @@ val VersionCheck = patch {
     is_21_05_or_greater = isEqualsOrGreaterThan("21.05.000")
     is_21_07_or_greater = isEqualsOrGreaterThan("21.07.000")
     is_21_11_or_greater = isEqualsOrGreaterThan("21.11.000")
+    is_21_12_or_greater = isEqualsOrGreaterThan("21.12.000")
     is_21_15_or_greater = isEqualsOrGreaterThan("21.15.000")
     is_21_18_or_greater = isEqualsOrGreaterThan("21.18.000")
+    is_21_19_or_greater = isEqualsOrGreaterThan("21.19.000")
     is_21_21_or_greater = isEqualsOrGreaterThan("21.21.00")
     is_21_23_or_greater = isEqualsOrGreaterThan("21.23.000")
     is_21_26_or_greater = isEqualsOrGreaterThan("21.26.000")

@@ -128,12 +128,12 @@ val DisableDislikeRedirection = patch(
     try {
         hookSkipTarget(NotificationLikeButtonOnClickListenerFingerprint, ::notifSkipMethodRef.method)
     } catch (t: Throwable) {
-        Logger.printException({ "DisableDislikeRedirection: Notification hook failed" }, t)
+        Logger.printInfo { "DisableDislikeRedirection: Notification hook failed" + ": " + t.message }
     }
 
     try {
         hookSkipTarget(DislikeSkipToNextFingerprint, ::dislikeSkipMethodRef.method)
     } catch (t: Throwable) {
-        Logger.printException({ "DisableDislikeRedirection: DislikeSkipToNext hook failed" }, t)
+        Logger.printInfo { "DisableDislikeRedirection: DislikeSkipToNext hook failed" + ": " + t.message }
     }
 }

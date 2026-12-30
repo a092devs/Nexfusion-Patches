@@ -25,6 +25,7 @@ import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.Prefe
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.TextPreference
 import io.github.a092devs.nexfusion.morphe.string
+import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_35_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.request.addBuildRequestBodyHook
 import io.github.a092devs.nexfusion.morphe.youtube.misc.request.buildRequestPatch
 import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.PreferenceScreen
@@ -600,4 +601,91 @@ val SpoofVideoStreams = patch(
             }
         }
     }
+
+    if (is_21_35_or_greater) {
+        runCatching {
+            listOf(
+                ::softwareAv1FeatureFlagMethod to { orig: Any -> YouTubeSpoofVideoStreamsPatch.useSoftwareAv1(orig as Boolean) },
+                ::softwareAv1MaxSizeMethod to { orig: Any -> YouTubeSpoofVideoStreamsPatch.getSoftwareAv1MaxSize(orig as Int) },
+                ::softwareAv1AppConfigMethod to { orig: Any -> YouTubeSpoofVideoStreamsPatch.useSoftwareAv1(orig as Boolean) },
+            ).forEach { (methodProp, transform) ->
+                methodProp.hookMethod {
+                    after { param ->
+                        val orig = param.result ?: return@after
+                        param.result = transform(orig)
+                    }
+                }
+            }
+
+            // Only the config of the video is changed, which is the first boolean field read.
+            val firstBoolField = ::softwareAv1VideoConfigBoolField.field.apply { isAccessible = true }
+            ::softwareAv1VideoConfigMethod.hookMethod {
+                before { param ->
+                    val target = param.thisObject ?: return@before
+                    val orig = firstBoolField.getBoolean(target)
+                    val updated = YouTubeSpoofVideoStreamsPatch.useSoftwareAv1(orig)
+                    if (updated != orig) {
+                        firstBoolField.setBoolean(target, updated)
+                    }
+                }
+            }
+
+            // Note: Do not hook Integer.valueOf(int) via Xposed/LSPosed; boxing MethodHookParam.args
+            // invokes Integer.valueOf(int) inside the hook dispatcher and causes StackOverflowError.
+        }.onFailure {
+            PatcherLog.info(it) { "SpoofVideoStreams: Software AV1 hook skipped" }
+        }
+    }
 }
+
+private val softwareAv1FeatureFlagMethod = findMethodDirect {
+    SoftwareAv1ConditionsFingerprint.instructionMatches[1].instruction.methodRef!!
+}
+
+private val softwareAv1MaxSizeMethod = findMethodDirect {
+    SoftwareAv1ConditionsFingerprint.instructionMatches[2].instruction.methodRef!!
+}
+
+private val softwareAv1AppConfigMethod = findMethodDirect {
+    SoftwareAv1ConditionsFingerprint.instructionMatches[3].instruction.methodRef!!
+}
+
+private val softwareAv1VideoConfigMethod = findMethodDirect {
+    SoftwareAv1ConditionsFingerprint.instructionMatches.last().instruction.methodRef!!
+}
+
+private val softwareAv1VideoConfigBoolField = findFieldDirect {
+    val m = SoftwareAv1ConditionsFingerprint.instructionMatches.last().instruction.methodRef!!
+    Fingerprint(
+        definingClass = "L" + m.className.replace('.', '/') + ";",
+        name = m.name,
+        returnType = "Z",
+        parameters = emptyList(),
+        filters = listOf(fieldAccess(opcode = Opcode.IGET_BOOLEAN))
+    ).instructionMatches.first().instruction.fieldRef!!
+}
+
+private object SoftwareAv1ConditionsFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf("L", "L", "L", "Ljava/lang/StringBuilder;"),
+    filters = listOf(
+        methodCall(definingClass = "Landroidx/media3/decoder/av1/Dav1dLibrary;", name = "isAvailable"),
+        methodCall(returnType = "Z", parameters = listOf()),
+        methodCall(returnType = "I", parameters = listOf()),
+        methodCall(returnType = "Z", parameters = listOf()),
+        fieldAccess(opcode = Opcode.IGET_BOOLEAN),
+        methodCall(returnType = "Z", parameters = listOf())
+    )
+)
+
+private object SoftwareAv1FrameRateFingerprint : Fingerprint(
+    filters = listOf(
+        literal(45831672L),
+        methodCall(
+            definingClass = "Ljava/lang/Integer;",
+            name = "valueOf",
+            parameters = listOf("I"),
+            location = MatchAfterWithin(12)
+        )
+    )
+)

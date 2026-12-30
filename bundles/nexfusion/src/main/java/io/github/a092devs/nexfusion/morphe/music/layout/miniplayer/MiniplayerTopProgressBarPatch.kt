@@ -59,6 +59,6 @@ val MiniplayerTopProgressBar = patch(
             }
         }
     }.onFailure {
-        Logger.printException({ "MiniplayerTopProgressBar: hook failed" }, it)
+        Logger.printInfo { "MiniplayerTopProgressBar: hook failed" + ": " + it.message }
     }
 }

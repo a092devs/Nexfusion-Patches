@@ -58,6 +58,11 @@ import io.github.a092devs.nexfusion.morphe.youtube.misc.fix.accessibility.FixAcc
 import io.github.a092devs.nexfusion.morphe.youtube.misc.fix.guidecache.FixGuideCache
 import io.github.a092devs.nexfusion.morphe.youtube.misc.fix.imagegradient.FixImageGradientEdges
 import io.github.a092devs.nexfusion.morphe.youtube.misc.fix.litholayout.FixLithoLayoutLoop
+import io.github.a092devs.nexfusion.morphe.youtube.misc.fix.backtoexitgesture.FixBackToExitGesture
+import io.github.a092devs.nexfusion.morphe.youtube.interaction.keyboard.KeyboardShortcuts
+import io.github.a092devs.nexfusion.morphe.youtube.misc.medianotification.MediaNotificationControls
+import io.github.a092devs.nexfusion.morphe.youtube.interaction.commentsearch.CommentSearch
+import io.github.a092devs.nexfusion.morphe.youtube.interaction.loop.LoopCount
 import io.github.a092devs.nexfusion.morphe.youtube.misc.fix.padding.FixPagePadding
 import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.shorts.HideShortsComponents
 import io.github.a092devs.nexfusion.morphe.youtube.layout.shortsactionbuttons.ShortsActionButtons
@@ -93,6 +98,19 @@ import io.github.a092devs.nexfusion.morphe.youtube.video.effects.VideoEffects
 import io.github.a092devs.nexfusion.morphe.youtube.layout.buttons.overlay.GlassPlayerControlButtons
 import io.github.a092devs.nexfusion.morphe.youtube.layout.buttons.overlay.HidePlayerOverlayButtons
 import io.github.a092devs.nexfusion.morphe.youtube.layout.glassmenus.GlassMenus
+import io.github.a092devs.nexfusion.morphe.youtube.layout.snackbar.Snackbar
+import io.github.a092devs.nexfusion.morphe.youtube.layout.topbar.GlassTopBar
+import io.github.a092devs.nexfusion.morphe.youtube.layout.player.fullscreen.DisableFullscreenGestures
+import io.github.a092devs.nexfusion.morphe.youtube.layout.formfactor.ChangeFormFactor
+import io.github.a092devs.nexfusion.morphe.youtube.layout.animations.ForceAnimations
+import io.github.a092devs.nexfusion.morphe.youtube.layout.feedcards.FeedCardLayout
+import io.github.a092devs.nexfusion.morphe.youtube.misc.toolbar.ActionBarMenuHook
+import io.github.a092devs.nexfusion.morphe.youtube.misc.fix.videoactionbar.RestoreOldVideoActionBar
+import io.github.a092devs.nexfusion.morphe.youtube.misc.litho.rendernext.hookRenderNextLayout
+import io.github.a092devs.nexfusion.morphe.youtube.misc.litho.rendernext.hookRenderNextTouch
+import io.github.a092devs.nexfusion.morphe.youtube.misc.litho.rendernext.hookRenderNextBackgroundColor
+import io.github.a092devs.nexfusion.morphe.youtube.misc.litho.rendernext.hookRenderNextImageDraw
+import io.github.a092devs.nexfusion.morphe.shared.misc.proto.hookElement
 import io.github.a092devs.nexfusion.morphe.youtube.video.codecs.DisableVideoCodecs
 import io.github.a092devs.nexfusion.morphe.youtube.video.delay.VideoDelay
 import io.github.a092devs.nexfusion.morphe.youtube.video.quality.VideoQuality
@@ -112,6 +130,8 @@ import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.Prefe
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.TextPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.screenInfoPreferenceCategory
+import io.github.a092devs.nexfusion.morphe.youtube.layout.hide.relatedvideos.HideRelatedVideos
+import io.github.a092devs.nexfusion.morphe.youtube.misc.litho.rendernext.ForceRenderNext
 import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.PreferenceScreen
 import io.github.a092devs.nexfusion.patch
 import org.luckypray.dexkit.wrap.DexMethod
@@ -242,6 +262,27 @@ val ReturnYouTubeDislike = patch(
     io.github.a092devs.nexfusion.morphe.shared.misc.textcomponent.hookSpannableStringOverride { ctx, orig ->
         app.morphe.extension.youtube.patches.ReturnYouTubeDislikePatch.onLithoTextLoaded(ctx, orig)
     }
+
+    if (io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_23_or_greater) {
+        hookRenderNextLayout(
+            app.morphe.extension.youtube.patches.ReturnYouTubeDislikePatch::onRenderNextLayout
+        )
+    }
+
+    hookRenderNextTouch(
+        app.morphe.extension.youtube.patches.ReturnYouTubeDislikePatch::onRenderNextTouch
+    )
+
+    hookRenderNextImageDraw { unit, canvas ->
+        app.morphe.extension.youtube.patches.ReturnYouTubeDislikePatch.isRenderNextImageHidden(unit, canvas)
+    }
+    hookRenderNextBackgroundColor { unit, color ->
+        app.morphe.extension.youtube.patches.ReturnYouTubeDislikePatch.getRenderNextColor(unit, color)
+    }
+
+    hookElement(
+        app.morphe.extension.youtube.patches.ReturnYouTubeDislikeVideoDetailsPatch::addDislikesRow
+    )
 
     runCatching {
         val componentHost = classLoader.loadClass("com.facebook.litho.ComponentHost")
@@ -398,7 +439,7 @@ val DisableHapticFeedback = patch(
         "Failed to haptics vibrate for fine scrubbing." to { app.morphe.extension.youtube.patches.DisableHapticFeedbackPatch.disablePreciseSeekingVibrate() },
         "Failed to execute seek undo haptics vibrate." to { app.morphe.extension.youtube.patches.DisableHapticFeedbackPatch.disableSeekUndoVibrate() },
         "Failed to haptics vibrate for video zoom" to { app.morphe.extension.youtube.patches.DisableHapticFeedbackPatch.disableZoomVibrate() },
-        "Failed to easy seek haptics vibrate." to { app.morphe.extension.youtube.settings.Settings.DISABLE_HAPTIC_FEEDBACK_TAP_AND_HOLD.get() },
+        "Failed to easy seek haptics vibrate." to { app.morphe.extension.youtube.patches.DisableHapticFeedbackPatch.disableTapAndHoldVibrate(null) == null },
     )
     for ((marker, check) in hapticsTargets) {
         runCatching {
@@ -512,6 +553,42 @@ val OpenLinksExternally = patch(
             },
         )
     }
+
+    runCatching {
+        val showWebViewFp = io.github.a092devs.nexfusion.morphe.Fingerprint(
+            returnType = "V",
+            strings = listOf("InAppBrowserRenderer missing webview renderer."),
+            filters = listOf(io.github.a092devs.nexfusion.morphe.string("InAppBrowserRenderer is null")),
+        )
+        showWebViewFp.hookMethod {
+            val openMethod = runCatching { ::openInBrowserExternalMethod.method }.getOrNull()
+            before { param ->
+                val open = openMethod ?: return@before
+                for (arg in param.args) {
+                    if (arg == null) continue
+                    val msg = io.github.a092devs.nexfusion.morphe.shared.misc.proto.asBundleMessageLite(arg) ?: continue
+                    val uri = app.morphe.extension.youtube.patches.OpenLinksExternallyPatch.getInAppBrowserLink(msg)
+                    if (uri != null) {
+                        val ctx = app.morphe.extension.shared.Utils.getContext() ?: return@before
+                        val opened = open.invoke(null, ctx, uri) as? Boolean ?: false
+                        if (opened) {
+                            param.result = Unit
+                            return@before
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private val openInBrowserExternalMethod = io.github.a092devs.nexfusion.morphe.findMethodDirect {
+    io.github.a092devs.nexfusion.morphe.Fingerprint(
+        accessFlags = listOf(io.github.a092devs.nexfusion.morphe.AccessFlags.PUBLIC, io.github.a092devs.nexfusion.morphe.AccessFlags.STATIC),
+        parameters = listOf("Landroid/content/Context;", "Landroid/net/Uri;"),
+        returnType = "Z",
+        strings = listOf("android.intent.action.VIEW", "text/html", "Activity not found to view uri"),
+    )()
 }
 
 val YouTubePatches = arrayOf(
@@ -585,6 +662,14 @@ val YouTubePatches = arrayOf(
     VideoEffects,
     DisableDRCAudio,
     GlassMenus,
+    GlassTopBar,
+    DisableFullscreenGestures,
+    ChangeFormFactor,
+    ForceAnimations,
+    FeedCardLayout,
+    ActionBarMenuHook,
+    Snackbar,
+    RestoreOldVideoActionBar,
     HidePlayerOverlayButtons,
     GlassPlayerControlButtons,
     RestoreOldCast,
@@ -611,10 +696,17 @@ val YouTubePatches = arrayOf(
     FixAccessibility,
     FixGuideCache,
     FixLithoLayoutLoop,
+    FixBackToExitGesture,
+    KeyboardShortcuts,
+    MediaNotificationControls,
+    CommentSearch,
+    LoopCount,
     FixPagePadding,
     CopyText,
     DailyLimit,
     ForceSystemLanguage,
+    HideRelatedVideos,
+    ForceRenderNext,
     // make sure settingsHook at end to build preferences
     SettingsHook,
     FeatureOverride

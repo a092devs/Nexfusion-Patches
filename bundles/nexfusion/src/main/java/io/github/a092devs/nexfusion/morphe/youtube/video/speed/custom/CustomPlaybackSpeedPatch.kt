@@ -10,6 +10,7 @@ import io.github.a092devs.nexfusion.morphe.AccessFlags
 import io.github.a092devs.nexfusion.morphe.Fingerprint
 import io.github.a092devs.nexfusion.morphe.Opcode
 import io.github.a092devs.nexfusion.morphe.fieldAccess
+import io.github.a092devs.nexfusion.morphe.findFieldDirect
 import io.github.a092devs.nexfusion.morphe.findMethodDirect
 import io.github.a092devs.nexfusion.morphe.methodCall
 import io.github.a092devs.nexfusion.morphe.opcode
@@ -18,8 +19,11 @@ import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.Input
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.TextPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.textcomponent.hookSpannableStringOverride
+import io.github.a092devs.nexfusion.morphe.youtube.insertLiteralOverride
 import io.github.a092devs.nexfusion.morphe.youtube.misc.litho.filter.LithoFilter
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_20_34_or_greater
+import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_02_or_greater
+import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_12_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.recyclerviewtree.addRecyclerViewTreeHook
 import io.github.a092devs.nexfusion.morphe.youtube.misc.recyclerviewtree.recyclerViewTreeHook
 import io.github.a092devs.nexfusion.morphe.youtube.shared.SpeedLimiterFingerprint
@@ -94,6 +98,10 @@ val CustomPlaybackSpeed = patch(
         ServerSideMaxSpeedFeatureFlagFingerprint.hookMethod(XC_MethodReplacement.returnConstant(false))
     }
 
+    if (is_21_02_or_greater && !is_21_12_or_greater) {
+        insertLiteralOverride(45731126L, CustomPlaybackSpeedPatch::useNewFlyoutMenu)
+    }
+
     // region Force old playback speed.
 
     // Replace the speeds float array with custom speeds.
@@ -156,6 +164,54 @@ val CustomPlaybackSpeed = patch(
 
     hookSpannableStringOverride(CustomPlaybackSpeedPatch::onSeekEduOverlayLoaded)
 
+    runCatching {
+        PlaybackSpeedItemSpeedFingerprint.hookMethod {
+            before { param ->
+                val speed = param.args.getOrNull(1) as? Float ?: return@before
+                CustomPlaybackSpeedPatch.setPlaybackSpeedItemSpeed(speed)
+            }
+        }
+    }
+
+    runCatching {
+        val textField = ::playbackSpeedItemTextField.field.apply { isAccessible = true }
+        PlaybackSpeedItemTextFingerprint.hookMethod {
+            after { param ->
+                val obj = param.thisObject ?: return@after
+                val text = textField.get(obj) as? String ?: return@after
+                val updated = CustomPlaybackSpeedPatch.getPlaybackSpeedItemText(text)
+                if (updated != text) {
+                    textField.set(obj, updated)
+                }
+            }
+        }
+    }
+
+    runCatching {
+        val firstField = ::firstOverlayLayerField.field.apply { isAccessible = true }
+        val secondField = ::secondOverlayLayerField.field.apply { isAccessible = true }
+        AddPlayerOverlaysFingerprint.hookMethod(
+            scopedHook(org.luckypray.dexkit.wrap.DexMethod("Ljava/util/Set;->contains(Ljava/lang/Object;)Z").toMember()) {
+                before { param ->
+                    val set = param.thisObject as? Set<*> ?: return@before
+                    val key = param.args.getOrNull(0) ?: return@before
+                    val layout = outerParam.thisObject ?: return@before
+                    val first = firstField.get(layout) as? Map<*, *>
+                    val second = secondField.get(layout) as? Map<*, *>
+                    param.result = CustomPlaybackSpeedPatch.containsOverlay(set, key, first, second)
+                }
+            }
+        )
+    }
+
+    runCatching {
+        AudioOffloadEnabledFingerprint.hookMethod {
+            after { param ->
+                val enabled = param.result as? Boolean ?: return@after
+                param.result = CustomPlaybackSpeedPatch.disableAudioOffload(enabled)
+            }
+        }
+    }
 }
 
 

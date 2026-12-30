@@ -91,7 +91,7 @@ val MusicVideoInformation = patch(
             }
         }
     } catch (t: Throwable) {
-        Logger.printException({ "MusicVideoInformation: VideoEndFingerprint failed" }, t)
+        Logger.printInfo { "MusicVideoInformation: VideoEndFingerprint failed" + ": " + t.message }
     }
 
     try {
@@ -107,7 +107,7 @@ val MusicVideoInformation = patch(
             }
         }
     } catch (t: Throwable) {
-        Logger.printException({ "MusicVideoInformation: PlayerControllerSetTimeReferenceFingerprint failed" }, t)
+        Logger.printInfo { "MusicVideoInformation: PlayerControllerSetTimeReferenceFingerprint failed" + ": " + t.message }
     }
 
     try {
@@ -138,6 +138,6 @@ val MusicVideoInformation = patch(
             }
         }
     } catch (t: Throwable) {
-        Logger.printException({ "MusicVideoInformation: VideoIdFingerprint failed" }, t)
+        Logger.printInfo { "MusicVideoInformation: VideoIdFingerprint failed" + ": " + t.message }
     }
 }

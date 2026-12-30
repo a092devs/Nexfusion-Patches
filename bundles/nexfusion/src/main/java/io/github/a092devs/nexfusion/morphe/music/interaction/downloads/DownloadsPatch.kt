@@ -14,7 +14,13 @@ import io.github.a092devs.nexfusion.morphe.Fingerprint
 import io.github.a092devs.nexfusion.morphe.Opcode
 import io.github.a092devs.nexfusion.morphe.StringComparisonType
 import io.github.a092devs.nexfusion.morphe.anyInstruction
+import io.github.a092devs.nexfusion.morphe.checkCast
+import io.github.a092devs.nexfusion.morphe.fieldAccess
+import io.github.a092devs.nexfusion.morphe.findFieldDirect
 import io.github.a092devs.nexfusion.morphe.findMethodDirect
+import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterImmediately
+import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterWithin
+import io.github.a092devs.nexfusion.morphe.literal
 import io.github.a092devs.nexfusion.morphe.methodCall
 import io.github.a092devs.nexfusion.morphe.opcode
 import io.github.a092devs.nexfusion.morphe.music.misc.litho.filter.LithoFilter
@@ -32,6 +38,7 @@ import io.github.a092devs.nexfusion.morphe.shared.misc.textcomponent.hookSpannab
 import io.github.a092devs.nexfusion.morphe.shared.misc.textcomponent.textComponentPatch
 import io.github.a092devs.nexfusion.morphe.string
 import io.github.a092devs.nexfusion.patch
+import io.github.a092devs.nexfusion.scopedHook
 import org.luckypray.dexkit.query.enums.StringMatchType
 
 private object MusicResolveCommandFingerprint : Fingerprint(
@@ -101,6 +108,35 @@ private object UpdateOfflineVideoPolicyFingerprint : Fingerprint(
     ),
 )
 
+private object MusicOfflineUpsellResponseFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = listOf("Ljava/lang/Object;"),
+    filters = listOf(
+        checkCast("L"),
+        literal(131899791),
+        fieldAccess(opcode = Opcode.IGET_OBJECT, definingClass = "this"),
+        string("com.google.android.libraries.youtube.logging.interaction_logger"),
+    ),
+)
+
+private val upsellCommandField = findFieldDirect {
+    MusicOfflineUpsellResponseFingerprint.instructionMatches[2].instruction.fieldRef!!
+}
+
+private object MusicDownloadQualitySettingFingerprint : Fingerprint(
+    definingClass = "Lcom/google/android/apps/youtube/music/settings/fragment/OfflineSettingsFragmentCompat;",
+    name = "onCreatePreferences",
+    filters = listOf(
+        fieldAccess(opcode = Opcode.SGET_OBJECT, type = "Ljava/util/List;"),
+        fieldAccess(opcode = Opcode.SGET_OBJECT, location = MatchAfterWithin(5)),
+        methodCall(smali = "Ljava/util/List;->size()I", location = MatchAfterImmediately()),
+    ),
+)
+
+// Requires compile-time addPatchInterface (FormatStreamInterface) for selectDownloadVideoStream/selectDownloadAudioStream.
+private const val STREAM_SELECTOR_SUPPORTED = false
+
 val Downloads = patch(
     name = "Downloads",
     description = "Adds support to download songs, albums, and playlists using the in-app " +
@@ -119,23 +155,30 @@ val Downloads = patch(
         PreferenceScreenPreference(
             key = "morphe_external_downloader_screen",
             sorting = Sorting.UNSORTED,
-            preferences = setOf(
-                ListPreference("morphe_download_mode"),
-                SwitchPreference("morphe_music_sync_in_app_downloads", summary = true),
-                SwitchPreference("morphe_download_force_1080p", summary = true),
-                SwitchPreference("morphe_download_force_4k", summary = true),
-                NonInteractivePreference(
-                    key = "morphe_export_download_folder",
-                    summaryKey = null,
-                    tag = ExportFolderPreference::class.java,
-                    selectable = true
-                ),
-                SwitchPreference("morphe_external_downloader_menu", summary = true),
-                TextPreference(
-                    "morphe_external_downloader_name",
-                    tag = ExternalDownloaderPreference::class.java
+            preferences = buildSet {
+                add(ListPreference("morphe_download_mode"))
+                add(SwitchPreference("morphe_music_sync_in_app_downloads", summary = true))
+                add(SwitchPreference("morphe_download_force_1080p", summary = true))
+                if (STREAM_SELECTOR_SUPPORTED) {
+                    // Missing upstream hooks: selectDownloadVideoStream / selectDownloadAudioStream require addPatchInterface.
+                    add(SwitchPreference("morphe_download_force_4k", summary = true))
+                }
+                add(
+                    NonInteractivePreference(
+                        key = "morphe_export_download_folder",
+                        summaryKey = null,
+                        tag = ExportFolderPreference::class.java,
+                        selectable = true
+                    )
                 )
-            )
+                add(SwitchPreference("morphe_external_downloader_menu", summary = true))
+                add(
+                    TextPreference(
+                        "morphe_external_downloader_name",
+                        tag = ExternalDownloaderPreference::class.java
+                    )
+                )
+            }
         )
     )
 
@@ -243,4 +286,48 @@ val Downloads = patch(
             }
         }
     }.onFailure { PatcherLog.error(it) { "YTMusic: UpdateOfflineVideoPolicy hook failed" } }
+
+    try {
+        val cmdField = ::upsellCommandField.field.apply { isAccessible = true }
+        MusicOfflineUpsellResponseFingerprint.hookMethod {
+            before { param ->
+                val rawCmd = cmdField.get(param.thisObject) ?: return@before
+                val cmd = asBundleMessageLite(rawCmd) ?: return@before
+                val response = param.args.getOrNull(0) ?: return@before
+                val replacement = DownloadsPatch.replaceOfflineUpsell(cmd, response) ?: return@before
+                val parsed = parseWithHostRegistry(classLoader, response.javaClass, replacement)
+                if (parsed != null) {
+                    param.args[0] = parsed
+                }
+            }
+        }
+    } catch (t: Throwable) {
+        PatcherLog.info(t) { "YTMusic: replaceOfflineUpsell hook skipped" }
+    }
+
+    try {
+        val listSize = java.util.List::class.java.getMethod("size")
+        val listClear = java.util.List::class.java.getMethod("clear")
+        val listAddAll = java.util.List::class.java.getMethod("addAll", java.util.Collection::class.java)
+        val processedLists = java.util.Collections.newSetFromMap(java.util.WeakHashMap<Any, Boolean>())
+        MusicDownloadQualitySettingFingerprint.hookMethod(
+            scopedHook(listSize) {
+                before { param ->
+                    val list = param.thisObject as? MutableList<*> ?: return@before
+                    if (!processedLists.add(list)) return@before
+                    val updated = DownloadsPatch.getDownloadQualityFormatTypes(list)
+                    if (updated !== list && updated != null) {
+                        runCatching {
+                            listClear.invoke(list)
+                            listAddAll.invoke(list, updated)
+                        }
+                    }
+                }
+            },
+        )
+    } catch (t: Throwable) {
+        PatcherLog.info(t) { "YTMusic: getDownloadQualityFormatTypes hook skipped" }
+    }
+
+    hookInAppDownloadState()
 }

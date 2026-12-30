@@ -39,4 +39,37 @@ val changeStartPagePatch = patch(
         }
     }
 
+    // Without a guide in the cache, the top bar and the navigation bar wait for a milestone
+    // that is reached when the homepage is shown.
+    // Note: GuideRequestFingerprint overrides an integer milestone ID (1074004527L / 268698159L)
+    // which is distinct from boolean feature flag overrides.
+    try {
+        io.github.a092devs.nexfusion.morphe.youtube.insertLiteralOverride(1074004527L) { orig ->
+            ChangeStartPagePatch.overrideGuideMilestone(if (orig) 1 else 0) != 0
+        }
+    } catch (_: Throwable) {}
+
+    // If the start page is opened before the navigation buttons are loaded, its button gets the index of Home.
+    runCatching {
+        val navTabIndexesFp = io.github.a092devs.nexfusion.morphe.Fingerprint(
+            returnType = "V",
+            parameters = listOf("L"),
+            filters = listOf(
+                io.github.a092devs.nexfusion.morphe.methodCall(smali = "Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"),
+                io.github.a092devs.nexfusion.morphe.string(
+                    "Reused correlations had assigned Home to non-zero index: ",
+                    location = io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterWithin(8),
+                ),
+            ),
+        )
+        val mapPut = java.util.Map::class.java.getMethod("put", Any::class.java, Any::class.java)
+        navTabIndexesFp.hookMethod(scopedHook(mapPut) {
+            before { param ->
+                @Suppress("UNCHECKED_CAST")
+                val map = param.thisObject as? MutableMap<String, Int> ?: return@before
+                ChangeStartPagePatch.removeHomeIndex(map)
+            }
+        })
+    }
+
 }

@@ -1,10 +1,12 @@
 package io.github.a092devs.nexfusion.morphe.music.video.effects
 
 import android.opengl.GLES20
+import app.morphe.extension.music.patches.VideoEffectMenuPatch
 import app.morphe.extension.shared.patches.VideoEffectsPatch as VideoEffectsExt
 import io.github.a092devs.nexfusion.compat.XC_MethodHook
 import io.github.a092devs.nexfusion.compat.XposedHelpers
 import io.github.a092devs.nexfusion.hookMethod
+import io.github.a092devs.nexfusion.morphe.music.misc.playermenu.addPlayerMenuItem
 import io.github.a092devs.nexfusion.morphe.setExtensionIsPatchIncluded
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.NonInteractivePreference
@@ -36,6 +38,12 @@ val VideoEffects = patch(
     )
 
     setExtensionIsPatchIncluded(VideoEffectsExt::class.java)
+
+    addPlayerMenuItem(
+        VideoEffectMenuPatch::getVideoEffectMenuItem,
+        VideoEffectMenuPatch::addVideoEffectMenuItem,
+        VideoEffectMenuPatch::onMenuItemClick,
+    )
 
     runCatching {
         PassthroughShaderConstructorFingerprint.hookMethod {

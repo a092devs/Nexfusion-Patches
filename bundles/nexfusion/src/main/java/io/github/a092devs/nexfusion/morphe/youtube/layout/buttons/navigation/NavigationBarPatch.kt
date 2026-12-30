@@ -213,134 +213,12 @@ val NavigationBar = patch(
         }
     })
 
-    // Align Subscriptions tab icon vertically with sibling tabs (e.g. when labels are hidden).
-    val alignedPivotBars = java.util.Collections.newSetFromMap(java.util.WeakHashMap<View, Boolean>())
-    CreatePivotBarFingerprint.hookMethod {
-        after { param ->
-            val pivotBar = param.args.firstOrNull() as? android.view.ViewGroup ?: return@after
-            if (!alignedPivotBars.add(pivotBar)) return@after
-            val pkg = pivotBar.context.packageName
-            val thumbnailId = pivotBar.resources.getIdentifier("thumbnail_layout", "id", pkg)
-            val imageId = pivotBar.resources.getIdentifier("image", "id", pkg)
-            if (thumbnailId == 0 && imageId == 0) return@after
-
-            fun findIcon(tab: View): View? {
-                val thumb = if (thumbnailId != 0) tab.findViewById<View>(thumbnailId) else null
-                if (thumb != null && thumb.visibility == View.VISIBLE && thumb.height > 0) return thumb
-                val img = if (imageId != 0) tab.findViewById<View>(imageId) else null
-                return if (img != null && img.visibility == View.VISIBLE && img.height > 0) img else null
-            }
-
-            fun topInTab(child: View, tab: View): Int {
-                var top = 0
-                var cur: View? = child
-                while (cur != null && cur !== tab) {
-                    top += cur.top
-                    cur = cur.parent as? View
-                }
-                return top
-            }
-
-            fun findTabContainer(root: android.view.ViewGroup): android.view.ViewGroup? {
-                var count = 0
-                for (i in 0 until root.childCount) {
-                    if (findIcon(root.getChildAt(i)) != null) count++
-                }
-                if (count >= 2) return root
-                for (i in 0 until root.childCount) {
-                    val child = root.getChildAt(i)
-                    if (child is android.view.ViewGroup) {
-                        findTabContainer(child)?.let { return it }
-                    }
-                }
-                return null
-            }
-
-            val textId = pivotBar.resources.getIdentifier("text", "id", pkg)
-            pivotBar.viewTreeObserver.addOnGlobalLayoutListener {
-                val tabContainer = findTabContainer(pivotBar) ?: return@addOnGlobalLayoutListener
-                var allLabelsHidden = true
-                var refTop = -1
-                for (i in 0 until tabContainer.childCount) {
-                    val tab = tabContainer.getChildAt(i)
-                    if (tab.visibility != View.VISIBLE) continue
-                    val label = if (textId != 0) tab.findViewById<View>(textId) else null
-                    if (label != null && label.visibility == View.VISIBLE && label.height > 0) {
-                        allLabelsHidden = false
-                    }
-                    val icon = findIcon(tab) ?: continue
-                    val t = topInTab(icon, tab)
-                    if (t > refTop) refTop = t
-                }
-                if (refTop < 0) return@addOnGlobalLayoutListener
-                for (i in 0 until tabContainer.childCount) {
-                    val tab = tabContainer.getChildAt(i)
-                    if (tab.visibility != View.VISIBLE) continue
-                    val icon = findIcon(tab) ?: continue
-                    val targetTop = if (allLabelsHidden && tab.height > icon.height) {
-                        (tab.height - icon.height) / 2
-                    } else {
-                        refTop
-                    }
-                    val delta = targetTop - topInTab(icon, tab)
-                    if (delta != 0) {
-                        if (icon.top + delta < 0) {
-                            (icon.parent as? android.view.ViewGroup)?.clipChildren = false
-                        }
-                        icon.offsetTopAndBottom(delta)
-                    }
-                }
-            }
-        }
-    }
-
     // Hook navigation button created, in order to hide them and initialize navigation bar styles.
     hookNavigationButtonCreated.add { button, view ->
         NavigationBarPatch.navigationTabCreated(button, view)
-        runCatching {
-            val pkg = view.context.packageName
-            val textId = view.resources.getIdentifier("text", "id", pkg)
-            if (textId != 0) {
-                view.findViewById<View>(textId)?.visibility = View.GONE
-            }
-            if (view is android.view.ViewGroup) {
-                for (i in 0 until view.childCount) {
-                    val child = view.getChildAt(i)
-                    if (child is TextView) {
-                        child.visibility = View.GONE
-                    }
-                }
-            }
-            val imageId = view.resources.getIdentifier("image", "id", pkg)
-            val thumbId = view.resources.getIdentifier("thumbnail_layout", "id", pkg)
-            val icon = (if (thumbId != 0) view.findViewById<View>(thumbId) else null)
-                ?: (if (imageId != 0) view.findViewById<View>(imageId) else null)
-            if (icon != null) {
-                icon.setPadding(icon.paddingLeft, 0, icon.paddingRight, 0)
-                val lp = icon.layoutParams
-                if (lp is android.view.ViewGroup.MarginLayoutParams) {
-                    lp.topMargin = 0
-                    lp.bottomMargin = 0
-                }
-                if (lp is android.widget.FrameLayout.LayoutParams) {
-                    lp.gravity = android.view.Gravity.CENTER
-                } else if (lp is android.widget.LinearLayout.LayoutParams) {
-                    lp.gravity = android.view.Gravity.CENTER
-                }
-                icon.layoutParams = lp
-            }
-            view.setPadding(view.paddingLeft, 0, view.paddingRight, 0)
-            if (view is android.widget.LinearLayout) {
-                view.gravity = android.view.Gravity.CENTER
-            }
-        }
-        val container = (view.parent?.parent as? View) ?: (view.parent as? View) ?: view
-        NavigationBarPatch.setNavigationBarGlass(container)
-        NavigationBarPatch.setNavigationBarOpaque(container)
-        NavigationBarPatch.hideNavigationBar(container)
     }
 
-    // Hook PivotBar measurement and container styling (Glass navigation bar, Opaque, and Hide)
+    // Hook PivotBar measurement and padding (matches upstream morphe-patches NavigationBarPatch).
     runCatching {
         val pivotBarClass = runCatching {
             classLoader.loadClass("com.google.android.libraries.youtube.rendering.ui.pivotbar.PivotBar")
@@ -353,12 +231,9 @@ val NavigationBar = patch(
                 Int::class.javaPrimitiveType,
                 object : io.github.a092devs.nexfusion.compat.XC_MethodHook() {
                     override fun beforeHookedMethod(param: MethodHookParam) {
-                        val view = param.thisObject as View
+                        val view = param.thisObject as? View ?: return
+                        if (!pivotBarClass.isInstance(view)) return
                         param.args[1] = NavigationBarPatch.getNavigationBarHeightMeasureSpec(view, param.args[1] as Int)
-                        val container = (view.parent as? View) ?: view
-                        NavigationBarPatch.setNavigationBarGlass(container)
-                        NavigationBarPatch.setNavigationBarOpaque(container)
-                        NavigationBarPatch.hideNavigationBar(container)
                     }
                 }
             )
@@ -369,7 +244,8 @@ val NavigationBar = patch(
                 Float::class.javaPrimitiveType,
                 object : io.github.a092devs.nexfusion.compat.XC_MethodHook() {
                     override fun beforeHookedMethod(param: MethodHookParam) {
-                        val view = param.thisObject as View
+                        val view = param.thisObject as? View ?: return
+                        if (!pivotBarClass.isInstance(view)) return
                         param.args[0] = NavigationBarPatch.getNavigationBarTranslationY(view, param.args[0] as Float)
                     }
                 }
@@ -377,8 +253,9 @@ val NavigationBar = patch(
 
             val paddingHook = object : io.github.a092devs.nexfusion.compat.XC_MethodHook() {
                 override fun beforeHookedMethod(param: MethodHookParam) {
-                    val view = param.thisObject as View
-                    param.args[3] = NavigationBarPatch.getNavigationBarBottomPadding(view, param.args[3] as Int)
+                    val view = param.thisObject as? View ?: return
+                    if (!pivotBarClass.isInstance(view)) return
+                    param.args[3] = NavigationBarPatch.getNavigationBarPadding(view, param.args[3] as Int)
                 }
             }
             io.github.a092devs.nexfusion.compat.XposedHelpers.findAndHookMethod(
@@ -500,12 +377,11 @@ val NavigationBar = patch(
                                 parseMethod.invoke(null, defaultInstance, bytes)
                             }
                         } else null
-                    }.onFailure { android.util.Log.e("NexFusionNav", "Error parsing proto in buildPivotBarItem", it) }.getOrNull() ?: return null
-                    val optional = runCatching { factoryMethod.invoke(null, proto) }.onFailure { android.util.Log.e("NexFusionNav", "Error factoryMethod in buildPivotBarItem", it) }.getOrNull() ?: return null
+                    }.onFailure { io.github.a092devs.nexfusion.PatcherLog.error(it) { "Error parsing proto in buildPivotBarItem" } }.getOrNull() ?: return null
+                    val optional = runCatching { factoryMethod.invoke(null, proto) }.onFailure { io.github.a092devs.nexfusion.PatcherLog.error(it) { "Error factoryMethod in buildPivotBarItem" } }.getOrNull() ?: return null
                     val item = runCatching {
                         optional.javaClass.getMethod("orElse", Any::class.java).invoke(optional, null)
-                    }.onFailure { android.util.Log.e("NexFusionNav", "Error orElse in buildPivotBarItem", it) }.getOrNull()
-                    android.util.Log.i("NexFusionNav", "buildPivotBarItem built item: $item (${item?.javaClass})")
+                    }.onFailure { io.github.a092devs.nexfusion.PatcherLog.error(it) { "Error orElse in buildPivotBarItem" } }.getOrNull()
                     return item
                 }
             }
@@ -748,12 +624,33 @@ val NavigationBar = patch(
         })
     }
 
-    // TODO Paint over the translucent status bar and navigation bar
+    // System navigation bar color override (matches upstream SystemNavigationBarColorFingerprint).
+    runCatching {
+        val systemNavColorFp = io.github.a092devs.nexfusion.morphe.Fingerprint(
+            returnType = "V",
+            parameters = listOf("Landroid/content/res/TypedArray;"),
+            filters = listOf(
+                io.github.a092devs.nexfusion.morphe.methodCall(smali = "Landroid/content/res/TypedArray;->getColor(II)I"),
+                io.github.a092devs.nexfusion.morphe.methodCall(smali = "Landroid/view/Window;->getNavigationBarColor()I"),
+                io.github.a092devs.nexfusion.morphe.methodCall(smali = "Landroid/view/Window;->setNavigationBarColor(I)V"),
+            ),
+        )
+        val setNavBarColor = android.view.Window::class.java.getMethod("setNavigationBarColor", Int::class.javaPrimitiveType)
+        systemNavColorFp.hookMethod(scopedHook(setNavBarColor) {
+            before { param ->
+                val color = param.args[0] as? Int ?: return@before
+                param.args[0] = NavigationBarPatch.getSystemNavigationBarColor(color)
+            }
+        })
+    }
 
     // Animated navigation tabs.
     insertLiteralOverride(45680008L, NavigationBarPatch::useAnimatedNavigationButtons)
 
-    // TODO Narrow navigation buttons
+    // Auto-hide navigation bar flag (legacy targets < 21.20).
+    if (is_20_31_or_greater) {
+        insertLiteralOverride(45677535L, NavigationBarPatch::useAutoHideNavigationBarFlag)
+    }
 
     // disableAutoHidingNavigationBar
     if (is_20_31_or_greater) {
@@ -880,7 +777,257 @@ val NavigationBar = patch(
     }.onFailure {
         io.github.a092devs.nexfusion.PatcherLog.error(it) { "NexFusionNav: TopBarRendererSecondaryFilterFingerprint hook failed" }
     }
+
+    insertLiteralOverride(45759129L, NavigationBarPatch::useCastCompanion)
+    insertLiteralOverride(45758238L, NavigationBarPatch::useCastCompanion)
+    insertLiteralOverride(45690090L, NavigationBarPatch::useCastCompanion)
+    insertLiteralOverride(45673420L, NavigationBarPatch::useCastCompanion)
+    insertLiteralOverride(45823676L, NavigationBarPatch::useCastCompanion)
+
+    runCatching {
+        ListScrolledFingerprint.hookMethod {
+            before { param ->
+                val view = param.thisObject as? android.view.View ?: return@before
+                val dy = param.args.getOrNull(1) as? Int ?: return@before
+                NavigationBarPatch.onListScrolled(view, dy)
+            }
+        }
+    }
+
+    if (is_21_30_or_greater) {
+        runCatching {
+            SidePaneBottomPaddingFingerprint.hookMethod(
+                scopedHook(
+                    android.widget.FrameLayout::class.java.getMethod(
+                        "setPadding",
+                        Int::class.javaPrimitiveType,
+                        Int::class.javaPrimitiveType,
+                        Int::class.javaPrimitiveType,
+                        Int::class.javaPrimitiveType,
+                    )
+                ) {
+                    before { param ->
+                        val pane = param.thisObject as? android.view.View ?: return@before
+                        val bottom = param.args.getOrNull(3) as? Int ?: return@before
+                        param.args[3] = NavigationBarPatch.getSidePaneBottomPadding(pane, bottom)
+                    }
+                }
+            )
+        }
+    }
+
+    runCatching {
+        val rendererField = ::ToolBarButtonRendererField.field.apply { isAccessible = true }
+        ::ToolBarButtonOrderMethod.hookMethod {
+            after { param ->
+                val order = param.result as? Int ?: return@after
+                val inst = param.thisObject ?: return@after
+                val raw = rendererField.get(inst) ?: return@after
+                val msg = io.github.a092devs.nexfusion.morphe.shared.misc.proto.asBundleMessageLite(raw)
+                    ?: (raw as? com.google.protobuf.MessageLite) ?: return@after
+                param.result = NavigationBarPatch.getToolbarButtonOrder(order, msg)
+            }
+        }
+    }
+
+    runCatching {
+        val mediaRouteButtonClass = Class.forName(
+            "androidx.mediarouter.app.MediaRouteButton",
+            false,
+            NavigationBarPatch::class.java.classLoader,
+        )
+        mediaRouteButtonClass.getMethod("setVisibility", Int::class.javaPrimitiveType).hookMethod {
+            before { param ->
+                val view = param.thisObject as? View ?: return@before
+                val visibility = param.args.getOrNull(0) as? Int ?: return@before
+                param.args[0] = NavigationBarPatch.getToolbarCastButtonVisibility(view, visibility)
+            }
+        }
+        View::class.java.getMethod("setEnabled", Boolean::class.javaPrimitiveType).hookMethod {
+            before { param ->
+                val view = param.thisObject as? View ?: return@before
+                if (mediaRouteButtonClass.isInstance(view)) {
+                    val enabled = param.args.getOrNull(0) as? Boolean ?: return@before
+                    param.args[0] = NavigationBarPatch.getToolbarCastButtonEnabled(view, enabled)
+                }
+            }
+        }
+    }
+
+    runCatching {
+        PagePivotIdentifierFingerprint.hookMethod {
+            after { param ->
+                val opt = param.result as? java.util.Optional<*> ?: return@after
+                val pivot = opt.orElse(null) as? String ?: return@after
+                val wrapper = param.args.getOrNull(0) ?: return@after
+                val endpoint = wrapper.javaClass.methods
+                    .firstOrNull {
+                        it.parameterCount == 0 &&
+                            it.returnType != Void.TYPE &&
+                            !it.returnType.isPrimitive &&
+                            it.declaringClass != Any::class.java &&
+                            (com.google.protobuf.MessageLite::class.java.isAssignableFrom(it.returnType) ||
+                                io.github.a092devs.nexfusion.morphe.shared.misc.proto.asBundleMessageLite(
+                                    runCatching { it.invoke(wrapper) }.getOrNull()
+                                ) != null)
+                    }
+                    ?.let { runCatching { it.invoke(wrapper) }.getOrNull() }
+                    ?.let {
+                        io.github.a092devs.nexfusion.morphe.shared.misc.proto.asBundleMessageLite(it)
+                            ?: (it as? com.google.protobuf.MessageLite)
+                    } ?: return@after
+                val updated = NavigationBarPatch.getDownloadsPivotIdentifier(pivot, endpoint)
+                if (updated !== pivot) {
+                    param.result = java.util.Optional.ofNullable(updated)
+                }
+            }
+        }
+    }
+
+    runCatching {
+        val enumConvertMethod = ::AutoHideNavBehaviorEnumMethod.method
+        AutoHideNavBehaviorFingerprint.hookMethod(
+            scopedHook(enumConvertMethod) {
+                after { param ->
+                    param.result = NavigationBarPatch.getFeedScrollNavigationBarBehavior()
+                }
+            }
+        )
+    }
+
+    runCatching {
+        PivotBarNarrowChangedFingerprint.hookMethod(
+            scopedHook(::PivotBarNarrowBoolMethod.method) {
+                after { param ->
+                    val orig = param.result as? Boolean ?: return@after
+                    param.result = NavigationBarPatch.enableNarrowNavigationButton(orig)
+                }
+            }
+        )
+    }
+
+    runCatching {
+        ToolbarCompanionButtonFingerprint.hookMethod {
+            after { param ->
+                @Suppress("UNCHECKED_CAST")
+                val arr = param.args.getOrNull(2) as? android.util.SparseArray<Any?> ?: return@after
+                NavigationBarPatch.addToolbarCompanionButton(arr)
+                NavigationBarPatch.getToolbarCompanionButtonId()
+            }
+        }
+    }
+
+    runCatching {
+        ToolbarCastButtonVisibilityFingerprint.hookMethod {
+            before { param ->
+                val v = param.thisObject as? View ?: return@before
+                val vis = param.args.getOrNull(0) as? Int ?: return@before
+                param.args[0] = NavigationBarPatch.getToolbarCastButtonVisibility(v, vis)
+            }
+        }
+    }
+
+    runCatching {
+        ToolbarCastButtonEnabledFingerprint.hookMethod {
+            before { param ->
+                val v = param.thisObject as? View ?: return@before
+                val enabled = param.args.getOrNull(0) as? Boolean ?: return@before
+                param.args[0] = NavigationBarPatch.getToolbarCastButtonEnabled(v, enabled)
+            }
+        }
+    }
+
+    runCatching {
+        ToolbarSettingsButtonFingerprint.hookMethod {
+            before { param ->
+                @Suppress("UNCHECKED_CAST")
+                val list = param.args.getOrNull(0) as? MutableList<com.google.protobuf.MessageLite> ?: return@before
+                NavigationBarPatch.createToolbarSettingsButton(list)
+            }
+        }
+    }
 }
+
+private object ToolbarCompanionButtonFingerprint : io.github.a092devs.nexfusion.morphe.Fingerprint(
+    returnType = "V",
+    parameters = listOf("L", "L", "Landroid/util/SparseArray;"),
+    filters = listOf(io.github.a092devs.nexfusion.morphe.string("toolbar_companion_button")),
+)
+
+private object ToolbarCastButtonVisibilityFingerprint : io.github.a092devs.nexfusion.morphe.Fingerprint(
+    name = "setVisibility",
+    returnType = "V",
+    parameters = listOf("I"),
+    filters = listOf(io.github.a092devs.nexfusion.morphe.string("toolbar_cast_button")),
+)
+
+private object ToolbarCastButtonEnabledFingerprint : io.github.a092devs.nexfusion.morphe.Fingerprint(
+    name = "setEnabled",
+    returnType = "V",
+    parameters = listOf("Z"),
+    filters = listOf(io.github.a092devs.nexfusion.morphe.string("toolbar_cast_button")),
+)
+
+private object ToolbarSettingsButtonFingerprint : io.github.a092devs.nexfusion.morphe.Fingerprint(
+    returnType = "V",
+    parameters = listOf("Ljava/util/List;"),
+    filters = listOf(io.github.a092devs.nexfusion.morphe.string("toolbar_settings_button")),
+)
+
+private object SidePaneBottomPaddingFingerprint : io.github.a092devs.nexfusion.morphe.Fingerprint(
+    returnType = "V",
+    parameters = listOf(),
+    filters = listOf(
+        io.github.a092devs.nexfusion.morphe.resourceLiteral(
+            io.github.a092devs.nexfusion.morphe.ResourceType.DIMEN,
+            "parent_view_width_in_wide_mode",
+        ),
+        io.github.a092devs.nexfusion.morphe.literal(45700803L),
+        io.github.a092devs.nexfusion.morphe.methodCall(
+            definingClass = "Landroid/widget/FrameLayout;",
+            name = "setPadding",
+            location = io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterWithin(15),
+        ),
+    ),
+)
+
+private object ToolBarButtonBaseFingerprint : io.github.a092devs.nexfusion.morphe.Fingerprint(
+    accessFlags = listOf(io.github.a092devs.nexfusion.morphe.AccessFlags.PUBLIC, io.github.a092devs.nexfusion.morphe.AccessFlags.FINAL),
+    returnType = "V",
+    filters = listOf(
+        io.github.a092devs.nexfusion.morphe.resourceLiteral(io.github.a092devs.nexfusion.morphe.ResourceType.ID, "menu_item_view"),
+        io.github.a092devs.nexfusion.morphe.methodCall(definingClass = "Landroid/view/MenuItem;", name = "setShowAsAction"),
+    ),
+)
+
+private val ToolBarButtonOrderMethod = io.github.a092devs.nexfusion.morphe.findMethodDirect {
+    io.github.a092devs.nexfusion.morphe.Fingerprint(
+        classFingerprint = ToolBarButtonBaseFingerprint,
+        returnType = "I",
+        parameters = listOf(),
+        filters = listOf(io.github.a092devs.nexfusion.morphe.literal(1000L)),
+    )()
+}
+
+private val ToolBarButtonRendererField = io.github.a092devs.nexfusion.morphe.findFieldDirect {
+    val cls = ToolBarButtonBaseFingerprint().declaredClass!!
+    cls.fields.first { f ->
+        !java.lang.reflect.Modifier.isStatic(f.modifiers) &&
+            (f.typeName.contains("TopBarRenderer") || f.typeName.contains("OuterClass"))
+    }
+}
+
+private object ListScrolledFingerprint : io.github.a092devs.nexfusion.morphe.Fingerprint(
+    definingClass = "Landroid/support/v7/widget/RecyclerView;",
+    returnType = "V",
+    parameters = listOf("I", "I"),
+    filters = listOf(
+        io.github.a092devs.nexfusion.morphe.methodCall(
+            definingClass = "Landroid/support/v7/widget/RecyclerView;",
+            name = "onScrollChanged",
+        ),
+    ),
+)
 
 private val pivotBytesExtractorCache = java.util.concurrent.ConcurrentHashMap<Class<*>, (Any) -> ByteArray>()
 
@@ -1018,4 +1165,70 @@ fun setNavigationBarSystemButtonsRoom(navigationBar: View?, room: Int) {
             }
         }
     }
+}
+
+private object PagePivotIdentifierFingerprint : io.github.a092devs.nexfusion.morphe.Fingerprint(
+    accessFlags = listOf(
+        io.github.a092devs.nexfusion.morphe.AccessFlags.PUBLIC,
+        io.github.a092devs.nexfusion.morphe.AccessFlags.FINAL,
+    ),
+    returnType = "Lj\$/util/Optional;",
+    parameters = listOf("L"),
+    filters = listOf(
+        io.github.a092devs.nexfusion.morphe.methodCall(
+            opcode = io.github.a092devs.nexfusion.morphe.Opcode.INVOKE_VIRTUAL,
+            parameters = listOf(),
+            returnType = "L",
+        ),
+        io.github.a092devs.nexfusion.morphe.string("FElibrary"),
+    ),
+)
+
+private object AutoHideNavBehaviorFingerprint : io.github.a092devs.nexfusion.morphe.Fingerprint(
+    accessFlags = listOf(
+        io.github.a092devs.nexfusion.morphe.AccessFlags.PUBLIC,
+        io.github.a092devs.nexfusion.morphe.AccessFlags.FINAL,
+    ),
+    returnType = "V",
+    parameters = listOf("Landroid/support/v7/widget/RecyclerView;", "I", "I"),
+    filters = listOf(
+        io.github.a092devs.nexfusion.morphe.methodCall(
+            "Landroid/view/ViewConfiguration;->get(Landroid/content/Context;)Landroid/view/ViewConfiguration;"
+        ),
+        io.github.a092devs.nexfusion.morphe.methodCall(
+            smali = "Landroid/view/ViewConfiguration;->getScaledTouchSlop()I",
+            location = io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterWithin(5),
+        ),
+        io.github.a092devs.nexfusion.morphe.fieldAccess(
+            opcode = io.github.a092devs.nexfusion.morphe.Opcode.IGET,
+            type = "I",
+        ),
+        io.github.a092devs.nexfusion.morphe.methodCall(
+            opcode = io.github.a092devs.nexfusion.morphe.Opcode.INVOKE_STATIC,
+            parameters = listOf("I"),
+            returnType = "I",
+            location = io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterImmediately(),
+        ),
+    ),
+)
+
+private val AutoHideNavBehaviorEnumMethod = io.github.a092devs.nexfusion.morphe.findMethodDirect {
+    AutoHideNavBehaviorFingerprint.instructionMatches.last().instruction.methodRef!!
+}
+
+private object PivotBarNarrowChangedFingerprint : io.github.a092devs.nexfusion.morphe.Fingerprint(
+    definingClass = "Lcom/google/android/libraries/youtube/rendering/ui/pivotbar/PivotBar;",
+    name = "onConfigurationChanged",
+    returnType = "V",
+    filters = listOf(
+        io.github.a092devs.nexfusion.morphe.opcode(io.github.a092devs.nexfusion.morphe.Opcode.INVOKE_STATIC),
+        io.github.a092devs.nexfusion.morphe.opcode(
+            io.github.a092devs.nexfusion.morphe.Opcode.MOVE_RESULT,
+            io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterImmediately(),
+        ),
+    ),
+)
+
+private val PivotBarNarrowBoolMethod = io.github.a092devs.nexfusion.morphe.findMethodDirect {
+    PivotBarNarrowChangedFingerprint.instructionMatches.first().instruction.methodRef!!
 }

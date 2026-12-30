@@ -36,7 +36,9 @@ val DisableLayoutUpdates = patch(
         }
     }
 
-    // Always turn off modern related video overlay feature flags to prevent half-open overlay over seekbar (#5871).
-    insertLiteralOverride(45679300L, false)
-    insertLiteralOverride(45689892L, false)
+    // Without cold config data, the server sends related videos of fullscreen for an older layout,
+    // and the modern related video overlay is then shown half open over the seekbar (#5871).
+    // If layout updates are not disabled the flags are not changed (#6797).
+    insertLiteralOverride(45679300L, DisableLayoutUpdatesPatch::fixRelatedVideoOverlay)
+    insertLiteralOverride(45689892L, DisableLayoutUpdatesPatch::fixRelatedVideoOverlay)
 }

@@ -105,8 +105,11 @@ val SettingsHook = patch(
         SwitchPreference("morphe_disable_drc_audio", titleKey = "morphe_disable_drc_audio_stream_title"),
         SwitchPreference("morphe_music_auto_song_version", summary = true),
         SwitchPreference("morphe_music_enable_audio_video_switch", summary = true),
-        SwitchPreference("morphe_music_background_audio_video_search", summary = true),
-        SwitchPreference("morphe_music_background_audio_video_wifi_only", summary = true),
+        ListPreference(
+            key = "morphe_music_audio_video_search",
+            titleKey = "morphe_music_background_audio_video_search_title",
+            tag = app.morphe.extension.shared.settings.preference.ExplainedListPreference::class.java
+        ),
     )
 
     PreferenceScreen.FEED.addPreferences(
@@ -192,6 +195,10 @@ val SettingsHook = patch(
             }
         }
     }
+
+    try {
+        io.github.a092devs.nexfusion.morphe.youtube.insertLiteralOverride(45685201L, MusicActivityHook::useBoldIcons)
+    } catch (_: Throwable) {}
 
     val cl = bundle.classLoader
     val musicExtensionPatches = listOf(

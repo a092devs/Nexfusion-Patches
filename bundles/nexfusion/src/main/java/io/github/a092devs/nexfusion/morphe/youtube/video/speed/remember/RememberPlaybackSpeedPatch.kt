@@ -1,9 +1,17 @@
 package io.github.a092devs.nexfusion.morphe.youtube.video.speed.remember
 
+import app.morphe.extension.youtube.patches.playback.speed.CustomPlaybackSpeedPatch as ExtCustomPlaybackSpeed
 import app.morphe.extension.youtube.patches.playback.speed.RememberPlaybackSpeedPatch
 import app.morphe.extension.youtube.settings.preference.CustomVideoSpeedListPreference
+import io.github.a092devs.nexfusion.PatcherLog
+import io.github.a092devs.nexfusion.morphe.Fingerprint
+import io.github.a092devs.nexfusion.morphe.Opcode
+import io.github.a092devs.nexfusion.morphe.literal
+import io.github.a092devs.nexfusion.morphe.methodCall
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
+import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.VersionCheck
+import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_11_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.PreferenceScreen
 import io.github.a092devs.nexfusion.morphe.youtube.shared.InitializePlaybackSpeedValuesFingerprint
 import io.github.a092devs.nexfusion.morphe.youtube.video.information.PlaybackSpeedMenu
@@ -15,12 +23,30 @@ import io.github.a092devs.nexfusion.morphe.youtube.video.speed.settingsMenuVideo
 import io.github.a092devs.nexfusion.morphe.youtube.video.videoid.VideoId
 import io.github.a092devs.nexfusion.morphe.youtube.video.videoid.hookPlayerResponseVideoId
 import io.github.a092devs.nexfusion.patch
+import io.github.a092devs.nexfusion.scopedHook
+
+private object SpeedmasterStartFingerprint : Fingerprint(
+    filters = listOf(
+        literal(307700L),
+        literal(2.0f),
+        methodCall(
+            opcode = Opcode.INVOKE_VIRTUAL,
+            parameters = listOf("F"),
+            returnType = "V",
+        ),
+    ),
+)
+
+private val speedmasterSetSpeedMethodRef = io.github.a092devs.nexfusion.morphe.findMethodDirect {
+    SpeedmasterStartFingerprint.instructionMatches.last().instruction.methodRef!!
+}
 
 val RememberPlaybackSpeed = patch {
     dependsOn(
         VideoId,
         VideoInformationPatch,
-        CustomPlaybackSpeed
+        CustomPlaybackSpeed,
+        VersionCheck,
     )
 
     settingsMenuVideoSpeedGroup.addAll(
@@ -69,6 +95,39 @@ val RememberPlaybackSpeed = patch {
     InitializePlaybackSpeedValuesFingerprint.hookMethod {
         before {
             RememberPlaybackSpeedPatch.setDefaultPlaybackSpeed(PlaybackSpeedMenu(it.thisObject))
+        }
+    }
+
+    if (is_21_11_or_greater) {
+        try {
+            val setSpeedMethod = ::speedmasterSetSpeedMethodRef.method
+            SpeedmasterStartFingerprint.hookMethod(
+                scopedHook(setSpeedMethod) {
+                    before { param ->
+                        RememberPlaybackSpeedPatch.onSpeedmasterStarted()
+                        val speed = param.args.getOrNull(0) as? Float
+                        if (speed == 2.0f) {
+                            param.args[0] = ExtCustomPlaybackSpeed.getTapAndHoldSpeed()
+                        }
+                    }
+                },
+            )
+            val resId = app.morphe.extension.shared.ResourceUtils.getStringIdentifier("reel_speedmaster_indicator_text")
+            if (resId != 0) {
+                val getStringMethod = android.content.Context::class.java.getMethod("getString", Int::class.javaPrimitiveType)
+                SpeedmasterStartFingerprint.hookMethod(
+                    scopedHook(getStringMethod) {
+                        after { param ->
+                            if (param.args.getOrNull(0) == resId) {
+                                val text = param.result as? String ?: return@after
+                                param.result = ExtCustomPlaybackSpeed.getShortsTapAndHoldText(text)
+                            }
+                        }
+                    },
+                )
+            }
+        } catch (t: Throwable) {
+            PatcherLog.info(t) { "RememberPlaybackSpeed: Speedmaster hook skipped" }
         }
     }
 }

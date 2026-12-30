@@ -6,6 +6,20 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.2.05
+
+- **Safety & Stability**
+  - Fixed YouTube `SmoothSeekbarPatch.getPublishedThumbX` errors
+  - Fixed YouTube `SIGILL` / `StackOverflowError` runtime crashes (`GlassTopBar`, `GlassBackdrop`, `LiquidGlassBackdrop`, and unsafe intrinsic hooks)
+  - Fixed YouTube Settings white screen / force-close and silenced non-fatal startup log popups
+- **YouTube** (`morphe-patches` `dev`)
+  - Ported missing hooks for Navigation/Toolbar buttons, Downloads, Miniplayer, Background Playback, Remember Video Quality, Auto Captions, Shorts Autoplay, Hide Layout Components, Comment Search, Keyboard Shortcuts, Fix Back-to-Exit, and Fix Litho Layout Loop
+  - Added **Hide related videos** and **Force RenderNext** patches
+- **YouTube Music** (`morphe-patches` `dev`)
+  - Ported **In-App Download State**, **Smart Downloads** track remover, **Device Lyrics Tab**, **Player Menu Item**, **Sonos Cast**, **Miniplayer Prev/Next Buttons**, **Modern Video Quality Menu**, **Change Miniplayer Color**, **Enable Swipe to Dismiss Miniplayer**, **Subscriptions Feed**, **Album Shuffle**, and **Playlist Tags**
+- **Reddit**
+  - Updated native runtime implementations (`HideAds`, `PermanentNsfw`, `FullWidthFeedMedia`, `TabletGridFeed`, `FeedAutoScroll`)
+
 ## 5.2.04
 
 - **YouTube** (`morphe-patches` `dev`)

@@ -45,4 +45,15 @@ val DisableVideoCodecs = patch(
             }
         }
     }
+
+    runCatching {
+        CodecSupportCheckFingerprint.hookMethod {
+            before { param ->
+                val mimeType = param.args.getOrNull(1) as? String ?: return@before
+                if (!DisableVideoCodecsPatch.allowCodec(mimeType)) {
+                    param.result = false
+                }
+            }
+        }
+    }
 }

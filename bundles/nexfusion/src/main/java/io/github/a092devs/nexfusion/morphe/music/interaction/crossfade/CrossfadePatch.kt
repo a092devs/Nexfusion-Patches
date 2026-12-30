@@ -739,6 +739,38 @@ private class CrossfadeEnvironment(
     }
 }
 
+private val sleepTimerStateSetterMethod = findMethodDirect {
+    val sleepStateFp = io.github.a092devs.nexfusion.morphe.Fingerprint(
+        name = "<clinit>",
+        strings = listOf("INACTIVE", "ACTIVE_TIMER", "ACTIVE_END_OF_TRACK"),
+    )
+    val sleepStateDesc = sleepStateFp.run().declaredClass!!.descriptor
+    val sleepGetterFp = io.github.a092devs.nexfusion.morphe.Fingerprint(
+        returnType = sleepStateDesc,
+        parameters = listOf(),
+        filters = listOf(
+            io.github.a092devs.nexfusion.morphe.fieldAccess(
+                opcode = io.github.a092devs.nexfusion.morphe.Opcode.SGET_OBJECT,
+                definingClass = sleepStateDesc,
+                type = sleepStateDesc,
+            ),
+        ),
+    )
+    io.github.a092devs.nexfusion.morphe.Fingerprint(
+        classFingerprint = sleepGetterFp,
+        returnType = "V",
+        parameters = listOf(sleepStateDesc),
+    ).run()
+}
+
+private val audioVideoToggleMethod = findMethodDirect {
+    io.github.a092devs.nexfusion.morphe.Fingerprint(
+        name = "handleToggle",
+        returnType = "V",
+        strings = listOf("AudioVideoMode"),
+    ).run()
+}
+
 val Crossfade = patch(
     name = "Crossfade",
     description = "Adds a true dual-player crossfade between consecutive tracks.",
@@ -926,7 +958,32 @@ val Crossfade = patch(
             }
         }
 
+        try {
+            ::sleepTimerStateSetterMethod.hookMethod {
+                before { param ->
+                    CrossfadePatch.onSleepTimerStateChanged(param.args.getOrNull(0))
+                }
+            }
+        } catch (t: Throwable) {
+            PatcherLog.info(t) { "Crossfade: SleepTimerStateSetter hook skipped" }
+        }
+
+        try {
+            ::audioVideoToggleMethod.method.declaringClass.declaredConstructors.maxByOrNull { it.parameterCount }?.let { ctor ->
+                io.github.a092devs.nexfusion.compat.XposedBridge.hookMethod(
+                    ctor,
+                    object : XC_MethodHook() {
+                        override fun afterHookedMethod(param: MethodHookParam) {
+                            CrossfadePatch.onNbaCreated(param.thisObject)
+                        }
+                    },
+                )
+            }
+        } catch (t: Throwable) {
+            PatcherLog.info(t) { "Crossfade: onNbaCreated hook skipped" }
+        }
+
     }.onFailure { t ->
-        android.util.Log.e("morphe", "Crossfade: hook installation failed", t)
+        PatcherLog.error(t) { "Crossfade: hook installation failed" }
     }
 }

@@ -2,24 +2,102 @@ package io.github.a092devs.nexfusion.morphe.music.layout.uploaddate
 
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import app.morphe.extension.music.patches.components.UploadDateMenuFilter
 import app.morphe.extension.music.patches.uploaddate.ShowUploadDatePatch
 import app.morphe.extension.music.patches.uploaddate.UploadDateView
 import app.morphe.extension.shared.Logger
 import io.github.a092devs.nexfusion.compat.XC_MethodHook
 import io.github.a092devs.nexfusion.compat.XposedBridge
+import io.github.a092devs.nexfusion.morphe.AccessFlags
+import io.github.a092devs.nexfusion.morphe.Fingerprint
+import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterImmediately
+import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterWithin
+import io.github.a092devs.nexfusion.morphe.Opcode
+import io.github.a092devs.nexfusion.morphe.ResourceType
+import io.github.a092devs.nexfusion.morphe.fieldAccess
+import io.github.a092devs.nexfusion.morphe.findFieldDirect
+import io.github.a092devs.nexfusion.morphe.methodCall
 import io.github.a092devs.nexfusion.morphe.music.misc.litho.filter.LithoFilter
 import io.github.a092devs.nexfusion.morphe.music.misc.settings.PreferenceScreen
 import io.github.a092devs.nexfusion.morphe.music.misc.settings.SettingsHook
 import io.github.a092devs.nexfusion.morphe.music.video.information.MusicVideoInformation
 import io.github.a092devs.nexfusion.morphe.music.video.information.musicVideoIdHooks
+import io.github.a092devs.nexfusion.morphe.opcode
+import io.github.a092devs.nexfusion.morphe.resourceLiteral
 import io.github.a092devs.nexfusion.morphe.shared.misc.litho.filter.addLithoFilter
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.textcomponent.hookSpannableStringOverride
 import io.github.a092devs.nexfusion.morphe.shared.misc.textcomponent.textComponentPatch
+import io.github.a092devs.nexfusion.morphe.string
 import io.github.a092devs.nexfusion.patch
+import io.github.a092devs.nexfusion.scopedHook
 
 private const val UPLOAD_DATE_TAG = "morphe_music_upload_date_view"
+
+private object TextComponentConstructorFingerprint : Fingerprint(
+    name = "<init>",
+    filters = listOf(string("TextComponent")),
+)
+
+private object TextComponentMaxLinesFingerprint : Fingerprint(
+    classFingerprint = TextComponentConstructorFingerprint,
+    accessFlags = listOf(AccessFlags.PROTECTED, AccessFlags.FINAL),
+    returnType = "L",
+    parameters = listOf("L"),
+    filters = listOf(
+        fieldAccess(opcode = Opcode.IPUT_OBJECT, type = "Ljava/lang/CharSequence;"),
+        opcode(Opcode.IF_LEZ),
+        methodCall(returnType = "I", parameters = listOf(), location = MatchAfterWithin(5)),
+        opcode(Opcode.MOVE_RESULT, location = MatchAfterImmediately()),
+        fieldAccess(opcode = Opcode.IPUT, type = "I", location = MatchAfterWithin(5)),
+    ),
+)
+
+private object MusicMenuBottomSheetLayoutFingerprint : Fingerprint(
+    returnType = "I",
+    parameters = listOf(),
+    filters = listOf(resourceLiteral(ResourceType.LAYOUT, "music_menu_bottom_sheet_dialog_fragment")),
+)
+
+private object MusicMenuBottomSheetItemsFingerprint : Fingerprint(
+    classFingerprint = MusicMenuBottomSheetLayoutFingerprint,
+    accessFlags = listOf(AccessFlags.PROTECTED, AccessFlags.FINAL),
+    returnType = "L",
+    parameters = listOf(),
+    filters = listOf(
+        fieldAccess(opcode = Opcode.IGET_OBJECT, type = "Ljava/lang/Object;"),
+        methodCall(smali = "Ljava/util/List;->iterator()Ljava/util/Iterator;"),
+        methodCall(smali = "Ljava/util/Iterator;->next()Ljava/lang/Object;"),
+        opcode(Opcode.CHECK_CAST, location = MatchAfterWithin(3)),
+        methodCall(name = "add", parameters = listOf("Ljava/lang/Object;"), returnType = "Z", location = MatchAfterImmediately()),
+    ),
+)
+
+private object MenuHeaderConstructorFingerprint : Fingerprint(
+    name = "<init>",
+    returnType = "V",
+    filters = listOf(resourceLiteral(ResourceType.LAYOUT, "music_menu_title")),
+)
+
+private object MenuHeaderBindFingerprint : Fingerprint(
+    classFingerprint = MenuHeaderConstructorFingerprint,
+    returnType = "V",
+    parameters = listOf("L", "Ljava/lang/Object;"),
+    filters = listOf(methodCall(smali = "Landroid/widget/TextView;->setSelected(Z)V")),
+)
+
+private val lithoTextField = findFieldDirect {
+    TextComponentMaxLinesFingerprint.instructionMatches.first().instruction.fieldRef!!
+}
+
+private val lithoMaxLinesField = findFieldDirect {
+    TextComponentMaxLinesFingerprint.instructionMatches.last().instruction.fieldRef!!
+}
+
+private val nativeMenuField = findFieldDirect {
+    MusicMenuBottomSheetItemsFingerprint.instructionMatches.first().instruction.fieldRef!!
+}
 
 val ShowUploadDate = patch(
     name = "Show upload date",
@@ -92,6 +170,49 @@ val ShowUploadDate = patch(
             }
         })
     }.onFailure {
-        Logger.printException({ "ShowUploadDate: hook failed" }, it)
+        Logger.printInfo { "ShowUploadDate: hook failed" + ": " + it.message }
+    }
+
+    try {
+        val textField = ::lithoTextField.field.apply { isAccessible = true }
+        val maxLinesField = ::lithoMaxLinesField.field.apply { isAccessible = true }
+        TextComponentMaxLinesFingerprint.hookMethod {
+            after { param ->
+                val result = param.result ?: return@after
+                val text = textField.get(result) as? CharSequence ?: return@after
+                val bound = ShowUploadDatePatch.onLithoTextBound(text)
+                if (bound !== text) {
+                    textField.set(result, bound)
+                }
+                val maxLines = maxLinesField.getInt(result)
+                val updatedMax = ShowUploadDatePatch.getLithoTextMaxLines(bound, maxLines)
+                if (updatedMax != maxLines) {
+                    maxLinesField.setInt(result, updatedMax)
+                }
+            }
+        }
+    } catch (t: Throwable) {
+        Logger.printInfo { "ShowUploadDate: LithoTextMaxLines hook skipped" + ": " + t.message }
+    }
+
+    try {
+        val menuField = ::nativeMenuField.field.apply { isAccessible = true }
+        MusicMenuBottomSheetItemsFingerprint.hookMethod {
+            before { param ->
+                val menu = menuField.get(param.thisObject) ?: return@before
+                ShowUploadDatePatch.onNativeMenuCreated(menu)
+            }
+        }
+        val setSelected = TextView::class.java.getMethod("setSelected", Boolean::class.javaPrimitiveType)
+        MenuHeaderBindFingerprint.hookMethod(
+            scopedHook(setSelected) {
+                after { param ->
+                    val tv = param.thisObject as? TextView ?: return@after
+                    ShowUploadDatePatch.onNativeMenuHeaderBound(tv)
+                }
+            },
+        )
+    } catch (t: Throwable) {
+        Logger.printInfo { "ShowUploadDate: NativeMenuHeader hook skipped" + ": " + t.message }
     }
 }

@@ -11,6 +11,8 @@ import app.morphe.extension.shared.ResourceUtils
 import app.morphe.extension.shared.sponsorblock.objects.SegmentCategoryPreference
 import app.morphe.extension.shared.sponsorblock.ui.SponsorBlockAboutPreference
 import app.morphe.extension.youtube.settings.preference.ChannelWhitelistPreference
+import app.morphe.extension.youtube.patches.ChaptersHookPatch
+import app.morphe.extension.youtube.sponsorblock.SponsorBlockChapters
 import app.morphe.extension.youtube.sponsorblock.SponsorBlockUtils
 import app.morphe.extension.youtube.sponsorblock.YouTubeSponsorBlockConfig
 import app.morphe.extension.youtube.sponsorblock.preferences.SponsorBlockApiUrlPreference
@@ -303,5 +305,116 @@ val SponsorBlock = patch(
     //        Skip buttons may need to be added at runtime like other overlay buttons.
     if (is_21_36_or_greater) {
         disableNewPlayerControlsFeatureFlag()
+    }
+
+    // SponsorBlock chapters in seekbar.
+    runCatching {
+        SetTimelineMarkersFingerprint.hookMethod {
+            before { param ->
+                val key = param.args.getOrNull(0) as? String
+                val type = param.args.getOrNull(1) as? Enum<*>
+                val markers = param.args.getOrNull(2)
+                param.args[2] = SponsorBlockChapters.setTimelineMarkers(key, type, markers)
+            }
+        }
+
+        ClearTimelineMarkersFingerprint.hookMethod {
+            before { SponsorBlockChapters.timelineMarkersCleared() }
+        }
+
+        val markerCtor = ::timelineMarkerConstructorMethod.constructor.apply { isAccessible = true }
+        val markerListCtor = ::timelineMarkerListConstructorMethod.constructor.apply { isAccessible = true }
+        val markerListField = ::timelineMarkerListField.field.apply { isAccessible = true }
+        val titleField = ::timelineMarkerTitleField.field.apply { isAccessible = true }
+        val startField = ::timelineMarkerStartMillisField.field.apply { isAccessible = true }
+        val endField = ::timelineMarkerEndMillisField.field.apply { isAccessible = true }
+        val chapterEnum = ::chapterMarkerEnumField.field.apply { isAccessible = true }.get(null)
+        val setMarkersMethod = SetTimelineMarkersFingerprint.method.apply { isAccessible = true }
+        val setVisibleMethod = SetTimelineMarkersVisibleFingerprint.method.apply { isAccessible = true }
+
+        fun wrapMarker(marker: Any): ChaptersHookPatch.TimelineMarker {
+            return java.lang.reflect.Proxy.newProxyInstance(
+                ChaptersHookPatch.TimelineMarker::class.java.classLoader,
+                arrayOf(ChaptersHookPatch.TimelineMarker::class.java),
+            ) { _, method, _ ->
+                when (method.name) {
+                    "patch_getStartMillis" -> startField.getLong(marker)
+                    "patch_getEndMillis" -> endField.getLong(marker)
+                    "patch_getTitle" -> titleField.get(marker) as? CharSequence
+                    else -> null
+                }
+            } as ChaptersHookPatch.TimelineMarker
+        }
+
+        TimelineMarkerStoreConstructorFingerprint.hookMethod {
+            after { param ->
+                val store = param.thisObject ?: return@after
+                val storeProxy = java.lang.reflect.Proxy.newProxyInstance(
+                    SponsorBlockChapters.TimelineMarkerStore::class.java.classLoader,
+                    arrayOf(SponsorBlockChapters.TimelineMarkerStore::class.java),
+                ) { _, method, args ->
+                    when (method.name) {
+                        "patch_createChapterMarker" -> markerCtor.newInstance(
+                            args[0] as Long,
+                            args[1] as Long,
+                            args[2] as Int,
+                            args[3] as? CharSequence,
+                            null,
+                        )
+                        "patch_createMarkerList" -> markerListCtor.newInstance(args[0] as List<*>)
+                        "patch_getMarkers" -> {
+                            val list = markerListField.get(args[0]) as? List<*> ?: emptyList<Any>()
+                            list.filterNotNull().map(::wrapMarker)
+                        }
+                        "patch_setChapterMarkers" -> {
+                            setMarkersMethod.invoke(store, args[0], chapterEnum, args[1])
+                            null
+                        }
+                        "patch_setMarkersVisible" -> {
+                            setVisibleMethod.invoke(store, args[0], args[1])
+                            null
+                        }
+                        else -> null
+                    }
+                }
+                SponsorBlockChapters.setTimelineMarkerStore(storeProxy)
+            }
+        }
+    }
+
+    runCatching {
+        ::chapterListConstructorMethod.hookMethod {
+            after { param ->
+                val listObj = param.thisObject ?: return@after
+                val thumbnails = param.args.getOrNull(1) as? List<*> ?: return@after
+                SponsorBlockChapters.setChapterThumbnails(listObj, thumbnails)
+            }
+        }
+    }
+
+    runCatching {
+        val chapterTitleId = ResourceUtils.getIdIdentifier("time_bar_chapter_title")
+        if (chapterTitleId != 0) {
+            ChapterTitleControllerFingerprint.hookMethod {
+                after { param ->
+                    val root = param.args.getOrNull(0) as? View ?: return@after
+                    root.findViewById<View>(chapterTitleId)?.let(SponsorBlockChapters::setChapterTitleViews)
+                }
+            }
+        }
+    }
+
+    runCatching {
+        ::chapterTitleUpdateMethod.hookMethod(
+            scopedHook(DexMethod("Lj$/util/Optional;->empty()Lj$/util/Optional;").toMember()) {
+                after { param ->
+                    val markerList = outerParam.args.getOrNull(0)
+                    if (SponsorBlockChapters.showChapterTitleAsButton(markerList)) {
+                        // Chapter title button behavior is handled by SponsorBlockChapters when non-empty.
+                        param.result = param.result
+                    }
+                }
+            }
+        )
     }
 }

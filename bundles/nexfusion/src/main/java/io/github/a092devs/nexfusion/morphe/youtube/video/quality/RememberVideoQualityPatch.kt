@@ -4,6 +4,11 @@ import app.morphe.extension.youtube.patches.VideoInformation
 import app.morphe.extension.youtube.patches.playback.quality.RememberVideoQualityPatch
 import io.github.a092devs.nexfusion.PatcherLog
 import io.github.a092devs.nexfusion.findFirstFieldByExactType
+import io.github.a092devs.nexfusion.hookMethod
+import io.github.a092devs.nexfusion.morphe.AccessFlags
+import io.github.a092devs.nexfusion.morphe.Fingerprint
+import io.github.a092devs.nexfusion.morphe.fieldAccess
+import io.github.a092devs.nexfusion.morphe.shared.misc.proto.parseWithHostRegistry
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
 import io.github.a092devs.nexfusion.morphe.youtube.insertLiteralOverride
@@ -161,6 +166,9 @@ val RememberVideoQuality = patch {
             val index = param.args[2] as Int
             param.args[2] = RememberVideoQualityPatch.userChangedShortsQuality(menuQualities, index)
         }
+        after {
+            RememberVideoQualityPatch.clearShortsMenuSelectedQuality()
+        }
     }
 
     // Inject a call to remember the user selected quality for regular videos.
@@ -264,5 +272,116 @@ val RememberVideoQuality = patch {
         }
     }.onFailure {
         PatcherLog.info(it) { "RememberVideoQuality: clearVideoBuffer hooks skipped" }
+    }
+
+    insertLiteralOverride(45408049L, RememberVideoQualityPatch::useInitialVideoQuality)
+    insertLiteralOverride(45399743L, RememberVideoQualityPatch::useSelectedQualityFormats)
+    insertLiteralOverride(45400072L, true)
+
+    runCatching {
+        val playerField = ::PlayerPlaybackStartDescriptorPlayerField.field.apply { isAccessible = true }
+        val descriptorMethod = ::PlayerPlaybackStartDescriptorMethod.method.apply { isAccessible = true }
+        val videoIdMethod = ::PlaybackStartDescriptorVideoIdMethod.method.apply { isAccessible = true }
+        ::PlaybackStartParametersInitialResolutionMethod.hookMethod {
+            after { param ->
+                val resolution = param.result as? Int
+                val player = playerField.get(param.thisObject)
+                val descriptor = player?.let { descriptorMethod.invoke(it) }
+                val videoId = descriptor?.let { videoIdMethod.invoke(it) as? String }
+                param.result = RememberVideoQualityPatch.getPlaybackStartVideoQuality(resolution, videoId)
+            }
+        }
+    }.onFailure {
+        PatcherLog.info(it) { "RememberVideoQuality: getPlaybackStartVideoQuality hook skipped" }
+    }
+
+    runCatching {
+        val advancedMenuValue = ::VideoQualityAdvancedMenuField.field.apply { isAccessible = true }.get(null)
+        val eventResField = ::QualityMenuEventResField.field.apply { isAccessible = true }
+        val eventSettingField = ::QualityMenuEventSettingField.field.apply { isAccessible = true }
+        val eventClass = eventResField.declaringClass
+        ::QualityMenuSelectedQualityMethod.hookMethod {
+            before { param ->
+                val candidates = mutableListOf<Any>()
+                param.args.forEach { arg -> if (arg != null && eventClass.isInstance(arg)) candidates.add(arg) }
+                param.thisObject?.let { obj ->
+                    obj.javaClass.declaredFields.forEach { f ->
+                        if (eventClass.isAssignableFrom(f.type)) {
+                            f.isAccessible = true
+                            f.get(obj)?.let { candidates.add(it) }
+                        }
+                    }
+                }
+                candidates.forEach { ev ->
+                    if (eventSettingField.get(ev) == advancedMenuValue) {
+                        val cur = eventResField.getInt(ev)
+                        val updated = RememberVideoQualityPatch.getQualityMenuSelectedResolution(cur)
+                        if (updated != cur) eventResField.setInt(ev, updated)
+                    }
+                }
+            }
+        }
+    }.onFailure {
+        PatcherLog.info(it) { "RememberVideoQuality: getQualityMenuSelectedResolution hook skipped" }
+    }
+
+    runCatching {
+        val originField = ::OfflineVideoOriginField.field.apply { isAccessible = true }
+        OfflineVideoLookupFingerprint.hookMethod {
+            after { param ->
+                val offlineVideo = param.result ?: return@after
+                val origin = originField.get(offlineVideo) as? Enum<*>
+                if (RememberVideoQualityPatch.ignoreOfflineVideo(origin)) {
+                    param.result = null
+                }
+            }
+        }
+    }.onFailure {
+        PatcherLog.info(it) { "RememberVideoQuality: ignoreOfflineVideo hook skipped" }
+    }
+
+    runCatching {
+        ClientAbrStateFingerprint.hookMethod {
+            after { param ->
+                val state = param.result as? com.google.protobuf.MessageLite ?: return@after
+                val overrideBytes = RememberVideoQualityPatch.overrideClientAbrState(state) ?: return@after
+                val parsed = parseWithHostRegistry(classLoader, state.javaClass, overrideBytes)
+                if (parsed != null) {
+                    param.result = parsed
+                }
+            }
+        }
+    }.onFailure {
+        PatcherLog.info(it) { "RememberVideoQuality: overrideClientAbrState hook skipped" }
+    }
+
+    runCatching {
+        ::videoQualityChangedFingerprint.hookMethod {
+            before { param ->
+                val qualities = VideoInformation.getCurrentQualities()
+                val menu = param.thisObject as? VideoInformation.VideoQualityMenuInterface
+                if (menu != null) {
+                    RememberVideoQualityPatch.setShortsMenuSelectedQuality(menu)
+                }
+                if (qualities != null) {
+                    RememberVideoQualityPatch.setVideoFormats(VideoInformation.getVideoId(), emptyList())
+                }
+            }
+        }
+    }.onFailure {
+        PatcherLog.info(it) { "RememberVideoQuality: setShortsMenuSelectedQuality hook skipped" }
+    }
+
+    runCatching {
+        PlaybackControllerSetVideoFormatsFingerprint.hookMethod {
+            after {
+                RememberVideoQualityPatch.getClearVideoBufferTime()
+                if (RememberVideoQualityPatch.shouldClearPlayedVideoSegment()) {
+                    RememberVideoQualityPatch.onPlayedVideoSegmentCleared()
+                }
+            }
+        }
+    }.onFailure {
+        PatcherLog.info(it) { "RememberVideoQuality: videoBuffer hooks skipped" }
     }
 }

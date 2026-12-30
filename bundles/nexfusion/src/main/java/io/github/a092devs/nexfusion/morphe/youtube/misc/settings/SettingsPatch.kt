@@ -9,12 +9,18 @@ import app.morphe.extension.shared.settings.preference.SeekBarPreference
 import app.morphe.extension.shared.settings.preference.SettingsNamePreference
 import app.morphe.extension.shared.settings.preference.SortedListPreference
 import app.morphe.extension.shared.settings.preference.about.MorpheAboutPreference
+import app.morphe.extension.youtube.patches.NativeSnackbarPatch
 import app.morphe.extension.youtube.settings.YouTubeActivityHook
 import io.github.a092devs.nexfusion.addModuleAssets
 import io.github.a092devs.nexfusion.compat.XC_MethodHook
 import io.github.a092devs.nexfusion.compat.XC_MethodReplacement
 import io.github.a092devs.nexfusion.patches.R
 import io.github.a092devs.nexfusion.invokeOriginalMethod
+import io.github.a092devs.nexfusion.morphe.AccessFlags
+import io.github.a092devs.nexfusion.morphe.Fingerprint
+import io.github.a092devs.nexfusion.morphe.fieldAccess
+import io.github.a092devs.nexfusion.morphe.methodCall
+import io.github.a092devs.nexfusion.morphe.Opcode
 import io.github.a092devs.nexfusion.morphe.shared.misc.initialization.initializationPatch
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.BasePreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.BasePreferenceScreen
@@ -27,8 +33,34 @@ import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.Switc
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.TextPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.noTitleUnsortedPreferenceCategory
 import io.github.a092devs.nexfusion.morphe.shared.settings.preferences
+import io.github.a092devs.nexfusion.morphe.youtube.insertLiteralOverride
 import io.github.a092devs.nexfusion.morphe.youtube.layout.buttons.overlay.PlayerOverlayButtonsSettings
+import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.VersionCheck
+import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_20_31_or_greater
+import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_30_or_greater
 import io.github.a092devs.nexfusion.patch
+import io.github.a092devs.nexfusion.scopedHook
+
+private object BottomUiContainerMarginFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = listOf("I"),
+    filters = listOf(
+        fieldAccess(
+            definingClass = "this",
+            opcode = Opcode.IGET_OBJECT,
+            type = "Lcom/google/android/apps/youtube/app/common/ui/bottomui/BottomUiContainer;",
+        ),
+        methodCall(
+            definingClass = "Lcom/google/android/apps/youtube/app/common/ui/bottomui/BottomUiContainer;",
+            name = "getLayoutParams",
+        ),
+    ),
+)
+
+private val bottomUiContainerField = io.github.a092devs.nexfusion.morphe.findFieldDirect {
+    BottomUiContainerMarginFingerprint.instructionMatches.first().instruction.fieldRef!!
+}
 
 @Suppress("UNREACHABLE_CODE")
 val SettingsHook = patch(
@@ -36,7 +68,8 @@ val SettingsHook = patch(
 ) {
     dependsOn(
         PlayerOverlayButtonsSettings,
-        initializationPatch()
+        initializationPatch(),
+        VersionCheck,
     )
 
     val getPreferenceScreenMethod = runCatching { ::PreferenceFragmentCompat_getPreferenceScreen.method }.getOrNull()
@@ -54,6 +87,12 @@ val SettingsHook = patch(
                 else -> return@before
             }
 
+            runCatching {
+                val ctx = param.thisObject?.javaClass?.methods
+                    ?.firstOrNull { it.name == "getContext" && it.parameterCount == 0 }
+                    ?.invoke(param.thisObject) as? android.content.Context
+                ctx?.addModuleAssets()
+            }
             param.invokeOriginalMethod(arrayOf(xml))
             if (getPreferenceScreenMethod != null && findPreferenceMethod != null && setTitleMethod != null) {
                 applyCustomSettingsName(
@@ -77,8 +116,15 @@ val SettingsHook = patch(
                 param.result = null
                 val activity = param.thisObject as Activity
                 activity.addModuleAssets()
+                val bgColor = app.morphe.extension.shared.theme.ThemeUtils.getAppBackgroundColor()
+                activity.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(bgColor))
+                activity.window?.decorView?.setBackgroundColor(bgColor)
                 YouTubeActivityHook.initialize(activity)
                 activity.theme.applyStyle(R.style.ListDividerNull, true)
+                activity.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(bgColor))
+                activity.window?.decorView?.setBackgroundColor(bgColor)
+                @Suppress("DEPRECATION")
+                activity.overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
                 if (superOnCreate != null) {
                     superOnCreate.invokeSpecial(param.thisObject, *param.args)
                 } else {
@@ -192,6 +238,57 @@ val SettingsHook = patch(
             io.github.a092devs.nexfusion.compat.XC_MethodReplacement.returnConstant(true)
         )
     }.getOrNull()
+
+    if (!is_21_30_or_greater) {
+        insertLiteralOverride(45532100L, YouTubeActivityHook::useCairoSettingsFragment)
+    }
+
+    if (is_20_31_or_greater) {
+        insertLiteralOverride(45685201L, YouTubeActivityHook::useBoldIcons)
+    }
+
+    runCatching {
+        val bottomUiOnLayoutFp = Fingerprint(
+            definingClass = "Lcom/google/android/apps/youtube/app/common/ui/bottomui/BottomUiContainer;",
+            name = "onLayout",
+            filters = listOf(methodCall(smali = "Landroid/widget/FrameLayout;->onLayout(ZIIII)V")),
+        )
+        bottomUiOnLayoutFp.hookMethod {
+            after { param ->
+                (param.thisObject as? android.widget.FrameLayout)?.let {
+                    NativeSnackbarPatch.removeExtraBottomRoom(it)
+                }
+            }
+        }
+    }
+
+    runCatching {
+        val containerField = ::bottomUiContainerField.field.apply { isAccessible = true }
+        BottomUiContainerMarginFingerprint.hookMethod {
+            before { param ->
+                val container = containerField.get(param.thisObject) as? android.widget.FrameLayout ?: return@before
+                val margin = param.args.getOrNull(0) as? Int ?: return@before
+                param.args[0] = NativeSnackbarPatch.getBottomMargin(container, margin)
+            }
+        }
+    }
+
+    runCatching {
+        val ytActivityClass = io.github.a092devs.nexfusion.morphe.youtube.shared.YouTubeActivityOnCreateFingerprint.method.declaringClass
+        val attachMethod = ytActivityClass.superclass?.getDeclaredMethod("attachBaseContext", android.content.Context::class.java)
+        if (attachMethod != null) {
+            io.github.a092devs.nexfusion.compat.XposedBridge.hookMethod(
+                attachMethod,
+                object : io.github.a092devs.nexfusion.compat.XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam) {
+                        if (!ytActivityClass.isInstance(param.thisObject)) return
+                        val ctx = param.args.getOrNull(0) as? android.content.Context ?: return
+                        param.args[0] = app.morphe.extension.shared.settings.BaseActivityHook.getAttachBaseContext(ctx)
+                    }
+                },
+            )
+        }
+    }
 
     PreferenceScreen.close()
 }

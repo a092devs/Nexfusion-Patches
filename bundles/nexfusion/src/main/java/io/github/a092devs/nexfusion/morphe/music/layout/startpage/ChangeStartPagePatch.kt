@@ -37,4 +37,44 @@ val ChangeStartPage = patch(
             }
         }
     }
+
+    // On cold start no root tab is active yet, and a library page that is not a
+    // Library tab root (Subscriptions) opens outside the Library tab and shows blank.
+    runCatching {
+        val openInLibFp = io.github.a092devs.nexfusion.morphe.Fingerprint(
+            returnType = "Z",
+            parameters = listOf("Ljava/lang/String;"),
+            filters = listOf(
+                string("FEmusic_library_landing"),
+                io.github.a092devs.nexfusion.morphe.methodCall(
+                    definingClass = "Ljava/lang/String;",
+                    name = "equals",
+                    location = io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterWithin(6),
+                ),
+            ),
+        )
+        val stringEquals = String::class.java.getMethod("equals", Any::class.java)
+        openInLibFp.hookMethod(io.github.a092devs.nexfusion.scopedHook(stringEquals) {
+            before { param ->
+                if (innerDepth != 0) return@before
+                val arg = param.args.getOrNull(0) as? String ?: return@before
+                param.args[0] = ChangeStartPagePatch.overrideActiveRootTag(arg)
+            }
+        })
+    }
+
+    runCatching {
+        val musicActCls = classLoader.loadClass("com.google.android.apps.youtube.music.activities.MusicActivity")
+        io.github.a092devs.nexfusion.compat.XposedHelpers.findAndHookMethod(
+            musicActCls,
+            "onCreate",
+            android.os.Bundle::class.java,
+            object : io.github.a092devs.nexfusion.compat.XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    val act = param.thisObject as? android.app.Activity ?: return
+                    ChangeStartPagePatch.overrideIntentActionOnCreate(act, param.args[0] as? android.os.Bundle)
+                }
+            },
+        )
+    }
 }

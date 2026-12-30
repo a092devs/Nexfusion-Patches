@@ -157,3 +157,48 @@ internal object SearchFragmentOnCreateViewFingerprint : Fingerprint(
     ),
     strings = listOf("search-lens-button")
 )
+
+internal object PivotBarGestureSingleTapUpFingerprint : Fingerprint(
+    name = "onSingleTapUp",
+    returnType = "Z",
+    parameters = listOf("Landroid/view/MotionEvent;"),
+    filters = listOf(
+        io.github.a092devs.nexfusion.morphe.fieldAccess(type = "Lcom/google/android/libraries/youtube/rendering/ui/pivotbar/PivotBar;"),
+        io.github.a092devs.nexfusion.morphe.methodCall(smali = "Landroid/view/MotionEvent;->getRawX()F"),
+        io.github.a092devs.nexfusion.morphe.methodCall(smali = "Landroid/view/MotionEvent;->getRawY()F"),
+        io.github.a092devs.nexfusion.morphe.methodCall(smali = "Landroid/view/View;->performClick()Z"),
+    ),
+)
+
+internal object PivotBarGestureShowPressFingerprint : Fingerprint(
+    name = "onShowPress",
+    returnType = "V",
+    parameters = listOf("Landroid/view/MotionEvent;"),
+    filters = listOf(
+        io.github.a092devs.nexfusion.morphe.fieldAccess(type = "Lcom/google/android/libraries/youtube/rendering/ui/pivotbar/PivotBar;"),
+        io.github.a092devs.nexfusion.morphe.methodCall(smali = "Landroid/view/MotionEvent;->getRawX()F"),
+        io.github.a092devs.nexfusion.morphe.methodCall(smali = "Landroid/view/MotionEvent;->getRawY()F"),
+    ),
+)
+
+internal object PivotBarLongPressButtonFingerprint : Fingerprint(
+    definingClass = "Lcom/google/android/libraries/youtube/rendering/ui/pivotbar/PivotBar;",
+    returnType = "V",
+    parameters = listOf("Landroid/view/MotionEvent;"),
+    filters = listOf(
+        io.github.a092devs.nexfusion.morphe.methodCall(smali = "Landroid/view/MotionEvent;->getRawX()F"),
+        io.github.a092devs.nexfusion.morphe.methodCall(smali = "Landroid/view/MotionEvent;->getRawY()F"),
+        io.github.a092devs.nexfusion.morphe.methodCall(smali = "Landroid/view/View;->performLongClick()Z"),
+    ),
+)
+
+internal object PivotBarDispatchScrollFingerprint : Fingerprint(
+    definingClass = "Lcom/google/android/libraries/youtube/rendering/ui/pivotbar/PivotBar;",
+    returnType = "V",
+    parameters = listOf("Landroid/view/MotionEvent;"),
+    filters = listOf(
+        io.github.a092devs.nexfusion.morphe.methodCall(smali = "Landroid/view/MotionEvent;->getRawY()F"),
+        io.github.a092devs.nexfusion.morphe.methodCall(smali = "Landroid/view/MotionEvent;->getRawX()F"),
+        io.github.a092devs.nexfusion.morphe.methodCall(smali = "Landroid/view/View;->dispatchTouchEvent(Landroid/view/MotionEvent;)Z"),
+    ),
+)

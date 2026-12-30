@@ -1,6 +1,7 @@
 package io.github.a092devs.nexfusion.morphe.music.misc.playermenu
 
 import android.widget.ImageView
+import app.morphe.extension.music.patches.MenuItems
 import app.morphe.extension.shared.Logger
 import io.github.a092devs.nexfusion.PatchExecutor
 import io.github.a092devs.nexfusion.hookMethod
@@ -67,7 +68,7 @@ private val playerMenuAppItemProviderMethod = findMethodDirect {
 
 internal fun PatchExecutor.addPlayerMenuItem(
     getMenuItem: (List<*>) -> ByteArray?,
-    addMenuItem: (List<*>, Any) -> List<*>,
+    addMenuItem: (List<*>, Any) -> List<*> = MenuItems::append,
     onMenuItemClick: (Any?) -> Unit,
 ) {
     runCatching {
@@ -139,6 +140,6 @@ internal fun PatchExecutor.addMenuItemIconHook(
             }
         }
     }.onFailure {
-        Logger.printException({ "PlayerMenuItem: MenuItemSetIcon hook failed" }, it)
+        Logger.printInfo { "PlayerMenuItem: MenuItemSetIcon hook failed" + ": " + it.message }
     }
 }

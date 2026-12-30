@@ -445,3 +445,126 @@ internal object AsyncMediaFetchControllerSetVideoFormatsFingerprint : Fingerprin
         literal(45779716L)
     )
 )
+
+internal object QualityPlaybackStartDescriptorToStringFingerprint : Fingerprint(
+    name = "toString",
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "Ljava/lang/String;",
+    filters = listOf(
+        methodCall(smali = "Ljava/util/Locale;->getDefault()Ljava/util/Locale;"),
+        methodCall(returnType = "Ljava/lang/String;", parameters = listOf()),
+        string("PlaybackStartDescriptor:\n  VideoId:%s\n  PlaylistId:%s\n  Index:%d\n  VideoIds:%s")
+    )
+)
+
+internal val PlaybackStartDescriptorVideoIdMethod = findMethodDirect {
+    QualityPlaybackStartDescriptorToStringFingerprint.instructionMatches[1].instruction.methodRef!!
+}
+
+internal val PlaybackStartParametersInitialResolutionMethod = findMethodDirect {
+    val initRes = InitialResolutionField(this)
+    Fingerprint(
+        returnType = "Ljava/lang/Integer;",
+        parameters = listOf(),
+        filters = listOf(
+            fieldAccess(
+                opcode = Opcode.IGET_OBJECT,
+                reference = initRes
+            ),
+            methodCall(definingClass = "Lj$/util/Optional;", name = "orElse"),
+            checkCast("Ljava/lang/Integer;")
+        )
+    )()
+}
+
+internal val PlayerPlaybackStartDescriptorPlayerField = findFieldDirect {
+    val initResMethod = PlaybackStartParametersInitialResolutionMethod(this)
+    val descriptorType = "L${QualityPlaybackStartDescriptorToStringFingerprint().declaredClass!!.name.replace('.', '/')};"
+    Fingerprint(
+        definingClass = "L${initResMethod.declaredClassName.replace('.', '/')};",
+        filters = listOf(
+            fieldAccess(opcode = Opcode.IGET_OBJECT, definingClass = "this"),
+            methodCall(returnType = descriptorType, parameters = listOf(), location = MatchAfterImmediately())
+        )
+    ).instructionMatches[0].instruction.fieldRef!!
+}
+
+internal val PlayerPlaybackStartDescriptorMethod = findMethodDirect {
+    val initResMethod = PlaybackStartParametersInitialResolutionMethod(this)
+    val descriptorType = "L${QualityPlaybackStartDescriptorToStringFingerprint().declaredClass!!.name.replace('.', '/')};"
+    Fingerprint(
+        definingClass = "L${initResMethod.declaredClassName.replace('.', '/')};",
+        filters = listOf(
+            fieldAccess(opcode = Opcode.IGET_OBJECT, definingClass = "this"),
+            methodCall(returnType = descriptorType, parameters = listOf(), location = MatchAfterImmediately())
+        )
+    ).instructionMatches[1].instruction.methodRef!!
+}
+
+private fun qualityMenuSelectedFingerprint(dexkit: org.luckypray.dexkit.DexKitBridge): Fingerprint {
+    val settingType = "L${VideoQualityAdvancedMenuField(dexkit).declaredClassName.replace('.', '/')};"
+    val eventClass = Fingerprint(
+        name = "<init>",
+        accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.CONSTRUCTOR),
+        filters = listOf(
+            fieldAccess(opcode = Opcode.IPUT_OBJECT, definingClass = "this", type = settingType),
+            literal(-2)
+        )
+    ).let { with(dexkit) { it().declaredClass!!.name } }
+    val eventType = "L${eventClass.replace('.', '/')};"
+    return Fingerprint(
+        filters = listOf(
+            methodCall(definingClass = "Lj$/util/Optional;", name = "orElse"),
+            fieldAccess(opcode = Opcode.IGET, definingClass = eventType, type = "I", location = MatchAfterWithin(8)),
+            methodCall(definingClass = "Lj$/util/stream/Stream;", name = "filter", location = MatchAfterWithin(8)),
+            methodCall(definingClass = "Lj$/util/Optional;", name = "orElse", location = MatchAfterWithin(5)),
+            fieldAccess(opcode = Opcode.IGET_OBJECT, definingClass = eventType, type = settingType)
+        )
+    )
+}
+
+internal val QualityMenuSelectedQualityMethod = findMethodDirect {
+    qualityMenuSelectedFingerprint(this)()
+}
+
+internal val QualityMenuEventResField = findFieldDirect {
+    qualityMenuSelectedFingerprint(this).instructionMatches[1].instruction.fieldRef!!
+}
+
+internal val QualityMenuEventSettingField = findFieldDirect {
+    qualityMenuSelectedFingerprint(this).instructionMatches.last().instruction.fieldRef!!
+}
+
+internal object OfflineVideoStreamUriFingerprint : Fingerprint(
+    filters = listOf(
+        literal(45368475),
+        literal(18000000)
+    )
+)
+
+internal object OfflineVideoLookupFingerprint : Fingerprint(
+    classFingerprint = OfflineVideoStreamUriFingerprint,
+    filters = listOf(
+        methodCall(
+            definingClass = "Lcom/google/common/util/concurrent/ListenableFuture;",
+            name = "get"
+        )
+    )
+)
+
+internal object OfflineVideoOriginFingerprint : Fingerprint(
+    name = "<clinit>",
+    strings = listOf("AUTO_OFFLINE", "EMERGENCY_BUFFER")
+)
+
+internal val OfflineVideoOriginField = findFieldDirect {
+    val originEnumType = "L${OfflineVideoOriginFingerprint().declaredClass!!.name.replace('.', '/')};"
+    val lookupReturnType = "L${OfflineVideoLookupFingerprint().returnTypeName.replace('.', '/')};"
+    Fingerprint(
+        definingClass = lookupReturnType,
+        name = "<init>",
+        filters = listOf(
+            fieldAccess(opcode = Opcode.IPUT_OBJECT, definingClass = "this", type = originEnumType)
+        )
+    ).instructionMatches.first().instruction.fieldRef!!
+}

@@ -75,7 +75,7 @@ val LoopVideo = patch(
             }
         }
     }.onFailure {
-        Logger.printException({ "LoopVideo: MedialibPlayerSeekTo hook failed" }, it)
+        Logger.printInfo { "LoopVideo: MedialibPlayerSeekTo hook failed" + ": " + it.message }
     }
 
     try {
@@ -103,6 +103,6 @@ val LoopVideo = patch(
             }
         }
     } catch (t: Throwable) {
-        Logger.printException({ "LoopVideo: TimeBar hooks failed" }, t)
+        Logger.printInfo { "LoopVideo: TimeBar hooks failed" + ": " + t.message }
     }
 }

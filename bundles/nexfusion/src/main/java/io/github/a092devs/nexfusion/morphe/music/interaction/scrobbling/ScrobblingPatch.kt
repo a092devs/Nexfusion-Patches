@@ -213,6 +213,6 @@ val Scrobbling = patch(
             }
         }
     } catch (t: Throwable) {
-        Logger.printException({ "Scrobbling: LikeEndpointParser hook failed" }, t)
+        Logger.printInfo { "Scrobbling: LikeEndpointParser hook failed" + ": " + t.message }
     }
 }

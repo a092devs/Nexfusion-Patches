@@ -86,7 +86,11 @@ val flyoutPatch = patch(
             currentButtonEnum.remove()
             if (enumValue != null) {
                 val buttonText = it.result as? CharSequence
-                FlyoutUtils.setCurrentButtonInfo(enumValue, buttonText, buttonText)
+                val filtered = FlyoutUtils.hideShortsSaveButton(enumValue, buttonText)
+                if (filtered !== buttonText) {
+                    it.result = filtered
+                }
+                FlyoutUtils.setCurrentButtonInfo(enumValue, filtered, filtered)
             }
         }
     })

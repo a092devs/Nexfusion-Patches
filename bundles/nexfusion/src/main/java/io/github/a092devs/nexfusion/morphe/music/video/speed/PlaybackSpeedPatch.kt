@@ -88,7 +88,7 @@ val PlaybackSpeed = patch(
             }
         }
     }.onFailure {
-        Logger.printException({ "PlaybackSpeed: ExoPlayer hook failed" }, it)
+        Logger.printInfo { "PlaybackSpeed: ExoPlayer hook failed" + ": " + it.message }
     }
 
     addPlayerMenuItem(
@@ -108,6 +108,6 @@ val PlaybackSpeed = patch(
             }
         }
     }.onFailure {
-        Logger.printException({ "PlaybackSpeed: ButtonClick hook failed" }, it)
+        Logger.printInfo { "PlaybackSpeed: ButtonClick hook failed" + ": " + it.message }
     }
 }
