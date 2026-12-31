@@ -2,6 +2,7 @@ package io.github.a092devs.nexfusion.morphe.shared.misc.proto
 
 import io.github.a092devs.nexfusion.PatchExecutor
 import io.github.a092devs.nexfusion.patch
+import java.util.concurrent.CopyOnWriteArrayList
 
 
 /**
@@ -43,7 +44,7 @@ internal fun createElementProtoParserHookPatch(
     }
 }
 
-private val hooks = mutableListOf<(ByteArray?) -> ByteArray?>()
+private val hooks = CopyOnWriteArrayList<(ByteArray?) -> ByteArray?>()
 fun hookElement(hook: (ByteArray?) -> ByteArray?) {
     hooks.add(hook)
 }

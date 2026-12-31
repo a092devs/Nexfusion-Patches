@@ -1,5 +1,7 @@
 package io.github.a092devs.nexfusion.morphe.youtube.misc.navigation
 
+import app.morphe.extension.youtube.shared.NavigationBar
+import io.github.a092devs.nexfusion.hookMethod
 import io.github.a092devs.nexfusion.morphe.AccessFlags
 import io.github.a092devs.nexfusion.morphe.Fingerprint
 import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterImmediately
@@ -11,6 +13,9 @@ import io.github.a092devs.nexfusion.morphe.findMethodDirect
 import io.github.a092devs.nexfusion.morphe.opcode
 import io.github.a092devs.nexfusion.morphe.string
 import io.github.a092devs.nexfusion.patch
+import java.util.Collections
+import java.util.WeakHashMap
+import java.util.concurrent.CopyOnWriteArrayList
 
 internal object BrowseFragmentOnCreateViewFingerprint : Fingerprint(
     returnType = "Landroid/view/View;",
@@ -92,11 +97,16 @@ internal object SearchResultsFragmentOnCreateViewFingerprint : Fingerprint(
     ),
 )
 
-private val browseIdHooks = mutableListOf<(String?) -> Unit>()
-private val searchResultsHooks = mutableListOf<() -> Unit>()
+private val browseIdHooks = CopyOnWriteArrayList<(String?) -> Unit>()
+private val browsePageHooks = CopyOnWriteArrayList<(NavigationBar.BrowsePage?, String?) -> Unit>()
+private val searchResultsHooks = CopyOnWriteArrayList<() -> Unit>()
 
 fun addBrowseIdHook(hook: (String?) -> Unit) {
     browseIdHooks += hook
+}
+
+fun addBrowsePageHook(hook: (NavigationBar.BrowsePage?, String?) -> Unit) {
+    browsePageHooks += hook
 }
 
 fun addSearchResultsHook(hook: () -> Unit) {
@@ -106,11 +116,36 @@ fun addSearchResultsHook(hook: () -> Unit) {
 internal val browseIdHookPatch = patch {
     runCatching {
         val getBrowseId = ::browserIdMethod.method
+        val epField = ::endpointField.field
+        val pageProxies = Collections.synchronizedMap(WeakHashMap<Any, NavigationBar.BrowsePage>())
+        fun browsePageFor(fragment: Any): NavigationBar.BrowsePage =
+            pageProxies.getOrPut(fragment) {
+                object : NavigationBar.BrowsePage {
+                    override fun patch_getBrowseId(): String? =
+                        runCatching { getBrowseId.invoke(null, epField.get(fragment)) as String? }.getOrNull()
+
+                    override fun patch_showBrowseId() {
+                        val id = patch_getBrowseId()
+                        browsePageHooks.forEach { hook -> hook(this, id) }
+                    }
+                }
+            }
         if (getBrowseId.parameterTypes.size == 1) {
             ::browseFragmentTargetMethod.hookMethod {
                 after {
                     val browseId = getBrowseId.invoke(null, it.args[0]) as String?
                     browseIdHooks.forEach { hook -> hook(browseId) }
+                    val fragment = it.thisObject
+                    val page = if (fragment != null) browsePageFor(fragment) else null
+                    browsePageHooks.forEach { hook -> hook(page, browseId) }
+                }
+            }
+            BrowseFragmentOnCreateViewFingerprint.hookMethod {
+                after {
+                    val fragment = it.thisObject ?: return@after
+                    val page = browsePageFor(fragment)
+                    val browseId = page.patch_getBrowseId()
+                    browsePageHooks.forEach { hook -> hook(page, browseId) }
                 }
             }
         }

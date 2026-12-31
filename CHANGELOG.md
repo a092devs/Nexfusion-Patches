@@ -6,6 +6,18 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.2.09
+
+- **General & Stability**
+  - Fixed a startup `ConcurrentModificationException` in `ElementProtoParserHookPatch` using thread-safe hook registration
+- **YouTube** (`morphe-patches` `dev`)
+  - **Comment search:** Ported **Comment search**, including searching highlighted comments and replies
+  - **Navigation bar:** Show the account picture on the **You** button when moved to the toolbar
+  - **Downloads:** Added *"Original language"* to the preferred download audio language setting
+  - **Theme & Resources:** Look up theme colors/styles by name and optimize parallel localization generation
+- **YouTube Music** (`morphe-patches` `dev`)
+  - **Sonos Cast:** Fixed stereo pair speakers appearing in Cast targets when they cannot be cast to
+
 ## 5.2.08
 
 - **YouTube Music**
