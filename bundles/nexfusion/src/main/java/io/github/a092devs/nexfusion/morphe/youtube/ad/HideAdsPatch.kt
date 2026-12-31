@@ -58,28 +58,8 @@ val HideAds = patch(
     addEngagementPanelIdHook(AdsFilter::hidePlayerPopupAds)
 
     // Hide Shorts ads via Reel endpoint OS spoofing
-    setOf(
-        Endpoint.BROWSE,
-        Endpoint.SEARCH,
-        Endpoint.NEXT,
-    ).forEach { endpoint ->
-        addOSNameHook(endpoint) { osName ->
-            AdsFilter.hideAds(osName ?: "")
-        }
-    }
-    setOf(
-        Endpoint.GET_WATCH,
-        Endpoint.PLAYER,
-    ).forEach { endpoint ->
-        addOSNameHook(endpoint) { osName ->
-            AdsFilter.hideVideoAds(osName ?: "")
-        }
-    }
     addOSNameHook(Endpoint.REEL) { osName ->
         AdsFilter.hideShortsAds(osName ?: "")
-    }
-    addOSNameHook(Endpoint.GUIDE) { osName ->
-        AdsFilter.overrideGuideOSName(osName ?: "")
     }
 
     // Hide video ads

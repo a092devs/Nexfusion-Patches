@@ -1,8 +1,9 @@
 package io.github.a092devs.nexfusion.morphe.youtube.video.speed.button
 
 import app.morphe.extension.youtube.videoplayer.PlaybackSpeedDialogButton
-import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference
-import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.NonInteractivePreference
+import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.InputType
+import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
+import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.TextPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.noTitleUnsortedPreferenceCategory
 import io.github.a092devs.nexfusion.morphe.youtube.layout.buttons.overlay.addPlayerOverlayPreferences
 import io.github.a092devs.nexfusion.morphe.youtube.layout.player.buttons.addPlayerBottomButton
@@ -26,15 +27,11 @@ val PlaybackSpeedButton = patch(
 
     addPlayerOverlayPreferences(
         noTitleUnsortedPreferenceCategory(
-            ListPreference(
-                key = "morphe_playback_speed_button",
-                titleKey = "morphe_playback_speed_dialog_button_title"
-            ),
-            NonInteractivePreference(
+            SwitchPreference("morphe_playback_speed_dialog_button", summary = true),
+            SwitchPreference("morphe_playback_speed_button_cycle", summary = true),
+            TextPreference(
                 "morphe_playback_speed_button_cycle_speeds",
-                summaryKey = null,
-                tag = app.morphe.extension.youtube.settings.preference.PlaybackSpeedCyclePreference::class.java,
-                selectable = true,
+                inputType = InputType.TEXT_MULTI_LINE
             ),
         )
     )

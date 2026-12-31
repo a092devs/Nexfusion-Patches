@@ -182,7 +182,7 @@ val MusicSponsorBlock = patch(
             }
         }
     } catch (t: Throwable) {
-        Logger.printInfo { "MusicSponsorBlock: TimeBar hook failed" + ": " + t.message }
+        Logger.printException({ "MusicSponsorBlock: TimeBar hook failed" }, t)
     }
 
     runCatching {
@@ -201,7 +201,7 @@ val MusicSponsorBlock = patch(
             }
         }
     }.onFailure {
-        Logger.printInfo { "MusicSponsorBlock: MiniPlayerTimeBar hook failed" + ": " + it.message }
+        Logger.printException({ "MusicSponsorBlock: MiniPlayerTimeBar hook failed" }, it)
     }
 
     runCatching {
@@ -212,7 +212,7 @@ val MusicSponsorBlock = patch(
             }
         }
     }.onFailure {
-        Logger.printInfo { "MusicSponsorBlock: OfflineVideoEndpoint hook failed" + ": " + it.message }
+        Logger.printException({ "MusicSponsorBlock: OfflineVideoEndpoint hook failed" }, it)
     }
 
     runCatching {
@@ -223,7 +223,7 @@ val MusicSponsorBlock = patch(
             }
         }
     }.onFailure {
-        Logger.printInfo { "MusicSponsorBlock: RemoveOfflineTrack hook failed" + ": " + it.message }
+        Logger.printException({ "MusicSponsorBlock: RemoveOfflineTrack hook failed" }, it)
     }
 
     runCatching {
@@ -234,6 +234,6 @@ val MusicSponsorBlock = patch(
             }
         }
     }.onFailure {
-        Logger.printInfo { "MusicSponsorBlock: RemoveOfflineTrackAction hook failed" + ": " + it.message }
+        Logger.printException({ "MusicSponsorBlock: RemoveOfflineTrackAction hook failed" }, it)
     }
 }

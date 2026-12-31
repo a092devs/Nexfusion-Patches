@@ -7,15 +7,8 @@ import app.morphe.extension.shared.Logger
 import app.morphe.extension.shared.ResourceType as ExtResourceType
 import app.morphe.extension.shared.ResourceUtils
 import io.github.a092devs.nexfusion.hookMethod
-import io.github.a092devs.nexfusion.morphe.AccessFlags
 import io.github.a092devs.nexfusion.morphe.Fingerprint
-import io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterImmediately
-import io.github.a092devs.nexfusion.morphe.Opcode
 import io.github.a092devs.nexfusion.morphe.ResourceType
-import io.github.a092devs.nexfusion.morphe.fieldAccess
-import io.github.a092devs.nexfusion.morphe.methodCall
-import io.github.a092devs.nexfusion.morphe.opcode
-import io.github.a092devs.nexfusion.morphe.string
 import io.github.a092devs.nexfusion.morphe.music.misc.litho.filter.LithoFilter
 import io.github.a092devs.nexfusion.morphe.music.misc.settings.PreferenceScreen
 import io.github.a092devs.nexfusion.morphe.resourceLiteral
@@ -30,48 +23,6 @@ internal object EndButtonsContainerFingerprint : Fingerprint(
         resourceLiteral(ResourceType.ID, "end_buttons_container"),
     ),
 )
-
-private object MenuItemFingerprint : Fingerprint(
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
-    returnType = "V",
-    parameters = listOf(),
-    filters = listOf(
-        string("toggleMenuItemMutations"),
-        fieldAccess(opcode = Opcode.IGET_OBJECT, type = "Landroid/widget/FrameLayout;"),
-    ),
-)
-
-private object MenuItemIconFingerprint : Fingerprint(
-    classFingerprint = MenuItemFingerprint,
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
-    returnType = "V",
-    parameters = listOf(),
-    filters = listOf(
-        methodCall(smali = "Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V"),
-        fieldAccess(definingClass = "this", opcode = Opcode.IGET_OBJECT),
-        methodCall(opcode = Opcode.INVOKE_STATIC, location = MatchAfterImmediately()),
-        opcode(Opcode.MOVE_RESULT_OBJECT, location = MatchAfterImmediately()),
-        fieldAccess(type = "I", opcode = Opcode.IGET, location = MatchAfterImmediately()),
-        methodCall(opcode = Opcode.INVOKE_STATIC, parameters = listOf("I"), location = MatchAfterImmediately()),
-        methodCall(smali = "Landroid/widget/ImageView;->setImageResource(I)V"),
-    ),
-)
-
-private val menuItemRendererFieldRef = io.github.a092devs.nexfusion.morphe.findFieldDirect {
-    MenuItemIconFingerprint.instructionMatches[1].instruction.fieldRef!!
-}
-
-private val menuItemIconMethodRef = io.github.a092devs.nexfusion.morphe.findMethodDirect {
-    MenuItemIconFingerprint.instructionMatches[2].instruction.methodRef!!
-}
-
-private val menuItemIconTypeFieldRef = io.github.a092devs.nexfusion.morphe.findFieldDirect {
-    MenuItemIconFingerprint.instructionMatches[4].instruction.fieldRef!!
-}
-
-private val menuItemIconTypeEnumMethodRef = io.github.a092devs.nexfusion.morphe.findMethodDirect {
-    MenuItemIconFingerprint.instructionMatches[5].instruction.methodRef!!
-}
 
 val HideFlyoutMenuComponents = patch(
     name = "Hide flyout menu components",
@@ -157,28 +108,7 @@ val HideFlyoutMenuComponents = patch(
             )
         }
     }.onFailure {
-        Logger.printInfo { "HideFlyoutMenuComponents: EndButtonsContainer hook failed" + ": " + it.message }
-    }
-
-    try {
-        val menuItemRendererField = ::menuItemRendererFieldRef.field.apply { isAccessible = true }
-        val iconMethod = ::menuItemIconMethodRef.method.apply { isAccessible = true }
-        val iconTypeField = ::menuItemIconTypeFieldRef.field.apply { isAccessible = true }
-        val iconTypeEnumMethod = ::menuItemIconTypeEnumMethodRef.method.apply { isAccessible = true }
-
-        MenuItemFingerprint.hookMethod {
-            before { param ->
-                val renderer = menuItemRendererField.get(param.thisObject) ?: return@before
-                val icon = iconMethod.invoke(null, renderer) ?: return@before
-                val iconType = iconTypeField.getInt(icon)
-                val iconEnum = iconTypeEnumMethod.invoke(null, iconType) as? Enum<*> ?: return@before
-                if (ExtHideFlyout.hideComponents(iconEnum)) {
-                    param.result = null
-                }
-            }
-        }
-    } catch (t: Throwable) {
-        Logger.printInfo { "HideFlyoutMenuComponents: MenuItem hook failed" + ": " + t.message }
+        Logger.printException({ "HideFlyoutMenuComponents: EndButtonsContainer hook failed" }, it)
     }
 
     addLithoFilter(PlayerFlyoutMenuComponentsFilter())

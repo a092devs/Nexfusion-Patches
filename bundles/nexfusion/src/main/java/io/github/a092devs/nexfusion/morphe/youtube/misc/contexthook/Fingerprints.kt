@@ -224,22 +224,6 @@ internal object BrowseEndpointParentFingerprint : EndpointRequestBodyFingerprint
     strings = listOf("browseId"),
 )
 
-internal val browseEndpointBrowseIdField = findFieldDirect {
-    val cls = BrowseEndpointParentFingerprint().declaredClass!!
-    Fingerprint(
-        definingClass = "L${cls.name.replace('.', '/')};",
-        returnType = "Ljava/lang/String;",
-        filters = listOf(
-            string("browseId"),
-            fieldAccess(
-                opcode = Opcode.IGET_OBJECT,
-                definingClass = "this",
-                type = "Ljava/lang/String;",
-            ),
-        ),
-    ).instructionMatches.last().instruction.fieldRef!!
-}
-
 val GetWatchEndpointConstructor = findMethodListDirect {
     findClass {
         matcher {

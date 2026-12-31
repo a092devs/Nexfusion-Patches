@@ -16,7 +16,6 @@ import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.Switc
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.TextPreference
 import io.github.a092devs.nexfusion.morphe.youtube.layout.player.buttons.addPlayerBottomButton
 import io.github.a092devs.nexfusion.morphe.youtube.layout.player.buttons.playerOverlayButtonsHook
-import io.github.a092devs.nexfusion.morphe.youtube.misc.playertype.PlayerTypeHook
 import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.PreferenceScreen
 import io.github.a092devs.nexfusion.morphe.youtube.video.information.videoTimeHooks
 import io.github.a092devs.nexfusion.morphe.youtube.video.videoid.videoIdHooks
@@ -29,7 +28,6 @@ val VoiceOverTranslation = patch(
 ) {
     dependsOn(
         playerOverlayButtonsHook,
-        PlayerTypeHook,
     )
 
     PreferenceScreen.VIDEO.addPreferences(
@@ -76,7 +74,6 @@ val VoiceOverTranslation = patch(
                     titleKey = "morphe_vot_yandex_voice_regular",
                     sorting = PreferenceScreenPreference.Sorting.UNSORTED,
                     preferences = setOf(
-                        ListPreference("morphe_vot_yandex_source_language"),
                         SwitchPreference("morphe_vot_yandex_fallback", summary = true),
                         ListPreference("morphe_vot_yandex_server"),
                         TextPreference("morphe_vot_yandex_custom_server"),

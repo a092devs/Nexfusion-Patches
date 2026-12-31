@@ -8,7 +8,6 @@ import io.github.a092devs.nexfusion.morphe.Opcode
 import io.github.a092devs.nexfusion.morphe.ResourceType
 import io.github.a092devs.nexfusion.morphe.fieldAccess
 import io.github.a092devs.nexfusion.morphe.findFieldDirect
-import io.github.a092devs.nexfusion.morphe.findMethodDirect
 import io.github.a092devs.nexfusion.morphe.literal
 import io.github.a092devs.nexfusion.morphe.methodCall
 import io.github.a092devs.nexfusion.morphe.opcode
@@ -120,57 +119,3 @@ val isDoubleTapField = findFieldDirect {
 val isDoubleTapLegacyField = findFieldDirect {
     DoubleTapToLikeLogicLegacyFingerprint.instructionMatches[3].instruction.fieldRef!!
 }
-
-internal object ReelWatchFragmentClassFingerprint : Fingerprint(
-    name = "<clinit>",
-    filters = listOf(
-        string($$"$ReelSequenceControllerStateKey"),
-    ),
-)
-
-internal object ShortsNavigationBarModeFingerprint : Fingerprint(
-    classFingerprint = ReelWatchFragmentClassFingerprint,
-    filters = listOf(
-        fieldAccess(opcode = Opcode.IGET_OBJECT),
-        opcode(Opcode.IF_NEZ, location = MatchAfterImmediately()),
-        opcode(Opcode.SGET_OBJECT, location = MatchAfterImmediately()),
-        fieldAccess(opcode = Opcode.IGET, type = "I", location = MatchAfterImmediately()),
-        methodCall(
-            opcode = Opcode.INVOKE_STATIC,
-            parameters = listOf("I"),
-            returnType = "I",
-            location = MatchAfterImmediately(),
-        ),
-        opcode(Opcode.MOVE_RESULT, location = MatchAfterImmediately()),
-        opcode(Opcode.IF_NEZ, location = MatchAfterImmediately()),
-        opcode(Opcode.CONST_4, location = MatchAfterImmediately()),
-        opcode(Opcode.ADD_INT_LIT8, location = MatchAfterImmediately()),
-    ),
-)
-
-val reelWatchConfigField = findFieldDirect {
-    ShortsNavigationBarModeFingerprint.instructionMatches[0].instruction.fieldRef!!
-}
-
-val navBarModeConvertMethod = findMethodDirect {
-    ShortsNavigationBarModeFingerprint.instructionMatches[4].instruction.methodRef!!
-}
-
-internal object ShortsPushNotificationReceivedFingerprint : Fingerprint(
-    returnType = "V",
-    parameters = listOf("Landroid/content/Context;", "L"),
-    filters = listOf(
-        string("Exception processing push notif renderer."),
-    ),
-)
-
-internal object ShortsBottomBarContainerHeightFingerprint : Fingerprint(
-    classFingerprint = ShortsBottomBarContainerFingerprint,
-    returnType = "I",
-    parameters = listOf(),
-    filters = listOf(
-        resourceLiteral(ResourceType.ID, "bottom_bar_container"),
-        methodCall(name = "getHeight", location = MatchAfterWithin(5)),
-        opcode(Opcode.MOVE_RESULT, location = MatchAfterImmediately()),
-    ),
-)

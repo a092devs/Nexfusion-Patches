@@ -55,8 +55,6 @@ val clientContextHookPatch = patch(
     messageLiteBuilderFieldRef = messageLiteBuilderField
     incognitoFlagFieldRef = ::incognitoFlagField.field
     userInfoFieldRef = ::userInfoField.field
-    clientFormFactorFieldRef = runCatching { ::clientFormFactorField.field }.getOrNull()
-    browseIdFieldRef = runCatching { ::browseEndpointBrowseIdField.field }.getOrNull()
 
     Endpoint.entries.forEach { endpoint ->
         endpoint.matchers.forEach { matcher ->
@@ -122,37 +120,5 @@ fun addUserIncognitoHook(endPoint: Endpoint, hook: (Boolean) -> Boolean) {
         val instance = messageLiteBuilderFieldRef.get(builder) ?: return@add
         incognitoFlagFieldRef.setBoolean(instance, updated)
         userInfoFieldRef.set(contextBody, build.invoke(builder))
-    }
-}
-
-private var clientFormFactorFieldRef: Field? = null
-private var browseIdFieldRef: Field? = null
-
-fun addClientFormFactorHook(endPoint: Endpoint, hook: (Int) -> Int) {
-    val ffField = clientFormFactorFieldRef ?: return
-    endPoint.hooks.add { clientInfo ->
-        val current = ffField.getInt(clientInfo)
-        val updated = hook(current)
-        if (updated != current) {
-            ffField.setInt(clientInfo, updated)
-        }
-    }
-}
-
-fun addBrowseClientFormFactorHook(hook: (Int, String?) -> Int) {
-    val ffField = clientFormFactorFieldRef ?: return
-    val bField = browseIdFieldRef
-    Endpoint.BROWSE.contextHooks.add { contextBody ->
-        val clientInfo = runCatching {
-            contextBody.javaClass.declaredFields.firstOrNull {
-                it.type == ffField.declaringClass
-            }?.apply { isAccessible = true }?.get(contextBody)
-        }.getOrNull() ?: return@add
-        val current = ffField.getInt(clientInfo)
-        val browseId = runCatching { bField?.get(contextBody) as? String }.getOrNull()
-        val updated = hook(current, browseId)
-        if (updated != current) {
-            ffField.setInt(clientInfo, updated)
-        }
     }
 }

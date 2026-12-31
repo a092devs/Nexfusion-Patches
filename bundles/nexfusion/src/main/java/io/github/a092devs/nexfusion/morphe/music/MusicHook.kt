@@ -24,13 +24,6 @@ import io.github.a092devs.nexfusion.morphe.music.interaction.sonos.SonosCast
 import io.github.a092devs.nexfusion.morphe.music.interaction.soundproof.SoundProof
 import io.github.a092devs.nexfusion.morphe.music.layout.applemusicartwork.AppleMusicArtwork
 import io.github.a092devs.nexfusion.morphe.music.layout.applemusicplayer.AppleMusicPlayer
-import io.github.a092devs.nexfusion.morphe.music.layout.miniplayer.ChangeMiniplayerColor
-import io.github.a092devs.nexfusion.morphe.music.layout.miniplayer.EnableSwipeToDismissMiniplayer
-import io.github.a092devs.nexfusion.morphe.music.layout.miniplayer.MiniplayerNextPreviousButtons
-import io.github.a092devs.nexfusion.morphe.music.layout.playlisttags.PlaylistTags
-import io.github.a092devs.nexfusion.morphe.music.layout.subscriptions.SubscriptionsFeed
-import io.github.a092devs.nexfusion.morphe.music.interaction.remember.shufflestate.AlbumShuffle
-import io.github.a092devs.nexfusion.morphe.music.video.quality.ModernVideoQualityMenu
 import io.github.a092devs.nexfusion.morphe.music.layout.viewcount.PlayerViewCount
 import io.github.a092devs.nexfusion.morphe.music.layout.buttons.navigation.NavigationBar
 import io.github.a092devs.nexfusion.morphe.music.layout.captions.DisableAutoCaptions
@@ -72,9 +65,6 @@ val ExtensionHook = patch(name = "<ExtensionHook>") {
                 val activity = it.thisObject as Activity
                 activity.addModuleAssets()
                 Utils.setContext(activity)
-                runCatching {
-                    app.morphe.extension.shared.theme.ThemeColorPatch.setSplashScreenTheme(activity)
-                }
             }
         }
     }
@@ -336,18 +326,9 @@ val YTMusicPatches = arrayOf(
     ThirdPartyLyrics,
     SoundProof,
     io.github.a092devs.nexfusion.morphe.music.interaction.spectrogram.Spectrogram,
-    io.github.a092devs.nexfusion.morphe.music.interaction.starttime.SaveStartTime,
-    io.github.a092devs.nexfusion.morphe.music.misc.gms.CastFixes,
-    io.github.a092devs.nexfusion.morphe.music.layout.theme.LightTheme,
-    io.github.a092devs.nexfusion.morphe.music.layout.branding.header.ChangeHeader,
-    io.github.a092devs.nexfusion.morphe.music.layout.branding.StartupAnimation,
     io.github.a092devs.nexfusion.morphe.music.layout.uploaddate.ShowUploadDate,
     io.github.a092devs.nexfusion.morphe.music.layout.comments.CommentTranslate,
     io.github.a092devs.nexfusion.morphe.music.layout.miniplayer.MiniplayerTopProgressBar,
-    io.github.a092devs.nexfusion.morphe.music.misc.audiovideoswitch.EnableAudioVideoSwitch,
-    io.github.a092devs.nexfusion.morphe.music.interaction.askmusic.AskMusic,
-    io.github.a092devs.nexfusion.morphe.music.interaction.downloads.SmartDownloads,
-    io.github.a092devs.nexfusion.morphe.music.layout.hide.settingsmenu.HideSettingsMenuFilter,
     Scrobbling,
     AppleMusicArtwork,
     AppleMusicPlayer,
@@ -362,12 +343,5 @@ val YTMusicPatches = arrayOf(
     DisableSwipeToChangeTrack,
     Downloads,
     ForceSystemLanguage,
-    MiniplayerNextPreviousButtons,
-    ModernVideoQualityMenu,
-    ChangeMiniplayerColor,
-    EnableSwipeToDismissMiniplayer,
-    SubscriptionsFeed,
-    AlbumShuffle,
-    PlaylistTags,
     SettingsHook
 )

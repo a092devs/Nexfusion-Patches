@@ -6,24 +6,22 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
-## 5.2.06
+## 5.2.07
 
-- **YouTube**
-  - **Fix Video Playback & Activity Pause Crash:** Fixed an `IndexOutOfBoundsException` (`ArrayList.remove` on an empty `RecyclerBinder` items list in `FixLithoLayoutLoopPatch`) that caused YouTube to force-close when playing videos or pausing `HomeActivity`.
-
-## 5.2.05
-
-- **Safety & Stability**
-  - Fixed YouTube `SmoothSeekbarPatch.getPublishedThumbX` errors
-  - Fixed YouTube `SIGILL` / `StackOverflowError` runtime crashes (`GlassTopBar`, `GlassBackdrop`, `LiquidGlassBackdrop`, and unsafe intrinsic hooks)
-  - Fixed YouTube Settings white screen / force-close and silenced non-fatal startup log popups
+- **General & Performance**
+  - Smoothed runtime hooks across YouTube, YouTube Music, and Reddit for faster UI and better responsiveness
+  - Fixed missing preference titles and summaries in YouTube and YouTube Music settings
+  - Updated video quality and media session playback handling
 - **YouTube** (`morphe-patches` `dev`)
-  - Ported missing hooks for Navigation/Toolbar buttons, Downloads, Miniplayer, Background Playback, Remember Video Quality, Auto Captions, Shorts Autoplay, Hide Layout Components, Comment Search, Keyboard Shortcuts, Fix Back-to-Exit, and Fix Litho Layout Loop
-  - Added **Hide related videos** and **Force RenderNext** patches
-- **YouTube Music** (`morphe-patches` `dev`)
-  - Ported **In-App Download State**, **Smart Downloads** track remover, **Device Lyrics Tab**, **Player Menu Item**, **Sonos Cast**, **Miniplayer Prev/Next Buttons**, **Modern Video Quality Menu**, **Change Miniplayer Color**, **Enable Swipe to Dismiss Miniplayer**, **Subscriptions Feed**, **Album Shuffle**, and **Playlist Tags**
-- **Reddit**
-  - Updated native runtime implementations (`HideAds`, `PermanentNsfw`, `FullWidthFeedMedia`, `TabletGridFeed`, `FeedAutoScroll`)
+  - Fixed Liquid Glass turning black after Shorts and duplicate tap outline
+  - Fixed Shorts icon style on `21.45+` and push notification hiding
+  - Fixed Join button hiding with RenderNext and Modern 3 miniplayer fade sync
+  - Fixed 360p/playback issues with AV1 spoofing and stuck original titles
+  - Prevented repeated background retries on failed requests
+- **YouTube Music**
+  - Added single/double Back gesture option to close the app from Home
+  - Added landscape fullscreen lyrics and fixed live lyrics Back/tap behavior
+  - Fixed Liquid Glass duplicate tap outline
 
 ## 5.2.04
 

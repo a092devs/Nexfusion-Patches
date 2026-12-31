@@ -1,8 +1,5 @@
 package io.github.a092devs.nexfusion.morphe.youtube.layout.hide.ambientmode
 
-import io.github.a092devs.nexfusion.morphe.youtube.misc.litho.rendernext.hookRenderNextBackgroundColor
-import io.github.a092devs.nexfusion.morphe.youtube.misc.litho.rendernext.hookRenderNextImageDraw
-
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
@@ -571,50 +568,6 @@ val AmbientMode = patch(
                 PageAmbientColors.onDownloadsViewCreated(fragment, view)
             }
         }
-
-        io.github.a092devs.nexfusion.morphe.youtube.misc.navigation.SearchFragmentOnCreateViewFingerprint.hookMethod {
-            after { param ->
-                val fragment = param.thisObject ?: return@after
-                val view = param.result as? View
-                PageAmbientColors.onSearchViewCreated(fragment, view)
-            }
-        }
-
-        io.github.a092devs.nexfusion.morphe.youtube.misc.navigation.SearchResultsFragmentOnCreateViewFingerprint.hookMethod {
-            after { param ->
-                val fragment = param.thisObject ?: return@after
-                val view = param.result as? View
-                val page = object : NavigationBar.SearchResultsPage {
-                    override fun patch_showSearchResults() {
-                        PageAmbientColors.setSearchResultsPage(this)
-                    }
-                }
-                PageAmbientColors.setSearchResultsPage(page)
-                PageAmbientColors.onSearchResultsViewCreated(page, view)
-            }
-        }
-
-        if (io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_42_or_greater) {
-            io.github.a092devs.nexfusion.morphe.Fingerprint(
-                classFingerprint = io.github.a092devs.nexfusion.morphe.Fingerprint(
-                    name = "toString",
-                    returnType = "Ljava/lang/String;",
-                    filters = listOf(
-                        io.github.a092devs.nexfusion.morphe.string("CollapseBehavior{backgroundColor="),
-                        io.github.a092devs.nexfusion.morphe.string(", iconColor="),
-                        io.github.a092devs.nexfusion.morphe.string(", headerVerticalOffset="),
-                    ),
-                ),
-                name = "<init>",
-                parameters = listOf("I", "I", "I", "I", "F", "F", "F", "F", "Z", "Ljava/lang/String;", "Z"),
-            ).hookMethod {
-                before { param ->
-                    val iconColor = param.args.getOrNull(2) as? Int ?: return@before
-                    val verticalOffset = param.args.getOrNull(3) as? Int ?: return@before
-                    param.args[2] = PageAmbientColors.getTopBarIconColor(iconColor, verticalOffset)
-                }
-            }
-        }
     }.onFailure {
         PatcherLog.info(it) { "Interface ambient colors browse hook skipped: ${it.message ?: it.javaClass.simpleName}" }
     }
@@ -632,72 +585,5 @@ val AmbientMode = patch(
         }
     }.onFailure {
         PatcherLog.info(it) { "CopySurface hook skipped: ${it.message ?: it.javaClass.simpleName}" }
-    }
-
-    runCatching {
-        val mc = android.media.MediaCodec::class.java
-        mc.getDeclaredMethod(
-            "queueInputBuffer",
-            Int::class.javaPrimitiveType,
-            Int::class.javaPrimitiveType,
-            Int::class.javaPrimitiveType,
-            Long::class.javaPrimitiveType,
-            Int::class.javaPrimitiveType,
-        ).hookMethod {
-            before { param ->
-                val codec = param.thisObject as? android.media.MediaCodec ?: return@before
-                AmbientLightController.onCodecInput(
-                    codec,
-                    param.args[0] as Int,
-                    param.args[1] as Int,
-                    param.args[2] as Int,
-                    param.args[3] as Long,
-                    param.args[4] as Int,
-                )
-            }
-        }
-        mc.getDeclaredMethod(
-            "releaseOutputBuffer",
-            Int::class.javaPrimitiveType,
-            Boolean::class.javaPrimitiveType,
-        ).hookMethod {
-            before { param ->
-                val codec = param.thisObject as? android.media.MediaCodec ?: return@before
-                AmbientLightController.onOutputBufferReleased(
-                    codec,
-                    param.args[0] as Int,
-                    param.args[1] as Boolean,
-                )
-            }
-        }
-        mc.getDeclaredMethod(
-            "releaseOutputBuffer",
-            Int::class.javaPrimitiveType,
-            Long::class.javaPrimitiveType,
-        ).hookMethod {
-            after { param ->
-                val codec = param.thisObject as? android.media.MediaCodec ?: return@after
-                AmbientLightController.onVideoFrameReleased(
-                    codec,
-                    param.args[0] as Int,
-                    param.args[1] as Long,
-                )
-            }
-        }
-        mc.getDeclaredMethod("flush").hookMethod {
-            before { param ->
-                val codec = param.thisObject as? android.media.MediaCodec ?: return@before
-                AmbientLightController.onCodecFlushed(codec)
-            }
-        }
-    }.onFailure {
-        PatcherLog.info(it) { "AmbientLightController MediaCodec hooks skipped: ${it.message ?: it.javaClass.simpleName}" }
-    }
-
-    hookRenderNextBackgroundColor { unit, color ->
-        AmbientLightController.getRenderNextColor(unit, color)
-    }
-    hookRenderNextImageDraw { unit, canvas ->
-        PageAmbientColors.isRenderNextImageHidden(unit, canvas)
     }
 }

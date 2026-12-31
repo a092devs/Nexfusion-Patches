@@ -35,6 +35,6 @@ val AppleMusicPlayer = patch(
         PatcherLog.state { "YTMusic: AppleMusicPlayer hooked -> ${thumbField.declaringClass.name}#${thumbField.name}" }
     } catch (t: Throwable) {
         PatcherLog.error(t) { "YTMusic: AppleMusicPlayer hook failed" }
-        Logger.printInfo { "AppleMusicPlayer: PlayerThumbnail hook failed" + ": " + t.message }
+        Logger.printException({ "AppleMusicPlayer: PlayerThumbnail hook failed" }, t)
     }
 }

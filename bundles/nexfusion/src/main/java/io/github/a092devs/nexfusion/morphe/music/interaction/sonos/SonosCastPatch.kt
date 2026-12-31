@@ -1,6 +1,5 @@
 package io.github.a092devs.nexfusion.morphe.music.interaction.sonos
 
-import android.media.AudioManager
 import android.media.AudioTrack
 import android.view.View
 import app.morphe.extension.music.patches.casting.CastingPatch
@@ -106,7 +105,7 @@ val SonosCast = patch(
             }
         )
     } catch (t: Throwable) {
-        Logger.printInfo { "SonosCast: MediaRouteButtonControllerUpdate hook failed" + ": " + t.message }
+        Logger.printException({ "SonosCast: MediaRouteButtonControllerUpdate hook failed" }, t)
     }
 
     runCatching {
@@ -118,7 +117,7 @@ val SonosCast = patch(
             }
         }
     }.onFailure {
-        Logger.printInfo { "SonosCast: MdxMediaRouteButton hook failed" + ": " + it.message }
+        Logger.printException({ "SonosCast: MdxMediaRouteButton hook failed" }, it)
     }
 
     runCatching {
@@ -167,49 +166,10 @@ val SonosCast = patch(
             }
         )
     }.onFailure {
-        Logger.printInfo { "SonosCast: AudioSink hooks failed" + ": " + it.message }
+        Logger.printException({ "SonosCast: AudioSink hooks failed" }, it)
     }
 
     setMetadataWithSessionHooks.add { session, metadata ->
         CastingPatch.onSetMetadata(session, metadata)
     }
-
-    runCatching {
-        AudioFocusChangeCastFingerprint.hookMethod {
-            before { param ->
-                val listener = param.thisObject as? AudioManager.OnAudioFocusChangeListener ?: return@before
-                val focusChange = param.args.getOrNull(0) as? Int ?: return@before
-                if (CastingPatch.deferAudioFocusChange(listener, focusChange)) {
-                    param.result = null
-                }
-            }
-        }
-    }.onFailure { Logger.printInfo { "SonosCast: AudioFocusChange hook skipped: ${it.message}" } }
-
-    runCatching {
-        CastButtonDrawableStateFingerprint.hookMethod {
-            before { param ->
-                val view = param.thisObject as? View ?: return@before
-                CastingPatch.onCreateCastButtonState(view)
-            }
-            after { param ->
-                val state = param.result as? IntArray ?: return@after
-                param.result = CastingPatch.getCastButtonState(state)
-            }
-        }
-    }.onFailure { Logger.printInfo { "SonosCast: CastButtonDrawableState hook skipped: ${it.message}" } }
 }
-
-private object AudioFocusChangeCastFingerprint : Fingerprint(
-    name = "onAudioFocusChange",
-    returnType = "V",
-    parameters = listOf("I"),
-    filters = listOf(string("AudioFocus DUCK")),
-)
-
-private object CastButtonDrawableStateFingerprint : Fingerprint(
-    definingClass = "Lcom/google/android/libraries/youtube/mdx/mediaroute/MdxMediaRouteButton;",
-    name = "onCreateDrawableState",
-    returnType = "[I",
-    parameters = listOf("I"),
-)

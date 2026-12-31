@@ -1,10 +1,8 @@
 package io.github.a092devs.nexfusion.morphe.youtube.layout.hide.infocards
 
-import app.morphe.extension.youtube.patches.HideInfoCardsPatch
+import io.github.a092devs.nexfusion.compat.XC_MethodReplacement
 import io.github.a092devs.nexfusion.PatcherLog
-import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.VersionCheck
-import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.PreferenceScreen
 import io.github.a092devs.nexfusion.patch
 
 /**
@@ -19,18 +17,10 @@ val hideInfoCardsPatch = patch(
 ) {
     dependsOn(VersionCheck)
 
-    PreferenceScreen.PLAYER.addPreferences(
-        SwitchPreference("morphe_hide_info_cards"),
-    )
-
     runCatching {
-        ::hideInfoCardsMethod.hookMethod {
-            before { param ->
-                if (HideInfoCardsPatch.hideInfoCardsMethodCall()) {
-                    param.result = null
-                }
-            }
-        }
+        ::hideInfoCardsMethod.hookMethod(object : XC_MethodReplacement() {
+            override fun replaceHookedMethod(param: io.github.a092devs.nexfusion.compat.XC_MethodHook.MethodHookParam): Any = false
+        })
         PatcherLog.info { "NexFusion YouTube: Hide info cards installed" }
     }.onFailure { PatcherLog.info(it) { "NexFusion YouTube: Hide info cards skipped" } }
 }

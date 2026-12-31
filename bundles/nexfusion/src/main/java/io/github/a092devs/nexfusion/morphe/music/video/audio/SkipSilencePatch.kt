@@ -121,7 +121,7 @@ val SkipSilence = patch(
             }
         }
     } catch (t: Throwable) {
-        Logger.printInfo { "SkipSilence: ApplySkipSilence hook failed" + ": " + t.message }
+        Logger.printException({ "SkipSilence: ApplySkipSilence hook failed" }, t)
     }
 
     runCatching {
@@ -147,6 +147,6 @@ val SkipSilence = patch(
             }
         }
     }.onFailure {
-        Logger.printInfo { "SkipSilence: SilenceSkippingProcessor hook failed" + ": " + it.message }
+        Logger.printException({ "SkipSilence: SilenceSkippingProcessor hook failed" }, it)
     }
 }

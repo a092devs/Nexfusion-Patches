@@ -35,7 +35,7 @@ val MediaSessionHook = patch(
             }
         }
     }.onFailure {
-        Logger.printInfo { "MediaSessionHook: setMetadata failed" + ": " + it.message }
+        Logger.printException({ "MediaSessionHook: setMetadata failed" }, it)
     }
 
     runCatching {
@@ -52,6 +52,6 @@ val MediaSessionHook = patch(
             }
         }
     }.onFailure {
-        Logger.printInfo { "MediaSessionHook: setPlaybackState failed" + ": " + it.message }
+        Logger.printException({ "MediaSessionHook: setPlaybackState failed" }, it)
     }
 }

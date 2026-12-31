@@ -13,7 +13,7 @@ import io.github.a092devs.nexfusion.morphe.music.misc.playermenu.addMenuItemIcon
 import io.github.a092devs.nexfusion.morphe.music.misc.playermenu.addPlayerMenuItem
 import io.github.a092devs.nexfusion.morphe.music.misc.settings.PreferenceScreen
 import io.github.a092devs.nexfusion.morphe.music.misc.settings.SettingsHook
-import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference
+import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
 import io.github.a092devs.nexfusion.patch
 
 private const val SPECTROGRAM_TAG = "morphe_spectrogram_player_button"
@@ -29,11 +29,8 @@ val Spectrogram = patch(
     )
 
     PreferenceScreen.PLAYER.addPreferences(
-        ListPreference(
-            key = "morphe_music_spectrogram_button",
-            titleKey = "morphe_music_spectrogram_title",
-            tag = app.morphe.extension.shared.settings.preference.ExplainedListPreference::class.java
-        )
+        SwitchPreference("morphe_music_spectrogram", summary = true),
+        SwitchPreference("morphe_music_spectrogram_top_bar_button", summary = true),
     )
 
     addPlayerMenuItem(
@@ -82,6 +79,6 @@ val Spectrogram = patch(
             }
         })
     }.onFailure {
-        Logger.printInfo { "Spectrogram: hook failed" + ": " + it.message }
+        Logger.printException({ "Spectrogram: hook failed" }, it)
     }
 }

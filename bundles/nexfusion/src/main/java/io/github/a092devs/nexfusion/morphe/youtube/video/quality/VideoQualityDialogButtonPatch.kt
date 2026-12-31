@@ -1,7 +1,7 @@
 package io.github.a092devs.nexfusion.morphe.youtube.video.quality
 
 import app.morphe.extension.youtube.videoplayer.VideoQualityDialogButton
-import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference
+import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.noTitleUnsortedPreferenceCategory
 import io.github.a092devs.nexfusion.morphe.youtube.layout.buttons.overlay.addPlayerOverlayPreferences
 import io.github.a092devs.nexfusion.morphe.youtube.layout.player.buttons.addPlayerBottomButton
@@ -19,10 +19,9 @@ val VideoQualityDialogButtonPatch = patch(
     )
 
     addPlayerOverlayPreferences(
-        ListPreference(
-            key = "morphe_video_quality_button",
-            titleKey = "morphe_video_quality_dialog_button_title",
-            tag = app.morphe.extension.shared.settings.preference.ExplainedListPreference::class.java
+        noTitleUnsortedPreferenceCategory(
+            SwitchPreference("morphe_video_quality_dialog_button", summary = true),
+            SwitchPreference("morphe_video_quality_dialog_button_resolution", summary = true)
         )
     )
     addPlayerBottomButton(VideoQualityDialogButton::initializeButton)

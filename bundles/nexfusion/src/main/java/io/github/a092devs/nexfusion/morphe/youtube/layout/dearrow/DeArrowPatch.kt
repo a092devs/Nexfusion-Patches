@@ -1,7 +1,6 @@
 package io.github.a092devs.nexfusion.morphe.youtube.layout.dearrow
 
 import app.morphe.extension.youtube.patches.dearrow.DeArrowPatch
-import app.morphe.extension.youtube.patches.dearrow.DeArrowTitleIcon
 import app.morphe.extension.youtube.patches.dearrow.DeArrowVoteButton
 import app.morphe.extension.youtube.settings.preference.DeArrowAboutPreference
 import app.morphe.extension.youtube.settings.preference.DeArrowAccountPreferenceCategory
@@ -17,7 +16,6 @@ import io.github.a092devs.nexfusion.morphe.Opcode
 import io.github.a092devs.nexfusion.morphe.fieldAccess
 import io.github.a092devs.nexfusion.morphe.findClassDirect
 import io.github.a092devs.nexfusion.morphe.findFieldDirect
-import io.github.a092devs.nexfusion.morphe.methodCall
 import io.github.a092devs.nexfusion.morphe.string
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.InputType
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference
@@ -32,7 +30,6 @@ import io.github.a092devs.nexfusion.morphe.youtube.misc.imageurlhook.addImageUrl
 import io.github.a092devs.nexfusion.morphe.youtube.misc.imageurlhook.addImageUrlHook
 import io.github.a092devs.nexfusion.morphe.youtube.misc.imageurlhook.addImageUrlSuccessCallbackHook
 import io.github.a092devs.nexfusion.morphe.youtube.misc.imageurlhook.cronetImageUrlHookPatch
-import io.github.a092devs.nexfusion.morphe.youtube.misc.litho.rendernext.hookRenderNextTouch
 import io.github.a092devs.nexfusion.morphe.youtube.misc.navigation.NavigationBarHook
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.VersionCheck
 import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.PreferenceScreen
@@ -197,80 +194,7 @@ val deArrowPatch = patch(
             }
         }
     }
-
-    hookRenderNextTouch(DeArrowTitleIcon::onRenderNextTouch)
-
-    runCatching {
-        val layoutField = ::lithoTextLayoutField.field.apply { isAccessible = true }
-        LithoTextDrawableShouldHandleTouchEventFingerprint.hookMethod {
-            before { param ->
-                val drawable = param.thisObject as? android.graphics.drawable.Drawable ?: return@before
-                val event = param.args.getOrNull(0) as? android.view.MotionEvent ?: return@before
-                val layout = layoutField.get(drawable) as? android.text.Layout ?: return@before
-                param.args[0] = DeArrowTitleIcon.iconTouchEvent(drawable, event, layout)
-            }
-        }
-        LithoTextDrawableOnTouchEventFingerprint.hookMethod {
-            before { param ->
-                val drawable = param.thisObject as? android.graphics.drawable.Drawable ?: return@before
-                val event = param.args.getOrNull(0) as? android.view.MotionEvent ?: return@before
-                val layout = layoutField.get(drawable) as? android.text.Layout ?: return@before
-                param.args[0] = DeArrowTitleIcon.iconTouchEvent(drawable, event, layout)
-            }
-        }
-    }
 }
-
-private object LithoTextDrawableGetTextItemsFingerprint : Fingerprint(
-    name = "getTextItems",
-    returnType = "Ljava/util/List;",
-    parameters = listOf(),
-    filters = listOf(
-        fieldAccess(opcode = Opcode.IGET_OBJECT, definingClass = "this", type = "Ljava/lang/CharSequence;"),
-        methodCall(
-            smali = "Ljava/util/Collections;->singletonList(Ljava/lang/Object;)Ljava/util/List;",
-            location = MatchAfterWithin(3),
-        ),
-    ),
-)
-
-private object LithoTextDrawableDrawFingerprint : Fingerprint(
-    classFingerprint = LithoTextDrawableGetTextItemsFingerprint,
-    name = "draw",
-    returnType = "V",
-    parameters = listOf("Landroid/graphics/Canvas;"),
-    filters = listOf(
-        fieldAccess(opcode = Opcode.IGET_OBJECT, definingClass = "this", type = "Landroid/text/Layout;"),
-    ),
-)
-
-private val lithoTextLayoutField = findFieldDirect {
-    LithoTextDrawableDrawFingerprint.instructionMatches.first().instruction.fieldRef!!
-}
-
-private object LithoTextDrawableShouldHandleTouchEventFingerprint : Fingerprint(
-    classFingerprint = LithoTextDrawableGetTextItemsFingerprint,
-    returnType = "Z",
-    parameters = listOf("Landroid/view/MotionEvent;"),
-    filters = listOf(
-        methodCall(definingClass = "this", parameters = listOf("Landroid/view/MotionEvent;"), returnType = "Z"),
-        methodCall(
-            definingClass = "this",
-            parameters = listOf("Landroid/view/MotionEvent;"),
-            returnType = "Z",
-            location = MatchAfterWithin(5),
-        ),
-    ),
-)
-
-private object LithoTextDrawableOnTouchEventFingerprint : Fingerprint(
-    classFingerprint = LithoTextDrawableGetTextItemsFingerprint,
-    returnType = "Z",
-    parameters = listOf("Landroid/view/MotionEvent;", "Landroid/view/View;"),
-    filters = listOf(
-        methodCall(smali = "Landroid/text/style/ClickableSpan;->onClick(Landroid/view/View;)V"),
-    ),
-)
 
 private val glideImageModelField = findFieldDirect {
     GlideRequestBuilderLoadGenericFingerprint.instructionMatches.first().instruction.fieldRef!!

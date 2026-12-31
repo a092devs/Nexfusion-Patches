@@ -143,67 +143,21 @@ val RememberShuffleState = patch(
         }
 
         // Capture shuffle controller on view construction too, before user taps shuffle.
-        val queueSizeMethod = stateField?.type?.declaredMethods?.firstOrNull { m ->
-            m.parameterCount == 1 && m.parameterTypes[0] == Int::class.javaPrimitiveType &&
-                List::class.java.isAssignableFrom(m.returnType)
-        }?.apply { isAccessible = true }
-        val queueManagerField = stateField?.type?.declaredFields?.firstOrNull { f ->
-            f.type.declaredMethods.any { m ->
-                m.parameterCount == 1 && m.parameterTypes[0] == Int::class.javaPrimitiveType &&
-                    List::class.java.isAssignableFrom(m.returnType)
-            }
-        }?.apply { isAccessible = true }
-        val queueListGetter = queueManagerField?.type?.declaredMethods?.firstOrNull { m ->
-            m.parameterCount == 1 && m.parameterTypes[0] == Int::class.javaPrimitiveType &&
-                List::class.java.isAssignableFrom(m.returnType)
-        }?.apply { isAccessible = true }
-
-        val enumSetter = stateField?.type?.declaredMethods?.firstOrNull { m ->
-            m.returnType == Void.TYPE && m.parameterTypes.size == 1 && m.parameterTypes[0] == enumClass
-        }?.apply { isAccessible = true }
-        val shuffleAll = shuffleEnumConstants?.getOrNull(1)
-
-        fun registerShuffleController(target: Any) {
-            shuffleControllerRef = WeakReference(target)
-            runCatching {
-                RememberShuffleStatePatch.setShuffleController(object : RememberShuffleStatePatch.ShuffleController {
-                    override fun patch_getQueueSize(): Int {
-                        if (queueManagerField != null && queueListGetter != null) {
-                            val qm = queueManagerField.get(target) ?: return 0
-                            val list = queueListGetter.invoke(qm, 0) as? Collection<*>
-                            return list?.size ?: 0
-                        }
-                        if (queueSizeMethod != null) {
-                            val list = queueSizeMethod.invoke(target, 0) as? Collection<*>
-                            return list?.size ?: 0
-                        }
-                        return 0
-                    }
-
-                    override fun patch_shuffleTracks() {
-                        if (shuffleAll != null && enumSetter != null) {
-                            enumSetter.invoke(target, shuffleAll)
-                        } else if (shuffleMethod != null) {
-                            shuffleMethod.isAccessible = true
-                            shuffleMethod.invoke(target)
-                        }
-                    }
-                })
-            }
-        }
-
         onClickMethod.declaringClass.declaredConstructors.forEach { ctor ->
             ctor.hookMethod {
                 after { param ->
                     val target = stateField?.get(param.thisObject)
                     if (target != null) {
-                        registerShuffleController(target)
+                        shuffleControllerRef = WeakReference(target)
                     }
                 }
             }
         }
 
         // Hook RememberShuffleStatePatch.shuffleTracks() to trigger shuffle via the captured controller.
+        val enumSetter = stateField?.type?.declaredMethods?.firstOrNull { m ->
+            m.returnType == Void.TYPE && m.parameterTypes.size == 1 && m.parameterTypes[0] == enumClass
+        }?.apply { isAccessible = true }
         val shuffleTracksMethod = RememberShuffleStatePatch::class.java.getDeclaredMethod("shuffleTracks")
         io.github.a092devs.nexfusion.compat.XposedBridge.hookMethod(
             shuffleTracksMethod,
@@ -233,7 +187,7 @@ val RememberShuffleState = patch(
             }
         )
     } catch (t: Throwable) {
-        Logger.printInfo { "RememberShuffleState: ShuffleOnClick hook failed" + ": " + t.message }
+        Logger.printException({ "RememberShuffleState: ShuffleOnClick hook failed" }, t)
     }
 
     runCatching {

@@ -11,7 +11,6 @@ import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.Switc
 import io.github.a092devs.nexfusion.morphe.string
 import io.github.a092devs.nexfusion.morphe.youtube.layout.flyout.flyoutPatch
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.VersionCheck
-import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_18_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.PreferenceScreen
 import io.github.a092devs.nexfusion.patch
 import io.github.a092devs.nexfusion.scopedHook
@@ -77,12 +76,7 @@ val ShortsAutoplay = patch(
     ::reelPlaybackRepeatMethod.hookMethod(scopedHook(::reelEnumLookupMethod.method) {
         after { param ->
             val current = param.result as? Enum<*> ?: return@after
-            val updated = ShortsAutoplayPatch.changeShortsRepeatBehavior(current)
-            if (!is_21_18_or_greater && ShortsAutoplayPatch.isAutoPlay(updated)) {
-                param.result = updated
-            } else {
-                param.result = updated
-            }
+            param.result = ShortsAutoplayPatch.changeShortsRepeatBehavior(current)
         }
     })
 }

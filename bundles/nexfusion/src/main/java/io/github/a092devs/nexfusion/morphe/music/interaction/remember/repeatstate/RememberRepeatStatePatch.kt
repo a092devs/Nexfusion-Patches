@@ -84,6 +84,6 @@ val RememberRepeatState = patch(
             )
         }
     } catch (t: Throwable) {
-        Logger.printInfo { "RememberRepeatState: RepeatTrack hook failed" + ": " + t.message }
+        Logger.printException({ "RememberRepeatState: RepeatTrack hook failed" }, t)
     }
 }

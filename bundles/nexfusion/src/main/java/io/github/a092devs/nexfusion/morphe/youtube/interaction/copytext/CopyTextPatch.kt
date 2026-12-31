@@ -7,8 +7,6 @@ import io.github.a092devs.nexfusion.morphe.Fingerprint
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.textcomponent.hookSpannableStringOverride
 import io.github.a092devs.nexfusion.morphe.shared.misc.textcomponent.textComponentPatch
-import io.github.a092devs.nexfusion.morphe.youtube.misc.litho.rendernext.hookRenderNextTouch
-import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.VersionCheck
 import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.PreferenceScreen
 import io.github.a092devs.nexfusion.morphe.youtube.video.information.VideoInformationPatch
 import io.github.a092devs.nexfusion.patch
@@ -29,7 +27,6 @@ val CopyText = patch(
     dependsOn(
         textComponentPatch,
         VideoInformationPatch,
-        VersionCheck,
     )
 
     PreferenceScreen.GENERAL.addPreferences(
@@ -50,6 +47,4 @@ val CopyText = patch(
             }
         }
     }
-
-    hookRenderNextTouch(CopyTextPatch::onRenderNextTouch)
 }

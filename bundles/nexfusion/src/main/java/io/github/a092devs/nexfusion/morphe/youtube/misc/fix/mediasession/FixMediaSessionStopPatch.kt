@@ -112,30 +112,6 @@ private object MainActivityOnStopFingerprint : Fingerprint(
     parameters = listOf(),
 )
 
-private object MainActivityOnResumeFingerprint : Fingerprint(
-    definingClass = "Lcom/google/android/apps/youtube/app/watchwhile/MainActivity;",
-    name = "onResume",
-    returnType = "V",
-    parameters = listOf(),
-)
-
-private object MediaSessionStopFingerprint : Fingerprint(
-    classFingerprint = MediaSessionStartFingerprint,
-    returnType = "V",
-    parameters = listOf("Z"),
-    filters = listOf(
-        string("MediaSession setActive(false)"),
-    ),
-)
-
-private val bgAppInBgObjFieldRef = findFieldDirect {
-    BackgroundPlaybackToForegroundFingerprint.instructionMatches[3].instruction.fieldRef!!
-}
-
-private val bgAppInBgBoolFieldRef = findFieldDirect {
-    BackgroundPlaybackToForegroundFingerprint.instructionMatches[4].instruction.fieldRef!!
-}
-
 private val mediaSessionFieldRef = findFieldDirect {
     MediaSessionStartFingerprint.instructionMatches[0].instruction.fieldRef!!
 }
@@ -245,56 +221,6 @@ val FixMediaSessionStop = patch {
         }
         MainActivityOnStopFingerprint.hookMethod {
             after { FixMediaSessionStopPatch.onMainActivityStopped() }
-        }
-        MainActivityOnResumeFingerprint.hookMethod {
-            before { FixMediaSessionStopPatch.onMainActivityResumed() }
-        }
-        BackgroundPlaybackPrepareFingerprint.hookMethod {
-            before { param ->
-                if (!FixMediaSessionStopPatch.isBackgroundPlaybackPrepareAllowed()) {
-                    param.result = null
-                }
-            }
-        }
-        BackgroundPlaybackStopFingerprint.hookMethod {
-            before { param ->
-                if (!FixMediaSessionStopPatch.isBackgroundPlaybackStopAllowed()) {
-                    param.result = null
-                }
-            }
-        }
-        val appInBgObjField = ::bgAppInBgObjFieldRef.field.apply { isAccessible = true }
-        val appInBgBoolField = ::bgAppInBgBoolFieldRef.field.apply { isAccessible = true }
-        val origAppInBg = ThreadLocal<Boolean?>()
-        BackgroundPlaybackToForegroundFingerprint.hookMethod {
-            before { param ->
-                val bgObj = param.thisObject ?: return@before
-                val holder = appInBgObjField.get(bgObj) ?: return@before
-                val current = appInBgBoolField.getBoolean(holder)
-                val updated = FixMediaSessionStopPatch.isAppInBackground(current)
-                if (updated != current) {
-                    origAppInBg.set(current)
-                    appInBgBoolField.setBoolean(holder, updated)
-                }
-            }
-            after { param ->
-                val prev = origAppInBg.get() ?: return@after
-                origAppInBg.remove()
-                val holder = param.thisObject?.let { appInBgObjField.get(it) } ?: return@after
-                appInBgBoolField.setBoolean(holder, prev)
-            }
-        }
-        if (!is_21_42_or_greater) {
-            runCatching {
-                MediaSessionStopFingerprint.hookMethod {
-                    before { param ->
-                        val stop = param.args.getOrNull(0) as? Boolean ?: return@before
-                        if (!FixMediaSessionStopPatch.isMediaSessionStopAllowed(stop)) {
-                            param.result = null
-                        }
-                    }
-                }
-            }
         }
     }.onFailure {
         PatcherLog.info(it) { "FixMediaSessionStop: BackgroundPlayback hook skipped" }

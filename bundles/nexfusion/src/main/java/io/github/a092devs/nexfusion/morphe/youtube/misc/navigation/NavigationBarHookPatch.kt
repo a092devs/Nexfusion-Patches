@@ -9,7 +9,6 @@ import app.morphe.extension.shared.ResourceType
 import app.morphe.extension.shared.ResourceUtils
 import app.morphe.extension.shared.Utils
 import app.morphe.extension.youtube.patches.VersionCheckPatch
-import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_35_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_43_or_greater
 import app.morphe.extension.youtube.shared.NavigationBar
 import io.github.a092devs.nexfusion.createProxy
@@ -83,17 +82,10 @@ val NavigationBarHook = patch(
         before {
             val navView = it.thisObject as? android.view.View ?: return@before
             val event = it.args[0] as? MotionEvent ?: return@before
-            val filtered = runCatching {
+            runCatching {
                 app.morphe.extension.youtube.patches.NavigationBarPatch.navigationBarTouched(navView, event)
-            }.getOrDefault(event)
-            if (filtered == null) {
-                it.result = true
-                return@before
             }
-            if (filtered !== event) {
-                it.args[0] = filtered
-            }
-            NavigationBar.navigationBarTouched(navView, filtered)
+            NavigationBar.navigationBarTouched(navView, event)
         }
     }
 
@@ -191,130 +183,5 @@ val NavigationBarHook = patch(
                 }
             }
         }
-        runCatching {
-            val mapCls = ::SetEnumMapClass.clazz
-            mapCls.declaredFields.filter { java.lang.reflect.Modifier.isStatic(it.modifiers) && java.util.EnumMap::class.java.isAssignableFrom(it.type) }
-                .forEach { f ->
-                    f.isAccessible = true
-                    val enumMap = f.get(null) as? java.util.EnumMap<*, *> ?: return@forEach
-                    if (!enumMap.containsKey(tabActivityCairo)) {
-                        NavigationBar::class.java.getDeclaredMethod(
-                            "setCairoNotificationFilledIcon",
-                            java.util.EnumMap::class.java,
-                            Enum::class.java,
-                        ).apply { isAccessible = true }.invoke(null, enumMap, tabActivityCairo)
-                    }
-                }
-        }
     }
-
-    runCatching {
-        val touchScope = scopedHook(
-            DexMethod("Landroid/view/MotionEvent;->getRawX()F").toMethod() to {
-                before {
-                    val ev = it.thisObject as? android.view.MotionEvent ?: return@before
-                    it.result = NavigationBar.getTouchRawX(ev)
-                }
-            },
-            DexMethod("Landroid/view/MotionEvent;->getRawY()F").toMethod() to {
-                before {
-                    val ev = it.thisObject as? android.view.MotionEvent ?: return@before
-                    it.result = NavigationBar.getTouchRawY(ev)
-                }
-            },
-        )
-        listOf(
-            PivotBarGestureSingleTapUpFingerprint,
-            PivotBarGestureShowPressFingerprint,
-            PivotBarLongPressButtonFingerprint,
-            PivotBarDispatchScrollFingerprint,
-        ).forEach { fp -> runCatching { fp.hookMethod(touchScope) } }
-    }
-
-    runCatching {
-        val toolbarId = ResourceUtils.getIdIdentifier("toolbar_container")
-        if (toolbarId != 0) {
-            ToolbarLayoutFingerprint.hookMethod {
-                after { param ->
-                    val root = param.args.firstOrNull { it is View } as? View ?: return@after
-                    val toolbar = root.findViewById<android.widget.FrameLayout>(toolbarId) ?: return@after
-                    NavigationBar.setToolbar(toolbar)
-                }
-            }
-        }
-    }
-
-    if (is_21_35_or_greater) {
-        runCatching {
-            val tabField = ::TabListControllerTabIdField.field.apply { isAccessible = true }
-            ::TabListControllerTabSelectedMethod.hookMethod {
-                before { param ->
-                    val inst = param.thisObject ?: return@before
-                    val tabId = runCatching { tabField.get(inst) as? String }.getOrNull()
-                    if (tabId != null) {
-                        NavigationBar.browseTabSelected(inst, tabId)
-                    }
-                }
-            }
-        }
-    }
-}
-
-private object TabListControllerFingerprint : io.github.a092devs.nexfusion.morphe.Fingerprint(
-    filters = listOf(
-        io.github.a092devs.nexfusion.morphe.string("Tab's description cannot be generated due to a formatting error."),
-    ),
-)
-
-private val TabListControllerTabSelectedMethod = io.github.a092devs.nexfusion.morphe.findMethodDirect {
-    io.github.a092devs.nexfusion.morphe.Fingerprint(
-        classFingerprint = TabListControllerFingerprint,
-        accessFlags = listOf(io.github.a092devs.nexfusion.morphe.AccessFlags.PUBLIC, io.github.a092devs.nexfusion.morphe.AccessFlags.FINAL),
-        returnType = "V",
-        parameters = listOf("I", "Z", "Z"),
-        filters = listOf(
-            io.github.a092devs.nexfusion.morphe.fieldAccess(
-                opcode = io.github.a092devs.nexfusion.morphe.Opcode.IGET_OBJECT,
-                type = "Ljava/lang/String;",
-            ),
-            io.github.a092devs.nexfusion.morphe.methodCall(
-                opcode = io.github.a092devs.nexfusion.morphe.Opcode.INVOKE_VIRTUAL,
-                returnType = "V",
-                parameters = listOf("Ljava/lang/String;"),
-                location = io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterImmediately(),
-            ),
-        ),
-    )()
-}
-
-private val TabListControllerTabIdField = io.github.a092devs.nexfusion.morphe.findFieldDirect {
-    io.github.a092devs.nexfusion.morphe.Fingerprint(
-        classFingerprint = TabListControllerFingerprint,
-        accessFlags = listOf(io.github.a092devs.nexfusion.morphe.AccessFlags.PUBLIC, io.github.a092devs.nexfusion.morphe.AccessFlags.FINAL),
-        returnType = "V",
-        parameters = listOf("I", "Z", "Z"),
-        filters = listOf(
-            io.github.a092devs.nexfusion.morphe.fieldAccess(
-                opcode = io.github.a092devs.nexfusion.morphe.Opcode.IGET_OBJECT,
-                type = "Ljava/lang/String;",
-            ),
-            io.github.a092devs.nexfusion.morphe.methodCall(
-                opcode = io.github.a092devs.nexfusion.morphe.Opcode.INVOKE_VIRTUAL,
-                returnType = "V",
-                parameters = listOf("Ljava/lang/String;"),
-                location = io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterImmediately(),
-            ),
-        ),
-    ).instructionMatches.first().instruction.fieldRef!!
-}
-
-private val SetEnumMapClass = io.github.a092devs.nexfusion.morphe.findClassDirect {
-    io.github.a092devs.nexfusion.morphe.Fingerprint(
-        name = "<clinit>",
-        filters = listOf(
-            io.github.a092devs.nexfusion.morphe.resourceLiteral(io.github.a092devs.nexfusion.morphe.ResourceType.DRAWABLE, "yt_fill_bell_black_24"),
-            io.github.a092devs.nexfusion.morphe.methodCall(definingClass = "Ljava/lang/Integer;", name = "valueOf"),
-            io.github.a092devs.nexfusion.morphe.methodCall(definingClass = "Ljava/util/EnumMap;", name = "put"),
-        ),
-    )().declaredClass!!
 }

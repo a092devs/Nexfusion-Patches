@@ -55,6 +55,6 @@ val RemoveViewerDiscretionDialog = patch(
             }
         }
     }.onFailure {
-        Logger.printInfo { "RemoveViewerDiscretionDialog: SkipDialog hook failed" + ": " + it.message }
+        Logger.printException({ "RemoveViewerDiscretionDialog: SkipDialog hook failed" }, it)
     }
 }

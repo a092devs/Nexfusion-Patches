@@ -142,31 +142,3 @@ val backgroundPlaybackManagerShortsFingerprint = findMethodListDirect {
         }
     }
 }
-
-internal object ShortsBackgroundServiceFingerprint : Fingerprint(
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
-    returnType = "Z",
-    parameters = listOf(),
-    filters = listOf(
-        literal(45840961L),
-        methodCall(opcode = Opcode.INVOKE_VIRTUAL, parameters = listOf(), returnType = "Z"),
-    ),
-)
-
-internal object MediaSessionImagesLoadedFingerprint : Fingerprint(
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
-    returnType = "V",
-    parameters = listOf("Landroid/graphics/Bitmap;", "Landroid/graphics/Bitmap;"),
-    filters = listOf(
-        methodCall(
-            opcode = Opcode.INVOKE_INTERFACE,
-            parameters = listOf("Landroid/graphics/Bitmap;", "Landroid/graphics/Bitmap;"),
-            returnType = "V",
-        ),
-        methodCall(
-            opcode = Opcode.INVOKE_VIRTUAL,
-            parameters = listOf("Landroid/graphics/Bitmap;", "Landroid/graphics/Bitmap;"),
-            returnType = "I",
-        ),
-    ),
-)

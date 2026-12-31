@@ -9,7 +9,6 @@ import io.github.a092devs.nexfusion.morphe.StrictQuery
 import io.github.a092devs.nexfusion.morphe.fieldAccess
 import io.github.a092devs.nexfusion.morphe.findMethodDirect
 import io.github.a092devs.nexfusion.morphe.findMethodListDirect
-import io.github.a092devs.nexfusion.morphe.literal
 import io.github.a092devs.nexfusion.morphe.methodCall
 import io.github.a092devs.nexfusion.morphe.opcode
 import io.github.a092devs.nexfusion.morphe.youtube.misc.navigation.SearchResultsFragmentOnCreateViewFingerprint
@@ -72,19 +71,6 @@ internal object FeedListPaddingFingerprint : Fingerprint(
             definingClass = "Landroid/support/v7/widget/RecyclerView;",
             name = "setPadding",
             location = MatchAfterImmediately(),
-        ),
-    ),
-)
-
-@RequireAppVersion(minVersion = "21.30.000")
-internal object PageListCreationFingerprint : Fingerprint(
-    filters = listOf(
-        literal(45708229L),
-        opcode(Opcode.IF_NEZ, location = MatchAfterWithin(30)),
-        methodCall(
-            definingClass = "Landroid/support/v7/widget/RecyclerView;",
-            name = "addOnAttachStateChangeListener",
-            location = MatchAfterWithin(40),
         ),
     ),
 )

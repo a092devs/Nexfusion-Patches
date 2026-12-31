@@ -9,9 +9,6 @@ import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.TextP
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.noTitleUnsortedPreferenceCategory
 import io.github.a092devs.nexfusion.patch
 
-// Requires compile-time addPatchInterface (QueueAccess, QueueListener) for setQueue / onQueueChanged / onSongsEnqueued / onPlaylistChanged.
-private const val QUEUE_LIKE_FILTER_SUPPORTED = false
-
 val QueueLikeFilter = patch(
     name = "Queue likes filter",
     description = "Adds an option to remove songs with few likes from auto-generated mixes and radio, " +
@@ -23,20 +20,13 @@ val QueueLikeFilter = patch(
         MusicVideoInformation,
     )
 
-    if (QUEUE_LIKE_FILTER_SUPPORTED) {
-        // Missing upstream hooks: setQueue, onQueueChanged, onSongsEnqueued, onPlaylistChanged require addPatchInterface.
-        PreferenceScreen.PLAYER.addPreferences(
-            noTitleUnsortedPreferenceCategory(
-                SwitchPreference("morphe_music_queue_like_filter", summary = true),
-                TextPreference(
-                    key = "morphe_music_queue_like_filter_minimum_likes",
-                    inputType = InputType.NUMBER,
-                ),
+    PreferenceScreen.PLAYER.addPreferences(
+        noTitleUnsortedPreferenceCategory(
+            SwitchPreference("morphe_music_queue_like_filter", summary = true),
+            TextPreference(
+                key = "morphe_music_queue_like_filter_minimum_likes",
+                inputType = InputType.NUMBER,
             ),
-        )
-    }
-
-    io.github.a092devs.nexfusion.morphe.music.video.information.musicVideoIdHooks.add { videoId ->
-        app.morphe.extension.music.patches.QueueLikeFilterPatch.onVideoIdChanged(videoId)
-    }
+        ),
+    )
 }

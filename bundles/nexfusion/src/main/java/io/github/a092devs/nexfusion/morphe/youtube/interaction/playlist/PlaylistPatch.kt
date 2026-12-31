@@ -1,10 +1,7 @@
 package io.github.a092devs.nexfusion.morphe.youtube.interaction.playlist
 
-import android.view.MotionEvent
 import android.view.View
-import android.view.ViewGroup
 import app.morphe.extension.youtube.patches.PlaylistPatch as ExtensionPlaylistPatch
-import com.google.protobuf.MessageLite
 import io.github.a092devs.nexfusion.PatcherLog
 import io.github.a092devs.nexfusion.morphe.AccessFlags
 import io.github.a092devs.nexfusion.morphe.Fingerprint
@@ -15,13 +12,9 @@ import io.github.a092devs.nexfusion.morphe.findClassDirect
 import io.github.a092devs.nexfusion.morphe.findFieldDirect
 import io.github.a092devs.nexfusion.morphe.findMethodDirect
 import io.github.a092devs.nexfusion.morphe.methodCall
-import io.github.a092devs.nexfusion.morphe.shared.misc.proto.asBundleMessageLite
-import io.github.a092devs.nexfusion.morphe.shared.misc.proto.parseWithHostRegistry
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
-import io.github.a092devs.nexfusion.morphe.string
 import io.github.a092devs.nexfusion.morphe.youtube.insertLiteralOverride
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.VersionCheck
-import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_05_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_26_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.PreferenceScreen
 import io.github.a092devs.nexfusion.patch
@@ -76,72 +69,6 @@ private val scrollLayoutManagerClass = findClassDirect {
     findClass { matcher { className(clsName) } }.single()
 }
 
-private val dragHandleTouchListenerCtor = findMethodDirect {
-    findMethod {
-        matcher {
-            declaredClass {
-                interfaces { add { className("android.view.View\$OnTouchListener") } }
-            }
-            name("<init>")
-            paramTypes("android.view.View", null, null, "android.os.Handler", "int")
-        }
-    }.first { m ->
-        m.invokes.any { it.declaredClassName == "android.view.ViewConfiguration" && it.name == "getScaledTouchSlop" }
-    }
-}
-
-private object ComponentHostOnLayoutFingerprint : Fingerprint(
-    definingClass = "Lcom/facebook/litho/ComponentHost;",
-    name = "onLayout",
-    returnType = "V",
-    parameters = listOf("Z", "I", "I", "I", "I"),
-)
-
-private object ComponentHostInterceptTouchFingerprint : Fingerprint(
-    definingClass = "Lcom/facebook/litho/ComponentHost;",
-    name = "onInterceptTouchEvent",
-    returnType = "Z",
-    parameters = listOf("Landroid/view/MotionEvent;"),
-)
-
-private object QueueSaveEditErrorFingerprint : Fingerprint(
-    filters = listOf(string("Error editing the playlist")),
-)
-
-private val playlistEditIdField = findFieldDirect {
-    val cbDesc = QueueSaveEditErrorFingerprint.run().declaredClass!!.descriptor
-    Fingerprint(
-        definingClass = cbDesc,
-        name = "<init>",
-        filters = listOf(
-            fieldAccess(opcode = Opcode.IPUT_OBJECT, definingClass = "this", type = "Ljava/lang/String;"),
-            fieldAccess(opcode = Opcode.IPUT_OBJECT, definingClass = "this", type = "Ljava/util/List;", location = MatchAfterImmediately()),
-        ),
-    ).also { it.run() }.instructionMatches[0].instruction.fieldRef!!
-}
-
-private val playlistEditActionsField = findFieldDirect {
-    val cbDesc = QueueSaveEditErrorFingerprint.run().declaredClass!!.descriptor
-    Fingerprint(
-        definingClass = cbDesc,
-        name = "<init>",
-        filters = listOf(
-            fieldAccess(opcode = Opcode.IPUT_OBJECT, definingClass = "this", type = "Ljava/lang/String;"),
-            fieldAccess(opcode = Opcode.IPUT_OBJECT, definingClass = "this", type = "Ljava/util/List;", location = MatchAfterImmediately()),
-        ),
-    ).also { it.run() }.instructionMatches[1].instruction.fieldRef!!
-}
-
-private val playlistEditSuccessMethod = findMethodDirect {
-    val cbDesc = QueueSaveEditErrorFingerprint.run().declaredClass!!.descriptor
-    Fingerprint(
-        definingClass = cbDesc,
-        parameters = listOf("L"),
-        returnType = "V",
-        filters = listOf(methodCall("Ljava/util/List;->iterator()Ljava/util/Iterator;")),
-    ).run()
-}
-
 val PlaylistPatch = patch(
     name = "Playlist improvements",
     description = "Adds options to keep the position of the playlist panel and restore the old button that opens the playlist below the player.",
@@ -186,56 +113,4 @@ val PlaylistPatch = patch(
             insertLiteralOverride(45798642L, ExtensionPlaylistPatch::usePlaylistRoundButton)
         }.onFailure { PatcherLog.error(it) { "PlaylistRoundButtonFeatureFlag hook failed" } }
     }
-
-    runCatching {
-        ::dragHandleTouchListenerCtor.hookMethod {
-            before { param ->
-                (param.args.getOrNull(0) as? View)?.let { ExtensionPlaylistPatch.onDragHandleCreated(it) }
-            }
-        }
-    }.onFailure { PatcherLog.info(it) { "Playlist: onDragHandleCreated hook skipped" } }
-
-    if (is_21_05_or_greater) {
-        runCatching {
-            ComponentHostOnLayoutFingerprint.hookMethod {
-                after { param ->
-                    (param.thisObject as? ViewGroup)?.let { ExtensionPlaylistPatch.onComponentHostLayout(it) }
-                }
-            }
-            ComponentHostInterceptTouchFingerprint.hookMethod {
-                before { param ->
-                    val vg = param.thisObject as? ViewGroup ?: return@before
-                    val ev = param.args.getOrNull(0) as? MotionEvent ?: return@before
-                    if (ExtensionPlaylistPatch.onComponentHostInterceptTouch(vg, ev)) {
-                        param.result = true
-                    }
-                }
-            }
-        }.onFailure { PatcherLog.info(it) { "Playlist: ComponentHost drag hooks skipped" } }
-    }
-
-    runCatching {
-        val idField = ::playlistEditIdField.field.apply { isAccessible = true }
-        val actionsField = ::playlistEditActionsField.field.apply { isAccessible = true }
-        ::playlistEditSuccessMethod.hookMethod {
-            before { param ->
-                val rawResp = param.args.getOrNull(0) ?: return@before
-                val msg = asBundleMessageLite(rawResp) ?: return@before
-                val cbObj = param.thisObject
-                val playlistId = idField.get(cbObj) as? String
-                @Suppress("UNCHECKED_CAST")
-                val actions = actionsField.get(cbObj) as? List<MessageLite>
-                val cb = ExtensionPlaylistPatch.PlaylistEditCallback { bytes ->
-                    parseWithHostRegistry(classLoader, rawResp.javaClass, bytes) as? MessageLite
-                }
-                val updated = ExtensionPlaylistPatch.onPlaylistEditResponse(cb, playlistId, actions, msg)
-                if (updated != null && updated !== msg) {
-                    val parsed = parseWithHostRegistry(classLoader, rawResp.javaClass, updated.toByteArray())
-                    if (parsed != null) {
-                        param.args[0] = parsed
-                    }
-                }
-            }
-        }
-    }.onFailure { PatcherLog.info(it) { "Playlist: onPlaylistEditResponse hook skipped" } }
 }

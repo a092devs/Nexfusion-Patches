@@ -204,6 +204,6 @@ val PlaylistTrackTap = patch(
             }
         }
     }.onFailure {
-        Logger.printInfo { "PlaylistTrackTap: CommandResolver hook failed" + ": " + it.message }
+        Logger.printException({ "PlaylistTrackTap: CommandResolver hook failed" }, it)
     }
 }

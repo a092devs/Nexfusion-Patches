@@ -11,17 +11,3 @@ internal object Vp9CapabilityFingerprint : Fingerprint(
         "video/x-vnd.on2.vp9"
     )
 )
-
-internal object CodecSupportCheckFingerprint : Fingerprint(
-    classFingerprint = Vp9CapabilityFingerprint,
-    returnType = "Z",
-    parameters = listOf(
-        "Ljava/lang/String;",
-        "Ljava/lang/String;",
-        "Z",
-        "Ljava/util/Set;",
-        "Ljava/util/Set;",
-        "L",
-        "I"
-    )
-)

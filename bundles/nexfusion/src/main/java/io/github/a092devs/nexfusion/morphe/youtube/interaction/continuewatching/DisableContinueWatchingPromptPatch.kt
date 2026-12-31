@@ -6,7 +6,6 @@ import io.github.a092devs.nexfusion.morphe.Fingerprint
 import io.github.a092devs.nexfusion.morphe.Opcode
 import io.github.a092devs.nexfusion.morphe.anyInstruction
 import io.github.a092devs.nexfusion.morphe.fieldAccess
-import io.github.a092devs.nexfusion.morphe.findMethodDirect
 import io.github.a092devs.nexfusion.morphe.literal
 import io.github.a092devs.nexfusion.morphe.methodCall
 import io.github.a092devs.nexfusion.morphe.opcode
@@ -94,10 +93,6 @@ private object AutoplayConfirmDialogEnabledLegacyFingerprint : Fingerprint(
     ),
 )
 
-private val autoplayBlockMethod = findMethodDirect {
-    AutoplayInactivityLimitFingerprint.instructionMatches[4].instruction.methodRef!!
-}
-
 val DisableContinueWatchingPrompt = patch(
     name = "Disable continue watching prompt",
     description = "Adds an option to keep autoplay going instead of pausing with a " +
@@ -113,9 +108,7 @@ val DisableContinueWatchingPrompt = patch(
 
     val toMillisScope = scopedHook(DexMethod("Ljava/util/concurrent/TimeUnit;->toMillis(J)J").toMember()) {
         before { param ->
-            if (DisableContinueWatchingPromptPatch.disableConfirmDialog() ||
-                DisableContinueWatchingPromptPatch.adjustInactivityComparison(0) < 0
-            ) {
+            if (DisableContinueWatchingPromptPatch.disableConfirmDialog()) {
                 param.result = Long.MAX_VALUE
             }
         }
@@ -123,16 +116,6 @@ val DisableContinueWatchingPrompt = patch(
 
     runCatching {
         AutoplayInactivityLimitFingerprint.hookMethod(toMillisScope)
-    }
-    runCatching {
-        AutoplayInactivityLimitFingerprint.hookMethod(
-            scopedHook(::autoplayBlockMethod.member) {
-                after { param ->
-                    val blocked = param.result as? Boolean ?: return@after
-                    param.result = DisableContinueWatchingPromptPatch.adjustAutoplayBlocked(blocked)
-                }
-            }
-        )
     }
     runCatching {
         InactivityLimitFingerprint.hookMethod(toMillisScope)

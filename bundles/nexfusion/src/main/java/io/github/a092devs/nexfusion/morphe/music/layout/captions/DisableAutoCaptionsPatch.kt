@@ -4,7 +4,7 @@
 
 package io.github.a092devs.nexfusion.morphe.music.layout.captions
 
-import app.morphe.extension.music.patches.DisableAutoCaptionsPatch as ExtDisableAutoCaptions
+import app.morphe.extension.music.settings.Settings
 import io.github.a092devs.nexfusion.compat.XC_MethodHook
 import io.github.a092devs.nexfusion.compat.XC_MethodHook.MethodHookParam
 import io.github.a092devs.nexfusion.compat.XposedBridge
@@ -30,9 +30,8 @@ val DisableAutoCaptions = patch(
                     for (field in intFields) {
                         field.isAccessible = true
                         val reason = field.getInt(event)
-                        if (!ExtDisableAutoCaptions.disableAutoCaptions(true, reason) ||
-                            !ExtDisableAutoCaptions.disableDefaultCaptionTrack(true)
-                        ) {
+                        if (reason == 2 && Settings.DISABLE_AUTO_CAPTIONS.get()) {
+                            // Suppress automatic caption selection track event
                             param.result = null
                             return
                         }

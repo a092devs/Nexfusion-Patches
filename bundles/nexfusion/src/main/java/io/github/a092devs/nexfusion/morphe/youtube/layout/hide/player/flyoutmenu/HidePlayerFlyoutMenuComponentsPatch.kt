@@ -78,5 +78,4 @@ val HidePlayerFlyoutMenuComponents = patch(
     addLithoFilter(PlayerFlyoutMenuComponentsFilter())
     hookElement(HidePlayerFlyoutMenuPatch::hideNativeBottomSheetHeader)
     hookTreeNodeResult(HidePlayerFlyoutMenuPatch::hideNativeBottomSheetFooter)
-    hookElement(HidePlayerFlyoutMenuPatch::hideOnTheGoItem)
 }

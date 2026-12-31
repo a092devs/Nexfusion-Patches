@@ -102,8 +102,7 @@ val AppleMusicArtwork = patch(
                     tag = app.morphe.extension.shared.settings.preference.SeekBarPreference::class.java,
                     selectable = true
                 ),
-                SwitchPreference("morphe_music_glass_action_buttons", titleKey = "morphe_action_buttons_screen_title", summary = true),
-                SwitchPreference("morphe_music_artwork_background_hide_bottom_gradient", summary = true),
+                SwitchPreference("morphe_music_glass_action_buttons", summary = true),
                 SwitchPreference("morphe_music_sharp_album_art_corners", summary = true),
                 io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceCategory(
                     key = "morphe_music_animated_artwork_sources_category",
@@ -157,7 +156,7 @@ val AppleMusicArtwork = patch(
         PatcherLog.state { "YTMusic: AnimatedArtwork PlayerThumbnail hooked -> ${thumbField.declaringClass.name}#${thumbField.name}" }
     } catch (t: Throwable) {
         PatcherLog.error(t) { "YTMusic: AnimatedArtwork PlayerThumbnail hook failed" }
-        Logger.printInfo { "AnimatedArtwork: PlayerThumbnail hook failed" + ": " + t.message }
+        Logger.printException({ "AnimatedArtwork: PlayerThumbnail hook failed" }, t)
     }
 
     val inGetDim = ThreadLocal<Boolean>()

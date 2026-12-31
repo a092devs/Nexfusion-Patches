@@ -25,12 +25,7 @@ import io.github.a092devs.nexfusion.PatcherLog
 import io.github.a092devs.nexfusion.hookMethod
 import io.github.a092devs.nexfusion.morphe.AccessFlags
 import io.github.a092devs.nexfusion.morphe.Fingerprint
-import io.github.a092devs.nexfusion.morphe.Opcode
 import io.github.a092devs.nexfusion.morphe.anyInstruction
-import io.github.a092devs.nexfusion.morphe.fieldAccess
-import io.github.a092devs.nexfusion.morphe.literal
-import io.github.a092devs.nexfusion.morphe.methodCall
-import io.github.a092devs.nexfusion.morphe.opcode
 import io.github.a092devs.nexfusion.morphe.shared.misc.proto.parseWithHostRegistry
 import io.github.a092devs.nexfusion.morphe.string
 import io.github.a092devs.nexfusion.morphe.music.misc.litho.filter.LithoFilter
@@ -350,27 +345,6 @@ val ThirdPartyLyrics = patch(
     }
 
     runCatching {
-        val pauseFp = Fingerprint(
-            returnType = "V",
-            parameters = listOf("I"),
-            strings = listOf("MedialibPlayer.pauseVideo()"),
-        )
-        pauseFp.hookMethod {
-            before { app.morphe.extension.music.patches.lyrics.LyricsPatch.onPauseVideo() }
-        }
-    }.onFailure { PatcherLog.info(it) { "YTMusic: Lyrics onPauseVideo hook skipped" } }
-
-    runCatching {
-        val playFp = Fingerprint(
-            returnType = "V",
-            strings = listOf("playVideo", "MedialibPlayer.playVideo()"),
-        )
-        playFp.hookMethod {
-            before { app.morphe.extension.music.patches.lyrics.LyricsPatch.onPlayVideo() }
-        }
-    }.onFailure { PatcherLog.info(it) { "YTMusic: Lyrics onPlayVideo hook skipped" } }
-
-    runCatching {
         val resolveMethod = MusicResolveCommandFingerprint.method
         val commandType = resolveMethod.parameterTypes.firstOrNull()
         if (commandType != null) {
@@ -388,181 +362,7 @@ val ThirdPartyLyrics = patch(
             }
         }
     }.onFailure { PatcherLog.error(it) { "YTMusic: Lyrics command resolver hook failed" } }
-
-    runCatching {
-        val removeOfflineTrackStr = "Couldn't delete single track through orchestration: %s"
-        Fingerprint(
-            returnType = "L",
-            parameters = listOf("Ljava/lang/String;", "Ljava/lang/String;"),
-            filters = listOf(string(removeOfflineTrackStr)),
-        ).hookMethod {
-            before { param ->
-                (param.args.getOrNull(0) as? String)?.let {
-                    app.morphe.extension.music.patches.lyrics.DownloadLyricsSync.onVideoRemoved(it)
-                }
-            }
-        }
-        Fingerprint(
-            returnType = "V",
-            parameters = listOf("Ljava/lang/String;"),
-            filters = listOf(string(removeOfflineTrackStr)),
-        ).hookMethod {
-            before { param ->
-                (param.args.getOrNull(0) as? String)?.let {
-                    app.morphe.extension.music.patches.lyrics.DownloadLyricsSync.onVideoRemoved(it)
-                }
-            }
-        }
-    }.onFailure { PatcherLog.info(it) { "YTMusic: Lyrics onVideoRemoved hook skipped" } }
-
-    runCatching {
-        val sideloadedMethod = SideloadedWatchNextResponseFingerprint.method
-        val tabTypeClass = ::lyricsTabTypeField.field.type
-        val tabDefaultInstance = tabTypeClass.declaredFields
-            .first { java.lang.reflect.Modifier.isStatic(it.modifiers) && it.type == tabTypeClass }
-            .apply { isAccessible = true }
-            .get(null)
-        val tabMessageClass = tabTypeClass.superclass!!
-
-        val appendTabMethod = runCatching {
-            ::lyricsAppendTabMethod.method.apply { isAccessible = true }
-        }.getOrNull()
-
-        val devLyricsCls = app.morphe.extension.music.patches.lyrics.ui.DeviceLyricsTab::class.java
-        devLyricsCls.getDeclaredMethod("defaultTab").apply { isAccessible = true }.hookMethod {
-            before { it.result = tabDefaultInstance }
-        }
-        devLyricsCls.getDeclaredMethod("parseTab", Any::class.java, ByteArray::class.java).apply { isAccessible = true }.hookMethod {
-            before { param ->
-                val bytes = param.args.getOrNull(1) as? ByteArray ?: return@before
-                param.result = parseWithHostRegistry(classLoader, tabMessageClass, bytes)
-            }
-        }
-
-        if (appendTabMethod != null) {
-            val builderClass = appendTabMethod.declaringClass
-            val inAppend = ThreadLocal.withInitial { false }
-            appendTabMethod.hookMethod {
-                after { param ->
-                    if (inAppend.get() == true) return@after
-                    val realBuilder = param.thisObject ?: return@after
-                    if (!builderClass.isInstance(realBuilder)) return@after
-                    val proxy = app.morphe.extension.music.patches.lyrics.ui.DeviceLyricsTab.TabsBuilderAccess { tab ->
-                        inAppend.set(true)
-                        try {
-                            appendTabMethod.invoke(realBuilder, tab)
-                        } finally {
-                            inAppend.set(false)
-                        }
-                    }
-                    app.morphe.extension.music.patches.lyrics.ui.DeviceLyricsTab.addTab(proxy)
-                }
-            }
-        }
-
-        val tabbedViewField = ::lyricsTabbedViewField.field.apply { isAccessible = true }
-        val removeTabMethod = TabControllerRemoveTabFingerprint.method.apply { isAccessible = true }
-        val tabModelRendererField = ::lyricsTabModelRendererField.field.apply { isAccessible = true }
-        val tabProxyToReal = java.util.Collections.synchronizedMap(java.util.WeakHashMap<Any, Any>())
-
-        TabControllerAddTabFingerprint.hookMethod {
-            before { param ->
-                val controller = param.thisObject ?: return@before
-                val tabbedView = tabbedViewField.get(controller) as? android.view.ViewGroup ?: return@before
-                val realTab = param.args.getOrNull(0) ?: return@before
-                val page = param.args.getOrNull(2) as? android.view.View
-                val controllerProxy = app.morphe.extension.music.patches.lyrics.ui.DeviceLyricsTab.TabControllerAccess { tabProxy ->
-                    val targetTab = tabProxyToReal[tabProxy] ?: tabProxy
-                    removeTabMethod.invoke(controller, targetTab)
-                }
-                val tabProxy = app.morphe.extension.music.patches.lyrics.ui.DeviceLyricsTab.TabModelAccess {
-                    val renderer = tabModelRendererField.get(realTab) ?: return@TabModelAccess null
-                    renderer.javaClass.getMethod("toByteArray").invoke(renderer) as? ByteArray
-                }
-                tabProxyToReal[tabProxy] = realTab
-                val updatedPage = app.morphe.extension.music.patches.lyrics.ui.DeviceLyricsTab.onAddTab(
-                    tabbedView,
-                    controllerProxy,
-                    tabProxy,
-                    page,
-                )
-                if (updatedPage !== page) {
-                    param.args[2] = updatedPage
-                }
-            }
-        }
-    }.onFailure { PatcherLog.info(it) { "YTMusic: DeviceLyricsTab hook skipped" } }
 }
-
-private val lyricsTabTypeField = io.github.a092devs.nexfusion.morphe.findFieldDirect {
-    SideloadedWatchNextResponseFingerprint.instructionMatches.last().instruction.fieldRef!!
-}
-
-private val lyricsAppendTabMethod = io.github.a092devs.nexfusion.morphe.findMethodDirect {
-    val tabTypeName = SideloadedWatchNextResponseFingerprint.instructionMatches.last().instruction.fieldRef!!.className
-    SideloadedWatchNextResponseFingerprint.instructionMatches
-        .first {
-            val m = it.instruction.methodRef
-            it.instruction.opcode.toString().startsWith("INVOKE") &&
-                m?.returnTypeName == "void" &&
-                m.paramTypeNames.singleOrNull() == tabTypeName
-        }
-        .instruction.methodRef!!
-}
-
-private val lyricsTabbedViewField = io.github.a092devs.nexfusion.morphe.findFieldDirect {
-    TabControllerAddTabFingerprint.instructionMatches[1].instruction.fieldRef!!
-}
-
-private val lyricsTabModelRendererField = io.github.a092devs.nexfusion.morphe.findFieldDirect {
-    TabModelConstructorFingerprint.instructionMatches.first().instruction.fieldRef!!
-}
-
-private object SideloadedWatchNextResponseFingerprint : Fingerprint(
-    returnType = "Lcom/google/common/util/concurrent/ListenableFuture;",
-    strings = listOf("Playlist panel has no current sideloaded track."),
-    filters = listOf(
-        opcode(Opcode.MOVE_RESULT_OBJECT),
-        opcode(Opcode.CHECK_CAST, location = io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterImmediately()),
-        fieldAccess(
-            opcode = Opcode.IPUT_OBJECT,
-            type = "Ljava/lang/Object;",
-            location = io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterWithin(3),
-        ),
-        literal(58174010L, location = io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterImmediately()),
-        fieldAccess(opcode = Opcode.IPUT, type = "I", location = io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterImmediately()),
-    ),
-)
-
-private object TabControllerAddTabFingerprint : Fingerprint(
-    returnType = "V",
-    parameters = listOf("L", "Landroid/view/View;", "Landroid/view/View;", "L", "I"),
-    filters = listOf(
-        methodCall(definingClass = "Ljava/util/Map;", name = "put"),
-        fieldAccess(opcode = Opcode.IGET_OBJECT, type = "Lcom/google/android/libraries/youtube/rendering/ui/tabs/DefaultTabsBar;"),
-    ),
-)
-
-private object TabControllerRemoveTabFingerprint : Fingerprint(
-    classFingerprint = TabControllerAddTabFingerprint,
-    returnType = "V",
-    parameters = listOf("L"),
-    filters = listOf(
-        methodCall(
-            definingClass = "Lcom/google/android/libraries/youtube/rendering/ui/tabs/DefaultTabsBar;",
-            parameters = listOf("Ljava/lang/Runnable;"),
-            returnType = "V",
-        ),
-        methodCall(definingClass = "Ljava/util/Map;", name = "remove"),
-    ),
-)
-
-private object TabModelConstructorFingerprint : Fingerprint(
-    name = "<init>",
-    filters = listOf(
-        fieldAccess(opcode = Opcode.IPUT_OBJECT, definingClass = "this"),
-    ),
-)
 
 private object MusicResolveCommandFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),

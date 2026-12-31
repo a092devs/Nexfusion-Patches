@@ -8,7 +8,6 @@ import io.github.a092devs.nexfusion.morphe.youtube.insertLiteralOverride
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.VersionCheck
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_20_26_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_07_or_greater
-import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_30_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_46_or_greater
 import io.github.a092devs.nexfusion.patch
 import io.github.a092devs.nexfusion.scopedHook
@@ -63,38 +62,13 @@ internal val FixPagePadding = patch {
             FeedListPaddingFingerprint.hookMethod(scopedHook(setPadding) {
                 before {
                     if (innerDepth == 0) {
-                        val view = it.thisObject as View
-                        val bottom = FixPagePaddingPatch.getAdjustedFeedListBottomPadding(
-                            view,
+                        it.args[3] = FixPagePaddingPatch.getAdjustedFeedListBottomPadding(
+                            it.thisObject as View,
                             it.args[3] as Int,
                         )
-                        FixPagePaddingPatch.setFeedListPadding(
-                            view,
-                            it.args[0] as Int,
-                            it.args[1] as Int,
-                            it.args[2] as Int,
-                            bottom,
-                        )
-                        it.result = null
                     }
                 }
             })
-        }
-        if (is_21_30_or_greater) {
-            runCatching {
-                val addAttachListener = RecyclerView::class.java.getMethod(
-                    "addOnAttachStateChangeListener",
-                    View.OnAttachStateChangeListener::class.java,
-                )
-                PageListCreationFingerprint.hookMethod(scopedHook(addAttachListener) {
-                    before { param ->
-                        if (innerDepth == 0) {
-                            val listView = param.thisObject as? View ?: return@before
-                            FixPagePaddingPatch.onPageListCreated(listView, false)
-                        }
-                    }
-                })
-            }
         }
     }
 }

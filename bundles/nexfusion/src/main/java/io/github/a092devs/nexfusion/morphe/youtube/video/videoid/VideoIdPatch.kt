@@ -87,5 +87,5 @@ val VideoId = patch(
         }
     }
 
-    videoIdHooks.add { app.morphe.extension.youtube.addon.AddOnApi.videoIdChanged(it) }
+    // TODO Addon
 }

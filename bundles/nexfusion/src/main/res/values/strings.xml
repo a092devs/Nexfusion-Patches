@@ -47,4 +47,21 @@
     <string name="morphe_music_background_playback_title">Remove background playback restrictions</string>
     <string name="morphe_music_lyrics_hide_played_title">Hide played lyrics</string>
     <string name="morphe_music_lyrics_hide_unplayed_title">Hide unplayed lyrics</string>
+
+    <!-- Fallback titles and summaries for YouTube toggles -->
+    <string name="morphe_video_quality_dialog_button_summary">Show a quick video quality button on the player overlay.</string>
+    <string name="morphe_video_quality_dialog_button_resolution_title">Show current resolution</string>
+    <string name="morphe_video_quality_dialog_button_resolution_summary">Display the active video resolution on the quality button.</string>
+    <string name="morphe_playback_speed_dialog_button_summary">Show a quick playback speed button on the player overlay.</string>
+    <string name="morphe_playback_speed_button_cycle_title">Cycle playback speeds on tap</string>
+    <string name="morphe_playback_speed_button_cycle_summary">Tap the playback speed button to cycle through preset speeds.</string>
+    <string name="morphe_miniplayer_glass_title">Enable glass effect</string>
+    <string name="morphe_hide_status_bar_summary">Hide the system status bar while watching videos.</string>
+    <string name="morphe_hide_subscribe_button_in_channel_page_title">Hide subscribe button in channel page</string>
+    <string name="morphe_hide_post_dislike_button_summary">Hide the dislike button on community posts.</string>
+    <string name="morphe_hold_gesture_launcher_actions_summary">Enable custom actions when holding on player controls.</string>
+    <string name="morphe_show_full_feed_post_text_title">Show full feed post text</string>
+    <string name="morphe_show_full_feed_post_text_summary">Always show the full text of community posts in the feed.</string>
+    <string name="morphe_expand_feed_post_text_title">Expand feed post text</string>
+    <string name="morphe_expand_feed_post_text_summary">Automatically expand truncated community post text.</string>
 </resources>

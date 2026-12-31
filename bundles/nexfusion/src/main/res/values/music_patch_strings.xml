@@ -1,5 +1,22 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="morphe_music_sonos_cast_title">Sonos cast</string>
   <string name="morphe_music_sonos_cast_summary">Show local Sonos speakers in the cast menu.</string>
+  <string name="morphe_music_back_opens_home_title">Back opens Home</string>
+  <string name="morphe_music_back_opens_home_summary">Return to the Home tab before exiting the app.</string>
+  <string name="morphe_music_background_audio_video_search_summary">Allow background audio/video playback when opening from search.</string>
+  <string name="morphe_music_background_audio_video_wifi_only_title">Background video only on Wi-Fi</string>
+  <string name="morphe_music_background_audio_video_wifi_only_summary">Only play video in the background when connected to Wi-Fi.</string>
+  <string name="morphe_music_glass_action_buttons_title">Glass action buttons</string>
+  <string name="morphe_music_lyrics_hide_played_summary">Hide lyrics lines that have already been sung.</string>
+  <string name="morphe_music_lyrics_hide_unplayed_summary">Hide upcoming lyrics lines that have not been sung yet.</string>
+  <string name="morphe_music_show_navigation_bar_settings_button_type_summary">When enabled, tap opens NexFusion settings and long press opens YouTube Music settings.</string>
+  <string name="morphe_music_crossfade_on_skip_summary">Apply crossfade when skipping to the next or previous track.</string>
+  <string name="morphe_music_crossfade_on_auto_advance_summary">Apply crossfade when playback automatically advances to the next track.</string>
+  <string name="morphe_music_crossfade_on_seek_summary">Apply crossfade when seeking within a track.</string>
+  <string name="morphe_music_crossfade_pause_fade_summary">Fade out audio smoothly when pausing playback.</string>
+  <string name="morphe_music_crossfade_resume_fade_summary">Fade in audio smoothly when resuming playback.</string>
+  <string name="morphe_music_spectrogram_summary">Show a real-time audio spectrogram visualizer in the player.</string>
+  <string name="morphe_music_spectrogram_top_bar_button_title">Spectrogram top bar button</string>
+  <string name="morphe_music_spectrogram_top_bar_button_summary">Show a quick-toggle button for the spectrogram in the player top bar.</string>
 </resources>

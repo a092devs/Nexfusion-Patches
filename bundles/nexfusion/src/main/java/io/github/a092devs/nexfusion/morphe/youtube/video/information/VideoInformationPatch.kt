@@ -394,56 +394,9 @@ internal fun PatchExecutor.addExoPlayerHooks() {
  */
 private object LiveStreamDetectionState {
     @Volatile var liveStateMethod: Method? = null
-    @Volatile var channelIdMethod: Method? = null
-    @Volatile var channelNameMethod: Method? = null
-    @Volatile var videoTitleMethod: Method? = null
-    @Volatile var metadataResolved = false
     val resolutionLock = Any()
     var candidateHooksInstalled = false
     val wrapperDepth: ThreadLocal<Int> = ThreadLocal.withInitial { 0 }
-}
-
-private val channelIdGetterMethod = io.github.a092devs.nexfusion.morphe.findMethodDirect {
-    val respType = ChannelInformationMethodsFingerprint.run().paramTypes[0].descriptor
-    io.github.a092devs.nexfusion.morphe.Fingerprint(
-        accessFlags = listOf(io.github.a092devs.nexfusion.morphe.AccessFlags.PUBLIC, io.github.a092devs.nexfusion.morphe.AccessFlags.FINAL),
-        returnType = "V",
-        parameters = listOf("Ljava/lang/Object;"),
-        filters = listOf(
-            io.github.a092devs.nexfusion.morphe.methodCall(definingClass = respType, returnType = "Z"),
-            io.github.a092devs.nexfusion.morphe.methodCall(definingClass = respType, returnType = "Ljava/lang/String;"),
-            io.github.a092devs.nexfusion.morphe.string(
-                "com.google.android.apps.youtube.mdx.watch.LAST_MEALBAR_PROMOTED_LIVE_FEED_CHANNELS",
-                location = io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterWithin(20),
-            ),
-        ),
-    ).instructionMatches[1].instruction.methodRef!!
-}
-
-private val channelNameGetterMethod = io.github.a092devs.nexfusion.morphe.findMethodDirect {
-    val respType = ChannelInformationMethodsFingerprint.run().paramTypes[0].descriptor
-    io.github.a092devs.nexfusion.morphe.Fingerprint(
-        filters = listOf(
-            io.github.a092devs.nexfusion.morphe.string("Person"),
-            io.github.a092devs.nexfusion.morphe.methodCall(
-                definingClass = respType,
-                returnType = "Ljava/lang/String;",
-                location = io.github.a092devs.nexfusion.morphe.InstructionLocation.MatchAfterWithin(5),
-            ),
-        ),
-    ).instructionMatches.last().instruction.methodRef!!
-}
-
-private val videoTitleGetterMethod = io.github.a092devs.nexfusion.morphe.findMethodDirect {
-    val respType = ChannelInformationMethodsFingerprint.run().paramTypes[0].descriptor
-    io.github.a092devs.nexfusion.morphe.Fingerprint(
-        accessFlags = listOf(io.github.a092devs.nexfusion.morphe.AccessFlags.PUBLIC, io.github.a092devs.nexfusion.morphe.AccessFlags.STATIC),
-        returnType = "Ljava/lang/String;",
-        parameters = listOf(respType),
-        filters = listOf(
-            io.github.a092devs.nexfusion.morphe.methodCall(definingClass = respType, returnType = "Ljava/lang/String;"),
-        ),
-    ).instructionMatches.first().instruction.methodRef!!
 }
 
 internal fun PatchExecutor.addLiveStreamDetection(dexMethod: org.luckypray.dexkit.wrap.DexMethod) {
@@ -456,21 +409,6 @@ internal fun PatchExecutor.addLiveStreamDetection(dexMethod: org.luckypray.dexki
             if (depth > 0) return@before
 
             synchronized(LiveStreamDetectionState.resolutionLock) {
-                if (!LiveStreamDetectionState.metadataResolved) {
-                    LiveStreamDetectionState.metadataResolved = true
-                    runCatching { LiveStreamDetectionState.channelIdMethod = ::channelIdGetterMethod.method }
-                    runCatching { LiveStreamDetectionState.channelNameMethod = ::channelNameGetterMethod.method }
-                    runCatching { LiveStreamDetectionState.videoTitleMethod = ::videoTitleGetterMethod.method }
-                }
-                LiveStreamDetectionState.channelIdMethod?.let { m ->
-                    runCatching { VideoInformation.setChannelId(m.invoke(response) as? String) }
-                }
-                LiveStreamDetectionState.channelNameMethod?.let { m ->
-                    runCatching { VideoInformation.setChannelName(m.invoke(response) as? String) }
-                }
-                LiveStreamDetectionState.videoTitleMethod?.let { m ->
-                    runCatching { VideoInformation.setVideoTitle(m.invoke(response) as? String) }
-                }
                 val liveStateMethod = LiveStreamDetectionState.liveStateMethod
                 if (liveStateMethod != null) {
                     runCatching {

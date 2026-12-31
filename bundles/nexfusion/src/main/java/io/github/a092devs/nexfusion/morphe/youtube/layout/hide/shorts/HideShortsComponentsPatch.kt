@@ -2,7 +2,6 @@ package io.github.a092devs.nexfusion.morphe.youtube.layout.hide.shorts
 
 import android.view.View
 import app.morphe.extension.shared.Logger
-import app.morphe.extension.shared.ResourceUtils.getDimenIdentifier
 import app.morphe.extension.shared.ResourceUtils.getIdIdentifier
 import app.morphe.extension.youtube.patches.components.ShortsFilter
 import com.google.protobuf.MessageLite
@@ -16,24 +15,18 @@ import io.github.a092devs.nexfusion.morphe.checkCast
 import io.github.a092devs.nexfusion.morphe.findMethodDirect
 import io.github.a092devs.nexfusion.morphe.methodCall
 import io.github.a092devs.nexfusion.morphe.shared.misc.litho.filter.addLithoFilter
-import io.github.a092devs.nexfusion.morphe.shared.misc.proto.hookElement
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceCategory
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
 import io.github.a092devs.nexfusion.morphe.string
 import io.github.a092devs.nexfusion.morphe.youtube.layout.buttons.navigation.NavigationBar
-import io.github.a092devs.nexfusion.morphe.youtube.misc.navigation.addBrowseIdHook
 import io.github.a092devs.nexfusion.morphe.youtube.misc.engagement.EngagementPanelHook
 import io.github.a092devs.nexfusion.morphe.youtube.misc.litho.filter.LithoFilter
 import io.github.a092devs.nexfusion.morphe.youtube.misc.litho.observer.LayoutReloadObserver
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.VersionCheck
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_20_49_or_greater
-import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_20_51_or_greater
-import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_05_or_greater
-import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_19_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_23_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_42_or_greater
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playservice.is_21_51_or_greater
-import io.github.a092devs.nexfusion.morphe.youtube.misc.proto.elementProtoParserHookPatch
 import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.PreferenceScreen
 import io.github.a092devs.nexfusion.patch
 import org.luckypray.dexkit.wrap.DexMethod
@@ -94,7 +87,6 @@ val HideShortsComponents = patch(
         LayoutReloadObserver,
         LithoFilter,
         NavigationBar,
-        elementProtoParserHookPatch,
         VersionCheck
     )
 
@@ -176,160 +168,6 @@ val HideShortsComponents = patch(
     )
 
     addLithoFilter(ShortsFilter())
-    addBrowseIdHook(ShortsFilter::setBrowseId)
-    hookElement(ShortsFilter::hidePlayerOverlayComponents)
-    if (is_21_19_or_greater) {
-        hookElement(ShortsFilter::hideTopBarButtons)
-    }
-
-    runCatching {
-        ShortsBottomBarContainerHeightFingerprint.hookMethod(
-            io.github.a092devs.nexfusion.scopedHook(View::class.java.getDeclaredMethod("getHeight")) {
-                after { param ->
-                    val height = param.result as? Int ?: return@after
-                    param.result = ShortsFilter.getNavigationBarHeight(height)
-                }
-            }
-        )
-    }
-
-    if (is_20_51_or_greater) {
-        runCatching {
-            val emptyBarId = getIdIdentifier("reel_bottom_action_bar_container")
-            if (emptyBarId != 0) {
-                ShortsBottomBarContainerFingerprint.hookMethod {
-                    after { param ->
-                        val view = param.args.getOrNull(0) as? View ?: return@after
-                        view.findViewById<View>(emptyBarId)?.let(ShortsFilter::hideEmptyBottomActionBar)
-                    }
-                }
-            }
-        }
-    }
-
-    runCatching {
-        val configField = ::reelWatchConfigField.field.apply { isAccessible = true }
-        val convertMethod = ::navBarModeConvertMethod.method
-        ShortsNavigationBarModeFingerprint.hookMethod(
-            io.github.a092devs.nexfusion.scopedHook(convertMethod) {
-                before {
-                    val config = outerParam.thisObject?.let { obj -> configField.get(obj) } as? MessageLite
-                    ShortsFilter.setReelWatchConfig(config)
-                }
-                after { param ->
-                    val mode = param.result as? Int ?: return@after
-                    param.result = ShortsFilter.getNavigationBarMode(mode)
-                }
-            }
-        )
-    }
-
-    if (!is_21_05_or_greater) {
-        runCatching {
-            val soundDimenId = getDimenIdentifier("reel_player_right_pivot_v2_size")
-            if (soundDimenId != 0) {
-                DexMethod("Landroid/content/res/Resources;->getDimensionPixelSize(I)I").hookMethod {
-                    after { param ->
-                        if ((param.args.getOrNull(0) as? Int) == soundDimenId) {
-                            param.result = ShortsFilter.getSoundButtonSize(param.result as Int)
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    runCatching {
-        ShortsPushNotificationReceivedFingerprint.hookMethod {
-            before { param ->
-                val notif = param.args.getOrNull(1) as? MessageLite ?: return@before
-                if (ShortsFilter.hideShortsNotification(notif)) {
-                    param.result = null
-                }
-            }
-        }
-    }
-
-    runCatching {
-        io.github.a092devs.nexfusion.morphe.youtube.misc.commandrouter.CommandRouterExecuteCommandFingerprint.hookMethod {
-            before { param ->
-                val cmd = param.args.getOrNull(0) as? MessageLite ?: return@before
-                @Suppress("UNCHECKED_CAST")
-                val ctx = param.args.getOrNull(1) as? Map<String, Any>
-                if (ShortsFilter.delaySoundPage(cmd, ctx)) {
-                    param.result = null
-                }
-            }
-        }
-    }
-
-    runCatching {
-        val touchCls = if (is_21_51_or_greater) {
-            DoubleTapToLikeLogicFingerprint.method.declaringClass
-        } else {
-            DoubleTapToLikeLogicLegacyFingerprint.method.declaringClass
-        }
-        io.github.a092devs.nexfusion.compat.XposedHelpers.findAndHookMethod(
-            android.view.View::class.java,
-            "dispatchTouchEvent",
-            android.view.MotionEvent::class.java,
-            object : io.github.a092devs.nexfusion.compat.XC_MethodHook() {
-                override fun beforeHookedMethod(param: MethodHookParam) {
-                    val v = param.thisObject as? View ?: return
-                    if (!touchCls.isInstance(v)) return
-                    val ev = param.args.getOrNull(0) as? android.view.MotionEvent ?: return
-                    if (ShortsFilter.onPlayerTouch(v, ev)) {
-                        param.result = true
-                    }
-                }
-            },
-        )
-    }
-
-    // Disable vertical swiping and pull-to-refresh in Shorts ReelRecyclerView.
-    runCatching {
-        val reelRecyclerClass = runCatching {
-            classLoader.loadClass("com.google.android.libraries.youtube.reel.internal.pager.ReelRecyclerView")
-        }.getOrNull()
-        val swipeRefreshClass = runCatching {
-            classLoader.loadClass("androidx.swiperefreshlayout.widget.SwipeRefreshLayout")
-        }.getOrNull()
-        if (reelRecyclerClass != null && swipeRefreshClass != null) {
-            io.github.a092devs.nexfusion.compat.XposedHelpers.findAndHookMethod(
-                swipeRefreshClass,
-                "canChildScrollUp",
-                object : io.github.a092devs.nexfusion.compat.XC_MethodHook() {
-                    override fun beforeHookedMethod(param: MethodHookParam) {
-                        if (!ShortsFilter.disablePullToRefresh()) return
-                        val srl = param.thisObject as? android.view.ViewGroup ?: return
-                        for (i in 0 until srl.childCount) {
-                            if (reelRecyclerClass.isInstance(srl.getChildAt(i))) {
-                                param.result = true
-                                return
-                            }
-                        }
-                    }
-                }
-            )
-        }
-        if (reelRecyclerClass != null) {
-            val touchHook = object : io.github.a092devs.nexfusion.compat.XC_MethodHook() {
-                override fun beforeHookedMethod(param: MethodHookParam) {
-                    val rv = param.thisObject as? View ?: return
-                    if (!reelRecyclerClass.isInstance(rv)) return
-                    if (!ShortsFilter.allowVerticalSwiping(true)) {
-                        param.result = false
-                    }
-                }
-            }
-            io.github.a092devs.nexfusion.compat.XposedHelpers.findAndHookMethod(
-                reelRecyclerClass,
-                "onInterceptTouchEvent",
-                android.view.MotionEvent::class.java,
-                touchHook
-            )
-        }
-    }
 
     // Hide the Shorts header (both static header and element container opened from Home feed).
     runCatching {

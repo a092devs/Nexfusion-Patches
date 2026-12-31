@@ -25,63 +25,11 @@ import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.Prefe
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.TextPreference
 import io.github.a092devs.nexfusion.morphe.youtube.layout.player.buttons.playerOverlayButtonsHook
-import io.github.a092devs.nexfusion.morphe.youtube.misc.navigation.addBrowseIdHook
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playercontrols.LegacyPlayerControls
 import io.github.a092devs.nexfusion.morphe.youtube.misc.playercontrols.addPlayerTopButton
 import io.github.a092devs.nexfusion.morphe.youtube.misc.settings.PreferenceScreen
 import io.github.a092devs.nexfusion.morphe.youtube.video.information.VideoInformationPatch
 import io.github.a092devs.nexfusion.patch
-
-private object YouTubeOfflinePlaylistEndpointFingerprint : Fingerprint(
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
-    returnType = "V",
-    parameters = listOf(
-        "L",
-        "Ljava/util/Map;",
-        "Ljava/lang/String;",
-        "L",
-    ),
-    filters = listOf(
-        anyInstruction(
-            string("Unsupported Offline Playlist Action: "),
-            string("Unsupported Offline Playlist Action: %d"),
-        ),
-    ),
-)
-
-private object OfflineSettingCategoryToStringFingerprint : Fingerprint(
-    name = "toString",
-    returnType = "Ljava/lang/String;",
-    parameters = listOf(),
-    filters = listOf(
-        string("OfflineSettingCategory{isFullHdFormatOptionAvailable="),
-    ),
-)
-
-private val OfflineSettingCategoryConstructorMethod = findMethodDirect {
-    val declaringDesc = "L${OfflineSettingCategoryToStringFingerprint().declaredClass!!.name.replace('.', '/')};"
-    Fingerprint(
-        definingClass = declaringDesc,
-        name = "<init>",
-        parameters = listOf("Z", "Z", "Z", "Z", "L", "L", "L"),
-    )()
-}
-
-private object OfflineSettingsConstructorFingerprint : Fingerprint(
-    name = "<init>",
-    parameters = listOf("Landroid/content/SharedPreferences;", "L", "I", "L", "L"),
-    filters = listOf(
-        io.github.a092devs.nexfusion.morphe.methodCall(smali = "Ljava/util/Map;->keySet()Ljava/util/Set;"),
-        io.github.a092devs.nexfusion.morphe.methodCall(
-            opcode = io.github.a092devs.nexfusion.morphe.Opcode.INVOKE_STATIC,
-            parameters = listOf("Ljava/util/Collection;"),
-        ),
-    ),
-)
-
-private val OfflineSettingsCopyImmutableListMethod = findMethodDirect {
-    OfflineSettingsConstructorFingerprint.instructionMatches.last().instruction.methodRef!!
-}
 
 private object YouTubeResolveCommandFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
@@ -114,9 +62,6 @@ private object YouTubeUpdateOfflineVideoPolicyFingerprint : Fingerprint(
     ),
 )
 
-// Requires compile-time addPatchInterface (FormatStreamInterface / StreamSelector) for 4K selection & markWatched.
-private const val STREAM_SELECTOR_SUPPORTED = false
-
 val Downloads = patch(
     name = "Downloads",
     description = "Adds support to download videos with an external downloader app " +
@@ -133,58 +78,42 @@ val Downloads = patch(
         PreferenceScreenPreference(
             key = "morphe_external_downloader_screen",
             sorting = PreferenceScreenPreference.Sorting.UNSORTED,
-            preferences = buildSet {
-                add(ListPreference("morphe_download_mode"))
-                if (STREAM_SELECTOR_SUPPORTED) {
-                    // Missing upstream hooks: selectDownloadVideoStream / selectDownloadAudioStream require addPatchInterface.
-                    add(SwitchPreference("morphe_download_force_4k", summary = true))
-                }
-                add(
-                    ListPreference(
-                        "morphe_download_audio_language",
-                        tag = DownloadAudioLanguagePreference::class.java,
-                        entriesKey = null,
-                        entryValuesKey = null,
+            preferences = setOf(
+                ListPreference("morphe_download_mode"),
+                SwitchPreference("morphe_download_force_4k", summary = true),
+                ListPreference(
+                    "morphe_download_audio_language",
+                    tag = DownloadAudioLanguagePreference::class.java,
+                    entriesKey = null,
+                    entryValuesKey = null,
+                ),
+                NonInteractivePreference(
+                    "morphe_download_quality_about",
+                    tag = DownloadQualityAboutPreference::class.java,
+                ),
+                NonInteractivePreference(
+                    key = "morphe_export_download_folder",
+                    summaryKey = null,
+                    tag = ExportFolderPreference::class.java,
+                    selectable = true,
+                ),
+                TextPreference(
+                    "morphe_external_downloader_name",
+                    tag = ExternalDownloaderPreference::class.java
+                ),
+                SwitchPreference("morphe_external_downloader_quick_menu", summary = true),
+                SwitchPreference("morphe_external_downloader_mark_watched", summary = true),
+                PreferenceCategory(
+                    key = "morphe_external_downloader_buttons_category",
+                    titleKey = "morphe_buttons_category_title",
+                    sorting = PreferenceScreenPreference.Sorting.UNSORTED,
+                    preferences = setOf(
+                        SwitchPreference("morphe_external_downloader_overlay_button", summary = true),
+                        SwitchPreference("morphe_feed_download_flyout_button", summary = true),
+                        SwitchPreference("morphe_shorts_download_flyout_button", summary = true),
                     )
-                )
-                add(
-                    NonInteractivePreference(
-                        "morphe_download_quality_about",
-                        tag = DownloadQualityAboutPreference::class.java,
-                    )
-                )
-                add(
-                    NonInteractivePreference(
-                        key = "morphe_export_download_folder",
-                        summaryKey = null,
-                        tag = ExportFolderPreference::class.java,
-                        selectable = true,
-                    )
-                )
-                add(
-                    TextPreference(
-                        "morphe_external_downloader_name",
-                        tag = ExternalDownloaderPreference::class.java
-                    )
-                )
-                add(SwitchPreference("morphe_external_downloader_quick_menu", summary = true))
-                if (STREAM_SELECTOR_SUPPORTED) {
-                    // Missing upstream hook: markDownloadWatched requires DownloadTransferStreamsFingerprint addPatchInterface.
-                    add(SwitchPreference("morphe_external_downloader_mark_watched", summary = true))
-                }
-                add(
-                    PreferenceCategory(
-                        key = "morphe_external_downloader_buttons_category",
-                        titleKey = "morphe_buttons_category_title",
-                        sorting = PreferenceScreenPreference.Sorting.UNSORTED,
-                        preferences = setOf(
-                            SwitchPreference("morphe_external_downloader_overlay_button", summary = true),
-                            SwitchPreference("morphe_feed_download_flyout_button", summary = true),
-                            SwitchPreference("morphe_shorts_download_flyout_button", summary = true),
-                        )
-                    )
-                )
-            },
+                ),
+            ),
         ),
     )
 
@@ -238,114 +167,4 @@ val Downloads = patch(
             }
         }
     }.onFailure { PatcherLog.error(it) { "YouTube: UpdateOfflineVideoPolicy hook failed" } }
-
-    runCatching {
-        YouTubeOfflinePlaylistEndpointFingerprint.hookMethod {
-            before { param ->
-                val playlistId = param.args.getOrNull(2) as? String ?: return@before
-                val action = param.args.getOrNull(3) as? Enum<*> ?: return@before
-                if (DownloadsPatch.offlinePlaylistEndpointOnClick(playlistId, action)) {
-                    param.result = null
-                }
-            }
-        }
-    }.onFailure { PatcherLog.info(it) { "YouTube: offlinePlaylistEndpointOnClick hook skipped" } }
-
-    runCatching {
-        io.github.a092devs.nexfusion.morphe.shared.misc.proto.hookElement(
-            InAppDownloadsPatch::addPlaylistDownloadButton
-        )
-    }.onFailure { PatcherLog.info(it) { "YouTube: addPlaylistDownloadButton hook skipped" } }
-
-    runCatching {
-        val copyImmutableList = ::OfflineSettingsCopyImmutableListMethod.method
-        ::OfflineSettingCategoryConstructorMethod.hookMethod {
-            before { param ->
-                val p1 = param.args.getOrNull(0) as? Boolean ?: return@before
-                val p3 = param.args.getOrNull(2) as? Boolean ?: return@before
-                @Suppress("UNCHECKED_CAST")
-                val p5 = param.args.getOrNull(4) as? List<*> ?: return@before
-                val p7 = param.args.getOrNull(6)
-                param.args[0] = InAppDownloadsPatch.isFullHdFormatOptionAvailable(p1)
-                param.args[2] = InAppDownloadsPatch.unlockOfflineSetting(p3)
-                val updated = InAppDownloadsPatch.getDownloadQualityFormatTypes(p5, p7)
-                param.args[4] = copyImmutableList.invoke(null, updated)
-            }
-        }
-    }.onFailure { PatcherLog.info(it) { "YouTube: OfflineSettingCategory hook skipped" } }
-
-    addBrowseIdHook { browseId ->
-        InAppDownloadsPatch.onBrowsePageShown(browseId)
-    }
-
-    runCatching {
-        OfflineQualityPickerFingerprint.hookMethod {
-            before {
-                InAppDownloadsPatch.expandDownloadQualityPicker()
-            }
-        }
-    }
-
-    runCatching {
-        OfflineSettingCategoriesListFingerprint.hookMethod {
-            after { param ->
-                @Suppress("UNCHECKED_CAST")
-                val list = param.result as? List<*> ?: return@after
-                InAppDownloadsPatch.needsOfflineSettingCategory(list, Any::class.java)
-            }
-        }
-    }
-
-    runCatching {
-        OfflineUpsellDialogFingerprint.hookMethod {
-            before { param ->
-                val msg = asBundleMessageLite(param.args.getOrNull(0)) ?: return@before
-                InAppDownloadsPatch.replaceOfflineUpsell(msg, param.args.getOrNull(1))
-            }
-        }
-    }
-
-    runCatching {
-        OfflinePlayerResponseFingerprint.hookMethod {
-            after { param ->
-                val resp = param.result ?: return@after
-                val bytes = InAppDownloadsPatch.replaceDeclinedOfflinePlayerResponse(resp, true)
-                if (bytes != null) {
-                    InAppDownloadsPatch.onOfflinePlayerResponseReplaced(resp)
-                }
-            }
-        }
-    }
 }
-
-private object OfflineQualityPickerFingerprint : Fingerprint(
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
-    returnType = "V",
-    filters = listOf(
-        string("download_quality_picker"),
-    ),
-)
-
-private object OfflineSettingCategoriesListFingerprint : Fingerprint(
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
-    returnType = "Ljava/util/List;",
-    filters = listOf(
-        string("offline_setting_categories"),
-    ),
-)
-
-private object OfflineUpsellDialogFingerprint : Fingerprint(
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
-    returnType = "V",
-    filters = listOf(
-        string("offline_upsell"),
-    ),
-)
-
-private object OfflinePlayerResponseFingerprint : Fingerprint(
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
-    returnType = "Lcom/google/android/libraries/youtube/innertube/model/player/PlayerResponseModel;",
-    filters = listOf(
-        string("offline_player_response"),
-    ),
-)

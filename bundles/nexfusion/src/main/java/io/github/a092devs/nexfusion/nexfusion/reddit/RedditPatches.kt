@@ -1233,10 +1233,6 @@ val RedditPatches = arrayOf(
     DisableAutoRefresh,
     ColorizeCommentIndentLines,
     HideAds,
-    PermanentNsfw,
-    FullWidthFeedMedia,
-    TabletGridFeed,
-    FeedAutoScroll,
     SanitizeSharingLinks,
     StartAsGuest,
     RemoveSubRedditDialog,
@@ -1296,8 +1292,6 @@ val RedditPatches = arrayOf(
     HideSearchBarLogo,
     RedditAutoCaptions,
     CopyText,
-    VolumeKeyNavigation,
-    VideoPip,
 )
 
 

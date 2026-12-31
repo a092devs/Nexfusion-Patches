@@ -43,6 +43,7 @@ import io.github.a092devs.nexfusion.morphe.music.misc.settings.SettingsHook
 import io.github.a092devs.nexfusion.morphe.newInstance
 import io.github.a092devs.nexfusion.morphe.opcode
 import io.github.a092devs.nexfusion.morphe.resourceLiteral
+import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.ListPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.NonInteractivePreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.PreferenceScreenPreference
 import io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference
@@ -286,6 +287,7 @@ val NavigationBar = patch(
                         SwitchPreference("morphe_music_navigation_bar_glass_hide_indicator", summary = true),
                     )
                 ),
+                ListPreference("morphe_music_back_action"),
             )
         ),
         PreferenceScreenPreference(
@@ -404,7 +406,6 @@ val NavigationBar = patch(
                             }
                             ExtNavBar.hideNavigationButton(view)
                             ExtNavBar.setNavigationSettingsButton(view)
-                            ExtNavBar.setNavigationSubscriptionsButton(view)
                             ExtNavBar.setNavigationDownloadsButton(view)
                             MusicGlassNavigationBar.navigationTabCreated(view)
                         }
@@ -419,7 +420,7 @@ val NavigationBar = patch(
             }
         }
     } catch (t: Throwable) {
-        Logger.printInfo { "NavigationBar: TabLayoutText hook failed" + ": " + t.message }
+        Logger.printException({ "NavigationBar: TabLayoutText hook failed" }, t)
     }
 
     // Floating miniplayer feature flag.
@@ -434,7 +435,7 @@ val NavigationBar = patch(
             }
         }
     }.onFailure {
-        Logger.printInfo { "NavigationBar: FloatingMiniplayer hook failed" + ": " + it.message }
+        Logger.printException({ "NavigationBar: FloatingMiniplayer hook failed" }, it)
     }
 
     // Extend only the main page container measured by WatchWhileLayout behind the glass navigation bar.
@@ -452,7 +453,7 @@ val NavigationBar = patch(
             }
         )
     }.onFailure {
-        Logger.printInfo { "NavigationBar: WatchWhileLayout content height hook failed" + ": " + it.message }
+        Logger.printException({ "NavigationBar: WatchWhileLayout content height hook failed" }, it)
     }
 
     // History menu item visibility.
@@ -469,14 +470,14 @@ val NavigationBar = patch(
             after { param -> hookHistoryMenu(param.args.firstOrNull()) }
         }
     }.onFailure {
-        Logger.printInfo { "NavigationBar: HistoryMenuItem hook failed" + ": " + it.message }
+        Logger.printException({ "NavigationBar: HistoryMenuItem hook failed" }, it)
     }
     runCatching {
         HistoryMenuItemOfflineTabFingerprint.hookMethod {
             after { param -> hookHistoryMenu(param.args.firstOrNull()) }
         }
     }.onFailure {
-        Logger.printInfo { "NavigationBar: HistoryMenuItemOfflineTab hook failed" + ": " + it.message }
+        Logger.printException({ "NavigationBar: HistoryMenuItemOfflineTab hook failed" }, it)
     }
 
     // Cast & Search buttons in toolbar.
@@ -498,7 +499,7 @@ val NavigationBar = patch(
             )
         }
     }.onFailure {
-        Logger.printInfo { "NavigationBar: PlayerOverlayChip hook failed" + ": " + it.message }
+        Logger.printException({ "NavigationBar: PlayerOverlayChip hook failed" }, it)
     }
 
     runCatching {
@@ -508,7 +509,7 @@ val NavigationBar = patch(
             }
         }
     }.onFailure {
-        Logger.printInfo { "NavigationBar: SearchActionView hook failed" + ": " + it.message }
+        Logger.printException({ "NavigationBar: SearchActionView hook failed" }, it)
     }
 
     // TopBarMenuItem (activity / Ask Music / Samples buttons).
@@ -546,7 +547,7 @@ val NavigationBar = patch(
             }
         }
     }.onFailure {
-        Logger.printInfo { "NavigationBar: TopBarMenuItem hook failed" + ": " + it.message }
+        Logger.printException({ "NavigationBar: TopBarMenuItem hook failed" }, it)
     }
 
     // Search voice & sound search buttons.
@@ -568,7 +569,7 @@ val NavigationBar = patch(
             }
         )
     }.onFailure {
-        Logger.printInfo { "NavigationBar: SearchVoiceButtons hook failed" + ": " + it.message }
+        Logger.printException({ "NavigationBar: SearchVoiceButtons hook failed" }, it)
     }
 
     // Cast button visibility in player.
@@ -580,7 +581,7 @@ val NavigationBar = patch(
             }
         }
     }.onFailure {
-        Logger.printInfo { "NavigationBar: MediaRouteButton hook failed" + ": " + it.message }
+        Logger.printException({ "NavigationBar: MediaRouteButton hook failed" }, it)
     }
 
     // Player Ask Music button renderer.
@@ -591,7 +592,7 @@ val NavigationBar = patch(
             }
         }
     } catch (t: Throwable) {
-        Logger.printInfo { "NavigationBar: PlayerAskMusicButton hook failed" + ": " + t.message }
+        Logger.printException({ "NavigationBar: PlayerAskMusicButton hook failed" }, t)
     }
 
     // Downloads and Settings buttons in navigation bar.
@@ -656,7 +657,7 @@ val NavigationBar = patch(
             }
         }
     }.onFailure {
-        Logger.printInfo { "NavigationBar: AddNavigationButtons hook failed" + ": " + it.message }
+        Logger.printException({ "NavigationBar: AddNavigationButtons hook failed" }, it)
     }
 
     // Downloads button tab separation and selected indicator in navigation bar.
@@ -667,6 +668,25 @@ val NavigationBar = patch(
             ExtResourceType.DRAWABLE,
             "morphe_music_downloads_selected",
         )
+
+        val buttonIdFieldsCache = java.util.concurrent.ConcurrentHashMap<Class<*>, List<java.lang.reflect.Field>>()
+        NavigationButtonIconsFingerprint.hookMethod {
+            before { param ->
+                val selectedId = param.args.getOrNull(0) as? String ?: return@before
+                val receiver = param.thisObject ?: return@before
+                val fields = buttonIdFieldsCache.getOrPut(receiver.javaClass) {
+                    receiver.javaClass.declaredFields
+                        .filter { it.type == String::class.java }
+                        .onEach { it.isAccessible = true }
+                }
+                for (f in fields) {
+                    if (f.get(receiver) == selectedId) {
+                        ExtNavBar.setSelectedButton(selectedId, selectedId)
+                        break
+                    }
+                }
+            }
+        }
 
         NavigationButtonIconsFingerprint.hookMethod(
             scopedHook(setImageResource) {
@@ -691,10 +711,7 @@ val NavigationBar = patch(
                 val pageId = param.args.getOrNull(0) as? String ?: return@after
                 if (ExtNavBar.isDownloadsButtonPage(pageId)) {
                     param.result = false
-                    return@after
                 }
-                val orig = (param.result as? Boolean) ?: false
-                param.result = ExtNavBar.openLibrary(pageId, orig)
             }
         }
 
@@ -704,113 +721,49 @@ val NavigationBar = patch(
                 ExtNavBar.openPageOfTab(pageId)
             }
         }
-
-        val strEquals = String::class.java.getMethod("equals", Any::class.java)
-        OpenTabFingerprint.hookMethod(
-            scopedHook(strEquals) {
-                after { param ->
-                    val target = param.thisObject as? String ?: return@after
-                    if (ExtNavBar.isDownloadsButtonPage(target)) {
-                        param.result = false
-                    }
-                }
-            },
-        )
-
-        NavigationButtonIconsFingerprint.hookMethod(
-            scopedHook(strEquals) {
-                before { param ->
-                    val a = param.thisObject as? String ?: return@before
-                    val b = param.args.getOrNull(0) as? String ?: return@before
-                    ExtNavBar.setSelectedButton(a, b)
-                }
-            },
-        )
     }.onFailure {
-        Logger.printInfo { "NavigationBar: Downloads button indicator hook failed" + ": " + it.message }
+        Logger.printException({ "NavigationBar: Downloads button indicator hook failed" }, it)
     }
 
     // Back opens the Home tab, and closes the app from there if it is used again.
-    try {
-        val checkMethod = ::updateBackCallbackCheckMethod.method.apply { isAccessible = true }
-        val setEnabledMethod = ::updateBackCallbackSetEnabledMethod.method.apply { isAccessible = true }
-        val callbackField = ::updateBackCallbackField.field.apply { isAccessible = true }
+    runCatching {
+        val backCallbackMap = java.util.WeakHashMap<Any, ExtNavBar.BackCallback>()
+        val currentPeer = ThreadLocal<Any?>()
+        val updateMethod = ::updateBackCallbackMethod.method
+        val setEnabledMethod = ::backCallbackSetEnabledMethod.method
 
-        UpdateBackCallbackFingerprint.hookMethod(
-            scopedHook(setEnabledMethod) {
-                before { param ->
-                    val enabled = param.args.getOrNull(0) as? Boolean ?: return@before
-                    val peer = outerParam.thisObject ?: return@before
-                    val wrapper = ExtNavBar.BackCallback {
-                        val cb = callbackField.get(peer) ?: return@BackCallback
-                        val orig = checkMethod.invoke(peer) as? Boolean ?: false
-                        setEnabledMethod.invoke(cb, orig)
-                    }
-                    param.args[0] = ExtNavBar.isBackCallbackEnabled(wrapper, enabled)
-                }
-            },
-        )
+        updateMethod.hookMethod {
+            before { param -> currentPeer.set(param.thisObject) }
+            after { currentPeer.remove() }
+        }
 
-        ::backCallbackMethod.hookMethod {
+        setEnabledMethod.hookMethod {
             before { param ->
-                if (!ExtNavBar.onBack()) {
+                val peer = currentPeer.get() ?: return@before
+                val enabled = param.args.getOrNull(0) as? Boolean ?: return@before
+                val wrapper = synchronized(backCallbackMap) {
+                    backCallbackMap.getOrPut(peer) {
+                        val peerRef = java.lang.ref.WeakReference(peer)
+                        ExtNavBar.BackCallback {
+                            val p = peerRef.get() ?: return@BackCallback
+                            updateMethod.invoke(p)
+                        }
+                    }
+                }
+                param.args[0] = ExtNavBar.isBackCallbackEnabled(wrapper, enabled)
+            }
+        }
+
+        ::backCallbackMethod.method.hookMethod {
+            before { param ->
+                if (ExtNavBar.onBack()) {
                     param.result = null
                 }
             }
         }
-    } catch (t: Throwable) {
-        Logger.printInfo { "NavigationBar: BackCallback hook skipped: ${t.message}" }
+    }.onFailure {
+        Logger.printException({ "NavigationBar: BackCallback hook failed" }, it)
     }
-}
-
-private object MusicActivityPeerFingerprint : Fingerprint(
-    name = "<clinit>",
-    filters = listOf(
-        string("com/google/android/apps/youtube/music/activities/MusicActivityPeer"),
-    ),
-)
-
-private object UpdateBackCallbackFingerprint : Fingerprint(
-    classFingerprint = MusicActivityPeerFingerprint,
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
-    returnType = "V",
-    parameters = listOf(),
-    filters = listOf(
-        methodCall(opcode = Opcode.INVOKE_VIRTUAL, parameters = listOf(), returnType = "Z"),
-        fieldAccess(opcode = Opcode.IGET_OBJECT, definingClass = "this"),
-        methodCall(
-            opcode = Opcode.INVOKE_VIRTUAL,
-            parameters = listOf("Z"),
-            returnType = "V",
-            location = MatchAfterImmediately(),
-        ),
-        opcode(Opcode.RETURN_VOID, location = MatchAfterImmediately()),
-    ),
-)
-
-private val backCallbackMethod = findMethodDirect {
-    val updateMethod = UpdateBackCallbackFingerprint.run()
-    val cbSuper = UpdateBackCallbackFingerprint.instructionMatches[2].instruction.methodRef!!.className
-    findMethod {
-        matcher {
-            declaredClass { superClass(cbSuper) }
-            modifiers(Modifier.PUBLIC or Modifier.FINAL)
-            returnType("void")
-            paramCount(0)
-        }
-    }.first { m -> m.invokes.any { it.descriptor == updateMethod.descriptor } }
-}
-
-private val updateBackCallbackCheckMethod = findMethodDirect {
-    UpdateBackCallbackFingerprint.instructionMatches[0].instruction.methodRef!!
-}
-
-private val updateBackCallbackField = findFieldDirect {
-    UpdateBackCallbackFingerprint.instructionMatches[1].instruction.fieldRef!!
-}
-
-private val updateBackCallbackSetEnabledMethod = findMethodDirect {
-    UpdateBackCallbackFingerprint.instructionMatches[2].instruction.methodRef!!
 }
 
 internal object LibraryTabPageFingerprint : Fingerprint(
@@ -910,4 +863,57 @@ private val navigationIconTypeLookupMethod = findMethodDirect {
         returnType = iconType,
         parameters = listOf("I"),
     ).run()!!
+}
+
+private object MusicActivityPeerFingerprint : Fingerprint(
+    name = "<clinit>",
+    filters = listOf(
+        string("com/google/android/apps/youtube/music/activities/MusicActivityPeer"),
+    ),
+)
+
+internal object UpdateBackCallbackFingerprint : Fingerprint(
+    classFingerprint = MusicActivityPeerFingerprint,
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = listOf(),
+    filters = listOf(
+        methodCall(opcode = Opcode.INVOKE_VIRTUAL, parameters = listOf(), returnType = "Z"),
+        fieldAccess(opcode = Opcode.IGET_OBJECT, definingClass = "this"),
+        methodCall(
+            opcode = Opcode.INVOKE_VIRTUAL,
+            parameters = listOf("Z"),
+            returnType = "V",
+            location = MatchAfterImmediately(),
+        ),
+        opcode(Opcode.RETURN_VOID, location = MatchAfterImmediately()),
+    ),
+)
+
+private val updateBackCallbackMethod = findMethodDirect {
+    UpdateBackCallbackFingerprint.run()!!
+}
+
+private val backCallbackSetEnabledMethod = findMethodDirect {
+    UpdateBackCallbackFingerprint.instructionMatches[2].instruction.methodRef!!
+}
+
+private val backCallbackMethod = findMethodDirect {
+    val updateData = UpdateBackCallbackFingerprint.run()!!
+    val setEnabledRef = UpdateBackCallbackFingerprint.instructionMatches[2].instruction.methodRef!!
+    findClass {
+        matcher {
+            superClass(setEnabledRef.className)
+        }
+    }.firstNotNullOf { cls ->
+        cls.findMethod {
+            matcher {
+                modifiers = Modifier.PUBLIC or Modifier.FINAL
+                returnType = "void"
+                paramCount = 0
+            }
+        }.firstOrNull { m ->
+            m.invokes.any { it.className == updateData.className && it.methodName == updateData.methodName }
+        }
+    }
 }

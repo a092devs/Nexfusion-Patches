@@ -71,6 +71,6 @@ val PlayerViewCount = patch(
         }
     }.onFailure {
         PatcherLog.error(it) { "YTMusic: PlayerViewCount inflate hook failed" }
-        Logger.printInfo { "PlayerViewCount inflate hook failed" + ": " + it.message }
+        Logger.printException({ "PlayerViewCount inflate hook failed" }, it)
     }
 }
