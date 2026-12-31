@@ -6,6 +6,12 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.2.10
+
+- **YouTube Music**
+  - Fixed Library tab `There was a problem with the server [400]` error by enabling `SubscriptionsFeed`
+  - Updated proto parsing and response bridging for R8-minified builds so the **Subscriptions** feed hooks cleanly
+
 ## 5.2.09
 
 - **General & Stability**

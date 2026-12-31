@@ -292,6 +292,7 @@ val YTMusicPatches = arrayOf(
     SpoofVideoStreams,
     BackgroundPlayback,
     NavigationBar,
+    io.github.a092devs.nexfusion.morphe.music.layout.subscriptions.SubscriptionsFeed,
     HideAds,
     HideLayoutComponents,
     HideFlyoutMenuComponents,
