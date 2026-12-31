@@ -762,7 +762,7 @@ val NavigationBar = patch(
             }
         }
     }.onFailure {
-        Logger.printException({ "NavigationBar: BackCallback hook failed" }, it)
+        Logger.printDebug { "NavigationBar: BackCallback hook skipped: ${it.message}" }
     }
 }
 
@@ -872,48 +872,57 @@ private object MusicActivityPeerFingerprint : Fingerprint(
     ),
 )
 
-internal object UpdateBackCallbackFingerprint : Fingerprint(
-    classFingerprint = MusicActivityPeerFingerprint,
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
-    returnType = "V",
-    parameters = listOf(),
-    filters = listOf(
-        methodCall(opcode = Opcode.INVOKE_VIRTUAL, parameters = listOf(), returnType = "Z"),
-        fieldAccess(opcode = Opcode.IGET_OBJECT, definingClass = "this"),
-        methodCall(
-            opcode = Opcode.INVOKE_VIRTUAL,
-            parameters = listOf("Z"),
-            returnType = "V",
-            location = MatchAfterImmediately(),
-        ),
-        opcode(Opcode.RETURN_VOID, location = MatchAfterImmediately()),
-    ),
-)
+private fun org.luckypray.dexkit.DexKitBridge.findBackCallbackTriple(): Triple<
+    org.luckypray.dexkit.result.MethodData,
+    org.luckypray.dexkit.result.MethodData,
+    org.luckypray.dexkit.result.MethodData,
+> {
+    val peerClass = findClass {
+        matcher {
+            usingStrings("com/google/android/apps/youtube/music/activities/MusicActivityPeer")
+        }
+    }.firstOrNull { cls ->
+        cls.methods.any { it.name == "<clinit>" }
+    } ?: error("MusicActivityPeer class not found")
+
+    val candidates = peerClass.methods.filter { m ->
+        Modifier.isPublic(m.modifiers) &&
+            m.returnTypeName == "void" &&
+            m.paramCount == 0 &&
+            m.invokes.any { it.returnTypeName == "void" && it.paramTypeNames == listOf("boolean") }
+    }
+    for (updateMethod in candidates) {
+        val setEnabledCandidates = updateMethod.invokes.filter {
+            it.returnTypeName == "void" && it.paramTypeNames == listOf("boolean") &&
+                !it.className.contains("WatchWhileLayout")
+        }
+        for (setEnabledRef in setEnabledCandidates) {
+            val callback = findClass {
+                matcher { superClass(setEnabledRef.className) }
+            }.firstNotNullOfOrNull { cls ->
+                cls.methods.firstOrNull { m ->
+                    Modifier.isPublic(m.modifiers) &&
+                        m.returnTypeName == "void" &&
+                        m.paramCount == 0 &&
+                        m.invokes.any { it.className == updateMethod.className && it.methodName == updateMethod.methodName }
+                }
+            }
+            if (callback != null) {
+                return Triple(updateMethod, setEnabledRef, callback)
+            }
+        }
+    }
+    error("UpdateBackCallback / BackCallback not found in ${peerClass.name} (candidates=${candidates.size})")
+}
 
 private val updateBackCallbackMethod = findMethodDirect {
-    UpdateBackCallbackFingerprint.run()!!
+    findBackCallbackTriple().first
 }
 
 private val backCallbackSetEnabledMethod = findMethodDirect {
-    UpdateBackCallbackFingerprint.instructionMatches[2].instruction.methodRef!!
+    findBackCallbackTriple().second
 }
 
 private val backCallbackMethod = findMethodDirect {
-    val updateData = UpdateBackCallbackFingerprint.run()!!
-    val setEnabledRef = UpdateBackCallbackFingerprint.instructionMatches[2].instruction.methodRef!!
-    findClass {
-        matcher {
-            superClass(setEnabledRef.className)
-        }
-    }.firstNotNullOf { cls ->
-        cls.findMethod {
-            matcher {
-                modifiers = Modifier.PUBLIC or Modifier.FINAL
-                returnType = "void"
-                paramCount = 0
-            }
-        }.firstOrNull { m ->
-            m.invokes.any { it.className == updateData.className && it.methodName == updateData.methodName }
-        }
-    }
+    findBackCallbackTriple().third
 }

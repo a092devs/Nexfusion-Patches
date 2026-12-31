@@ -272,12 +272,12 @@ val NavigationBar = patch(
                     val t = topInTab(icon, tab)
                     if (t > refTop) refTop = t
                 }
-                if (refTop < 0) return@addOnGlobalLayoutListener
+                if (refTop < 0 || !allLabelsHidden) return@addOnGlobalLayoutListener
                 for (i in 0 until tabContainer.childCount) {
                     val tab = tabContainer.getChildAt(i)
                     if (tab.visibility != View.VISIBLE) continue
                     val icon = findIcon(tab) ?: continue
-                    val targetTop = if (allLabelsHidden && tab.height > icon.height) {
+                    val targetTop = if (tab.height > icon.height) {
                         (tab.height - icon.height) / 2
                     } else {
                         refTop
@@ -297,41 +297,43 @@ val NavigationBar = patch(
     // Hook navigation button created, in order to hide them and initialize navigation bar styles.
     hookNavigationButtonCreated.add { button, view ->
         NavigationBarPatch.navigationTabCreated(button, view)
-        runCatching {
-            val pkg = view.context.packageName
-            val textId = view.resources.getIdentifier("text", "id", pkg)
-            if (textId != 0) {
-                view.findViewById<View>(textId)?.visibility = View.GONE
-            }
-            if (view is android.view.ViewGroup) {
-                for (i in 0 until view.childCount) {
-                    val child = view.getChildAt(i)
-                    if (child is TextView) {
-                        child.visibility = View.GONE
+        if (app.morphe.extension.youtube.settings.Settings.HIDE_NAVIGATION_BUTTON_LABELS.get()) {
+            runCatching {
+                val pkg = view.context.packageName
+                val textId = view.resources.getIdentifier("text", "id", pkg)
+                if (textId != 0) {
+                    view.findViewById<View>(textId)?.visibility = View.GONE
+                }
+                if (view is android.view.ViewGroup) {
+                    for (i in 0 until view.childCount) {
+                        val child = view.getChildAt(i)
+                        if (child is TextView) {
+                            child.visibility = View.GONE
+                        }
                     }
                 }
-            }
-            val imageId = view.resources.getIdentifier("image", "id", pkg)
-            val thumbId = view.resources.getIdentifier("thumbnail_layout", "id", pkg)
-            val icon = (if (thumbId != 0) view.findViewById<View>(thumbId) else null)
-                ?: (if (imageId != 0) view.findViewById<View>(imageId) else null)
-            if (icon != null) {
-                icon.setPadding(icon.paddingLeft, 0, icon.paddingRight, 0)
-                val lp = icon.layoutParams
-                if (lp is android.view.ViewGroup.MarginLayoutParams) {
-                    lp.topMargin = 0
-                    lp.bottomMargin = 0
+                val imageId = view.resources.getIdentifier("image", "id", pkg)
+                val thumbId = view.resources.getIdentifier("thumbnail_layout", "id", pkg)
+                val icon = (if (thumbId != 0) view.findViewById<View>(thumbId) else null)
+                    ?: (if (imageId != 0) view.findViewById<View>(imageId) else null)
+                if (icon != null) {
+                    icon.setPadding(icon.paddingLeft, 0, icon.paddingRight, 0)
+                    val lp = icon.layoutParams
+                    if (lp is android.view.ViewGroup.MarginLayoutParams) {
+                        lp.topMargin = 0
+                        lp.bottomMargin = 0
+                    }
+                    if (lp is android.widget.FrameLayout.LayoutParams) {
+                        lp.gravity = android.view.Gravity.CENTER
+                    } else if (lp is android.widget.LinearLayout.LayoutParams) {
+                        lp.gravity = android.view.Gravity.CENTER
+                    }
+                    icon.layoutParams = lp
                 }
-                if (lp is android.widget.FrameLayout.LayoutParams) {
-                    lp.gravity = android.view.Gravity.CENTER
-                } else if (lp is android.widget.LinearLayout.LayoutParams) {
-                    lp.gravity = android.view.Gravity.CENTER
+                view.setPadding(view.paddingLeft, 0, view.paddingRight, 0)
+                if (view is android.widget.LinearLayout) {
+                    view.gravity = android.view.Gravity.CENTER
                 }
-                icon.layoutParams = lp
-            }
-            view.setPadding(view.paddingLeft, 0, view.paddingRight, 0)
-            if (view is android.widget.LinearLayout) {
-                view.gravity = android.view.Gravity.CENTER
             }
         }
         val container = (view.parent?.parent as? View) ?: (view.parent as? View) ?: view

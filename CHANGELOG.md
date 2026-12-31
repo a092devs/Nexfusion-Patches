@@ -6,6 +6,13 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.2.08
+
+- **YouTube Music**
+  - Fixed false Navigation Bar back-callback error popup
+- **YouTube**
+  - Improved Glass Navigation Bar vertical centering and label alignment
+
 ## 5.2.07
 
 - **General & Performance**
