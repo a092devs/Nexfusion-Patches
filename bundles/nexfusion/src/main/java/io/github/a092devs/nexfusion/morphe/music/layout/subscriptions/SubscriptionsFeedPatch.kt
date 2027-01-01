@@ -110,63 +110,6 @@ private val continuationField = findFieldDirect {
     continuationFieldCache!!
 }
 
-private val continuationRequestMethod = findMethodDirect {
-    val clientName = createRequestMethod().declaredClassName
-    val candidates = findMethod {
-        matcher {
-            declaredClass = clientName
-            returnType = "void"
-            paramCount = 3
-        }
-    }
-    val reqMethod = candidates.firstOrNull { m ->
-        val insns = m.instructions
-        val castIdx = insns.indexOfFirst { it.opcode == Opcode.CHECK_CAST.opCode }
-        castIdx >= 0 && insns.drop(castIdx + 1).any { it.opcode == Opcode.NEW_INSTANCE.opCode }
-    } ?: candidates.first()
-
-    val readerName = reqMethod.paramTypeNames[1]
-    continuationRowsMethodCache = findMethod {
-        matcher {
-            declaredClass = readerName
-            returnType = "void"
-            paramTypes("java.lang.Object")
-        }
-    }.first()
-
-    val reqInsns = reqMethod.instructions
-    val castIdx = reqInsns.indexOfFirst { it.opcode == Opcode.CHECK_CAST.opCode }
-    val cbClassName = reqInsns.drop(castIdx + 1)
-        .first { it.opcode == Opcode.NEW_INSTANCE.opCode }
-        .classRef!!.name
-    continuationCallbackMethodCache = findMethod {
-        matcher {
-            declaredClass = cbClassName
-            returnType = "void"
-            paramTypes("java.lang.Object")
-        }
-    }.first { m ->
-        m.instructions.any { it.opcode == Opcode.INVOKE_INTERFACE.opCode }
-    }.instructions
-        .first { it.opcode == Opcode.INVOKE_INTERFACE.opCode }
-        .methodRef!!
-    reqMethod
-}
-
-@Volatile
-private var continuationRowsMethodCache: org.luckypray.dexkit.result.MethodData? = null
-@Volatile
-private var continuationCallbackMethodCache: org.luckypray.dexkit.result.MethodData? = null
-
-private val continuationRowsMethod = findMethodDirect {
-    continuationRequestMethod()
-    continuationRowsMethodCache!!
-}
-private val continuationCallbackMethod = findMethodDirect {
-    continuationRequestMethod()
-    continuationCallbackMethodCache!!
-}
-
 val SubscriptionsFeed = patch(
     description = "Adds a page with the new videos and releases of the subscribed artists.",
 ) {
@@ -268,9 +211,29 @@ val SubscriptionsFeed = patch(
         )
 
         runCatching {
-            val contReqMethod = ::continuationRequestMethod.method.apply { isAccessible = true }
-            val readRows = ::continuationRowsMethod.method.apply { isAccessible = true }
-            val cbMethod = ::continuationCallbackMethod.method.apply { isAccessible = true }
+            val clientClass = createReq.declaringClass
+            val contReqMethod = clientClass.declaredMethods.firstOrNull { m ->
+                m.returnType == Void.TYPE && m.parameterTypes.size == 3 &&
+                    !java.lang.reflect.Modifier.isStatic(m.modifiers) &&
+                    !m.parameterTypes.any { it.isPrimitive }
+            }?.apply { isAccessible = true }
+                ?: error("No 3-arg continuation request method found on ${clientClass.name}")
+
+            val readerClass = contReqMethod.parameterTypes[1]
+            val readRows = readerClass.declaredMethods.firstOrNull { m ->
+                m.returnType == Void.TYPE && m.parameterTypes.size == 1 &&
+                    m.parameterTypes[0] == Any::class.java &&
+                    !java.lang.reflect.Modifier.isStatic(m.modifiers)
+            }?.apply { isAccessible = true }
+                ?: error("No void(Object) readRows method found on ${readerClass.name}")
+
+            val callbackClass = contReqMethod.parameterTypes[2]
+            val cbMethod = callbackClass.methods.firstOrNull { m ->
+                m.returnType == Void.TYPE && m.parameterTypes.size == 1 &&
+                    m.parameterTypes[0] == Any::class.java &&
+                    !java.lang.reflect.Modifier.isStatic(m.modifiers)
+            }?.apply { isAccessible = true }
+                ?: error("No void(Object) callback method found on ${callbackClass.name}")
 
             val deliverRowsMethod = SubscriptionsFeedPatch::class.java.getDeclaredMethod(
                 "deliverRows",
@@ -297,7 +260,8 @@ val SubscriptionsFeed = patch(
                 before { param ->
                     val receiver = param.thisObject ?: return@before
                     val req = param.args.getOrNull(0) ?: return@before
-                    val continuation = contField.get(req) as? String
+                    if (!contField.declaringClass.isInstance(req)) return@before
+                    val continuation = contField.get(req) as? String ?: return@before
                     val rowsReader = param.args.getOrNull(1) ?: return@before
                     val callback = param.args.getOrNull(2) ?: return@before
                     if (SubscriptionsFeedPatch.loadRows(wrapClient(receiver), continuation, rowsReader, callback)) {
@@ -305,8 +269,9 @@ val SubscriptionsFeed = patch(
                     }
                 }
             }
+            Logger.printInfo { "SubscriptionsFeed: continuation hook applied -> ${contReqMethod.declaringClass.name}#${contReqMethod.name}" }
         }.onFailure {
-            Logger.printDebug { "SubscriptionsFeed: continuation hook skipped: ${it.message}" }
+            Logger.printException({ "SubscriptionsFeed: continuation hook failed" }, it)
         }
 
         val inIntercept = ThreadLocal.withInitial { false }

@@ -241,6 +241,7 @@ val NavigationBar = patch(
                         SwitchPreference("morphe_music_hide_navigation_bar_explore_button"),
                         SwitchPreference("morphe_music_hide_navigation_bar_library_button"),
                         SwitchPreference("morphe_music_hide_navigation_bar_upgrade_button"),
+                        SwitchPreference("morphe_music_show_navigation_bar_subscriptions_button"),
                         SwitchPreference("morphe_music_show_navigation_bar_downloads_button"),
                         SwitchPreference("morphe_music_show_navigation_bar_settings_button", titleKey = "morphe_show_settings_button_title"),
                         SwitchPreference("morphe_music_show_navigation_bar_settings_button_type", titleKey = "morphe_show_settings_button_type_title", summary = true),
@@ -405,6 +406,7 @@ val NavigationBar = patch(
                                 }
                             }
                             ExtNavBar.hideNavigationButton(view)
+                            ExtNavBar.setNavigationSubscriptionsButton(view)
                             ExtNavBar.setNavigationSettingsButton(view)
                             ExtNavBar.setNavigationDownloadsButton(view)
                             MusicGlassNavigationBar.navigationTabCreated(view)
@@ -599,10 +601,12 @@ val NavigationBar = patch(
     runCatching {
         val navButtonFactory = ::navigationButtonFactoryMethod.method.apply { isAccessible = true }
         val iconTypeLookup = ::navigationIconTypeLookupMethod.method.apply { isAccessible = true }
-        val listField = ::navigationButtonsListField.field.apply { isAccessible = true }
+        val ownerField = ::navigationButtonOwnerField.field.apply { isAccessible = true }
+        val staticFactory = java.lang.reflect.Modifier.isStatic(navButtonFactory.modifiers)
         var navButtonFactoryReceiver: Any? = null
+        val listFieldCache = java.util.concurrent.ConcurrentHashMap<Class<*>, java.lang.reflect.Field>()
 
-        if (!java.lang.reflect.Modifier.isStatic(navButtonFactory.modifiers)) {
+        if (!staticFactory) {
             DefaultNavigationButtonsFingerprint.hookMethod {
                 before { param ->
                     navButtonFactoryReceiver = param.thisObject
@@ -621,7 +625,7 @@ val NavigationBar = patch(
             createBtnMethod,
             object : XC_MethodReplacement() {
                 override fun replaceHookedMethod(param: MethodHookParam): Any? {
-                    val receiver = if (java.lang.reflect.Modifier.isStatic(navButtonFactory.modifiers)) {
+                    val receiver = if (staticFactory) {
                         null
                     } else {
                         param.args[0]?.takeIf { navButtonFactory.declaringClass.isInstance(it) }
@@ -635,25 +639,27 @@ val NavigationBar = patch(
         )
 
         NavigationButtonsListFingerprint.hookMethod {
-            after { param ->
-                val receiver = param.thisObject ?: return@after
-                val target = if (listField.declaringClass.isInstance(receiver)) {
-                    receiver
-                } else {
-                    navButtonFactoryReceiver?.takeIf { listField.declaringClass.isInstance(it) }
-                        ?: receiver.javaClass.declaredFields
-                            .firstOrNull { listField.declaringClass.isAssignableFrom(it.type) }
-                            ?.apply { isAccessible = true }
-                            ?.get(receiver)
-                        ?: param.args.firstOrNull { listField.declaringClass.isInstance(it) }
-                        ?: return@after
+            before { param ->
+                val model = param.args.getOrNull(0) ?: return@before
+                val listField = listFieldCache[model.javaClass] ?: run {
+                    model.javaClass.declaredFields
+                        .filter { !it.type.isPrimitive && !java.lang.reflect.Modifier.isStatic(it.modifiers) }
+                        .onEach { it.isAccessible = true }
+                        .firstOrNull { it.get(model) is List<*> }
+                        ?.also { listFieldCache[model.javaClass] = it }
+                        ?: return@before
                 }
-                if (navButtonFactoryReceiver == null && navButtonFactory.declaringClass.isInstance(target)) {
-                    navButtonFactoryReceiver = target
-                }
-                val current = listField.get(target) as? List<*> ?: return@after
+                val buttons = listField.get(model) as? List<*> ?: return@before
+                val owner = if (staticFactory) null else ownerField.get(param.thisObject) ?: navButtonFactoryReceiver
+                param.setObjectExtra("navigationButtons", Triple(listField, model, buttons))
                 @Suppress("UNCHECKED_CAST")
-                listField.set(target, ExtNavBar.addNavigationButtons(navButtonFactoryReceiver ?: target, current as List<Any?>))
+                val updated = ExtNavBar.addNavigationButtons(owner, buttons as List<Any?>)
+                listField.set(model, updated)
+            }
+            after { param ->
+                @Suppress("UNCHECKED_CAST")
+                val saved = param.getObjectExtra("navigationButtons") as? Triple<java.lang.reflect.Field, Any, List<*>> ?: return@after
+                saved.first.set(saved.second, saved.third)
             }
         }
     }.onFailure {
@@ -829,7 +835,7 @@ internal object NavigationButtonsListFingerprint : Fingerprint(
         fieldAccess(
             opcode = Opcode.IPUT_OBJECT,
             type = "Ljava/util/List;",
-            location = MatchAfterWithin(5),
+            location = MatchAfterWithin(8),
         ),
         resourceLiteral(ResourceType.LAYOUT, "image_with_text_tab"),
     ),
@@ -846,8 +852,11 @@ internal object DefaultNavigationButtonsFingerprint : Fingerprint(
     ),
 )
 
-private val navigationButtonsListField = findFieldDirect {
-    NavigationButtonsListFingerprint.instructionMatches[1].instruction.fieldRef!!
+private val navigationButtonOwnerField = findFieldDirect {
+    val owner = NavigationButtonsListFingerprint.instructionMatches[1].instruction.fieldRef!!.declaredClass
+    NavigationButtonsListFingerprint().declaredClass!!.fields.single {
+        it.type.descriptor == owner.descriptor
+    }
 }
 
 private val navigationButtonFactoryMethod = findMethodDirect {

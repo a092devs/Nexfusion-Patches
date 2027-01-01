@@ -42,7 +42,9 @@ val PlaybackSpeed = patch(
             titleKey = null,
             sorting = Sorting.UNSORTED,
             tag = NoTitlePreferenceCategory::class.java,
-            preferences = settingsMenuVideoSpeedGroup
+            preferences = settingsMenuVideoSpeedGroup.apply {
+                add(io.github.a092devs.nexfusion.morphe.shared.misc.settings.preference.SwitchPreference("morphe_show_remaining_time", summary = true))
+            }
         )
     )
 }

@@ -261,7 +261,10 @@ val SponsorBlock = patch(
     runCatching {
         AppendTimeFingerprint.hookMethod {
             before {
-                it.args[2] = YouTubeSponsorBlockConfig.appendTimeWithoutSegments(it.args[2].toString())
+                val totalTime = it.args[2]?.toString() ?: return@before
+                val withRemaining = app.morphe.extension.youtube.patches.playback.speed.RemainingTimePatch
+                    .appendRemainingTime(totalTime, it.args[1] as? CharSequence)
+                it.args[2] = YouTubeSponsorBlockConfig.appendTimeWithoutSegments(withRemaining)
             }
         }
     }

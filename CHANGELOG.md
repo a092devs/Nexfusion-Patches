@@ -6,6 +6,21 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.2.11
+
+- **YouTube Music**
+  - Fixed **Library** tab opening **Subscriptions** and added **Show Subscriptions button** toggle (off by default)
+  - Fixed **Subscriptions** rendering as a separate tab before **Library** when enabled
+  - Fixed **Subscriptions → All** server error (`400`)
+  - Synced upstream **Downloads** and **Video information** fixes
+- **YouTube**
+  - Added **Show remaining time** setting in playback speed settings
+  - Added **Hide Messages button** toggle in **Navigation bar** (`CHAT` icon fix)
+  - Fixed download/PiP notifications opening the current video
+  - Fixed hiding members-only shelves and Primetime "Try now" ads
+- **Reddit**
+  - Synced upstream **Customize search bar** updates
+
 ## 5.2.10
 
 - **YouTube Music**
