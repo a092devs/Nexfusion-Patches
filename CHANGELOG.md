@@ -6,6 +6,19 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.2.12
+
+- **YouTube**
+  - **Audio casting:** Cast video audio to speakers at your selected playback speed
+  - **Feed flyout menu:** Customize the order of feed video flyout menu items
+  - **Queue:** Fixed same-title videos in a shelf replacing each other
+  - **Video action bar:** Fixed Like icon missing on classic layouts with animated icons
+- **Reddit**
+  - **Settings:** Added live previews and more appearance options
+  - **Search:** Added option to hide "For You" search suggestions
+  - **Quick buttons:** Fixed actions when Open system share sheet is enabled
+  - **Downloads:** Fixed resuming after media permission is granted
+
 ## 5.2.11
 
 - **YouTube Music**

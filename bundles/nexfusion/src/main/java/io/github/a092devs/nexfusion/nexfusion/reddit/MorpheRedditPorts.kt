@@ -5,7 +5,7 @@ import app.morphe.extension.reddit.patches.DisableRefreshOnBackPatch
 import app.morphe.extension.reddit.patches.EnableDebuggingPatch
 import app.morphe.extension.reddit.patches.FullScreenReplyPatch
 import app.morphe.extension.reddit.patches.HideAskButtonPatch
-import app.morphe.extension.reddit.patches.HidePeopleAlsoSearchForSectionPatch
+import app.morphe.extension.reddit.patches.HideSearchSectionsPatch
 import app.morphe.extension.reddit.patches.KeepMediaViewerInSubredditPatch
 import app.morphe.extension.reddit.patches.PrivateBrowsingModePatch
 import app.morphe.extension.reddit.patches.ShowViewCountPatch
@@ -351,7 +351,7 @@ val PortedHidePeopleAlsoSearchFor = patch(
         mapper,
         object : XC_MethodHook() {
             override fun afterHookedMethod(param: MethodHookParam) {
-                if (!HidePeopleAlsoSearchForSectionPatch.isQuerySuggestion(true)) {
+                if (!HideSearchSectionsPatch.isQuerySuggestion(true)) {
                     // Check if any list/children field on the mapped row represents query suggestions.
                     val res = param.result ?: return
                     if (res.toString().contains("SearchQuerySuggestion")) {
