@@ -6,6 +6,26 @@ version has no release yet. The section matching the release tag becomes the rel
 falling back to generated commit notes when no section exists. Android CI validates changes; the dedicated release workflow builds and publishes release
 bundles after CI succeeds.
 
+## 5.2.13
+
+- **YouTube**
+  - **Hide Shorts components:** Added settings to hide Shorts *New*, *Trending*, and *commission* labels
+  - **Seekbar:** Added *Fullscreen thumb size* and *Seekbar color preset* settings, and restored missing feed thumbnail scrubbing previews
+  - **Return YouTube Dislike:** Added *Hide dislikes in video action bar* setting and fixed dislike button covering the like count after liking with *Force RenderNext*
+  - **Hide layout components:** Fixed *Hide Ask section* not hiding the Ask button inside the Learn panel
+  - **Video action bar:** Fixed like icon disappearing or appearing empty with *Force RenderNext*
+  - **Playback speed:** Fixed holding a side button on a Short triggering speed-up instead of the button action
+  - **Playback buffer:** Fixed buffer size not being applied with MicroG stream spoofing
+  - **Hide Shorts components:** Fixed *Hide Remix button* not hiding remix prompts above Short titles
+  - **Background playback:** Fixed media notification missing video duration for some accounts
+  - **Glass top bar & layout:** Fixed glass top bar staying stuck after scrolling and miniplayer staying small after restoring from a floating window
+  - **RenderNext:** Fixed feed cards with background images getting cut off when titles span extra lines
+- **Reddit**
+  - **Appearance:** Added *Material Expressive* look settings
+  - **Hide feed sections:** Added *Hide end of feed prompt* setting
+  - **Hide Ask button:** Now hides the *Ask* tab in search results
+  - **Navigation bar:** Kept toasts positioned above the floating navigation bar
+
 ## 5.2.12
 
 - **YouTube**
